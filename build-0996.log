@@ -1,0 +1,209 @@
+Verified SHA-256: go1.27.5.windows-amd64.zip
+Verified SHA-256: wintun-0.14.1.zip
+Verified SHA-256: microsoft.web.webview2.1.0.4314.35.nupkg
+go version go1.27.5 windows/amd64
+Version stamps for Net Switch 0.99.6 written to 5 program folders
+Verified SHA-256: wintun.dll
+Verified SHA-256: WebView2Loader.dll
+Verified SHA-256: wintun-LICENSE.txt
+Verified SHA-256: webview2-LICENSE.txt
+Verified SHA-256: go-LICENSE.txt
+PE 0x8664 (x64): C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-desktop.exe
+PE 0x8664 (x64): C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-engine.exe
+PE 0x8664 (x64): C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-worker.exe
+PE 0x8664 (x64): C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch.exe
+PE 0x8664 (x64): C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitchctl.exe
+PE 0x8664 (x64): C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\WebView2Loader.dll
+PE 0x8664 (x64): C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\wintun.dll
+Windowless program: C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-desktop.exe
+Verified version stamp: netswitch.exe is 'Net Switch service' 0.99.6
+Verified version stamp: netswitch-engine.exe is 'Net Switch routing engine' 0.99.6
+Verified version stamp: netswitch-worker.exe is 'Net Switch network watcher' 0.99.6
+Verified version stamp: netswitchctl.exe is 'Net Switch setup and repair' 0.99.6
+Verified version stamp: netswitch-desktop.exe is 'Net Switch' 0.99.6
+Verified binary version: netswitchctl v0.99.6
+Staged Net Switch 0.99.6 (56 hashed files) at C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64
+Verified SHA-256: innosetup-7.1.0-x64.exe
+Inno Setup 7 Command-Line Compiler
+Copyright (C) 1997-2026 Jordan Russell. All rights reserved.
+Portions Copyright (C) 2000-2026 Martijn Laan. All rights reserved.
+Portions Copyright (C) 2001-2004 Alex Yackimoff. All rights reserved.
+https://www.innosetup.com
+
+Compiler engine version: Inno Setup 7.1.0
+Non-commercial use only
+
+Preprocessing
+   Reading file: C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\cache\inno-7.1.0\ISPPBuiltins.iss
+Parsing [Setup] section, line 22
+Parsing [Setup] section, line 23
+Parsing [Setup] section, line 24
+Parsing [Setup] section, line 25
+Parsing [Setup] section, line 26
+Parsing [Setup] section, line 27
+Parsing [Setup] section, line 28
+Parsing [Setup] section, line 29
+Parsing [Setup] section, line 30
+Parsing [Setup] section, line 31
+Parsing [Setup] section, line 32
+Parsing [Setup] section, line 33
+Parsing [Setup] section, line 37
+Parsing [Setup] section, line 39
+Parsing [Setup] section, line 40
+Parsing [Setup] section, line 41
+Parsing [Setup] section, line 42
+Parsing [Setup] section, line 43
+Parsing [Setup] section, line 44
+Parsing [Setup] section, line 45
+Parsing [Setup] section, line 46
+Parsing [Setup] section, line 47
+Reading file (WizardImageFile)
+Reading file (WizardSmallImageFile)
+Preparing Setup program executable
+   Verification successful
+   Updating icons (Setup.e32)
+   Updating version info (Setup.e32)
+Determining language code pages
+   Reading file: C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\cache\inno-7.1.0\Default.isl
+   Messages in script file
+Reading default messages from Default.isl
+Parsing [LangOptions], [Messages], and [CustomMessages] sections
+   Reading file: C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\cache\inno-7.1.0\Default.isl
+   Messages in script file
+Reading [Code] section
+Parsing [Tasks] section, line 50
+Parsing [Icons] section, line 60
+Parsing [Icons] section, line 61
+Parsing [UninstallDelete] section, line 70
+Parsing [UninstallDelete] section, line 71
+Parsing [Run] section, line 74
+Parsing [UninstallRun] section, line 81
+Parsing [Files] section, line 56
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\LICENSE
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-desktop.exe
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-engine.exe
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-worker.exe
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch.exe
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitchctl.exe
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\STAGE-SHA256SUMS.txt
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\THIRD_PARTY_NOTICES.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\WebView2Loader.dll
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\wintun.dll
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\assets\net-switch.ico
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\installed-qualification.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-burst.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-contract.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-core-load-failure.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-ebpf-study.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-positive-controls.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-provenance-hooks.json
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-provenance-lifetime.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-raw-recursion-blocker.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-verifier-complexity.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-packages.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-release-blockers.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-tcp-loss-evidence.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-installed-harness.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-ledger-ci-environment.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-live-updates.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-api-replay.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-followup-primitives.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-goldens.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-health-replay.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-lifecycle-replay.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-live-replay.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-policy-replay.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-reconnect-replay.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-remaining-replay.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-service-contracts.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-startup-replay.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-supervisor.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-policy-evidence.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-production-cutover.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-semantic-ledger.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-supervisor-containment.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\user-guide.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\windows-worker-authority.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\windows-worker-pilot-failures.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\wintun-word-boundaries.md
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\images\social-preview.png
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\images\tray.png
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\images\window.png
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\btree-LICENSE.txt
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\go-LICENSE.txt
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\gvisor-AUTHORS.txt
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\gvisor-LICENSE.txt
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\lucide-ISC.txt
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\webview2-LICENSE.txt
+   Reading version info: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\wintun-LICENSE.txt
+Parsing [Files] section, line 57
+Compiling [Code] section
+Creating setup files
+   Verification successful
+   Updating icons (Setup.exe)
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\LICENSE
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-desktop.exe   (0.99.6.0)
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-engine.exe   (0.99.6.0)
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch-worker.exe   (0.99.6.0)
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitch.exe   (0.99.6.0)
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\netswitchctl.exe   (0.99.6.0)
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\STAGE-SHA256SUMS.txt
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\THIRD_PARTY_NOTICES.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\WebView2Loader.dll   (1.0.4314.35)
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\wintun.dll   (0.14.1.0)
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\assets\net-switch.ico
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\installed-qualification.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-burst.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-contract.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-core-load-failure.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-ebpf-study.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-positive-controls.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-provenance-hooks.json
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-provenance-lifetime.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-raw-recursion-blocker.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-owner-verifier-complexity.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-packages.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-release-blockers.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\linux-tcp-loss-evidence.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-installed-harness.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-ledger-ci-environment.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-live-updates.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-api-replay.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-followup-primitives.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-goldens.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-health-replay.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-lifecycle-replay.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-live-replay.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-policy-replay.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-reconnect-replay.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-remaining-replay.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-service-contracts.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-startup-replay.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-native-supervisor.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-policy-evidence.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-production-cutover.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-semantic-ledger.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\m4-supervisor-containment.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\user-guide.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\windows-worker-authority.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\windows-worker-pilot-failures.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\wintun-word-boundaries.md
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\images\social-preview.png
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\images\tray.png
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\docs\images\window.png
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\btree-LICENSE.txt
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\go-LICENSE.txt
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\gvisor-AUTHORS.txt
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\gvisor-LICENSE.txt
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\lucide-ISC.txt
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\webview2-LICENSE.txt
+   Compressing: \\?\C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\stage-0.99.6-x64\licenses\wintun-LICENSE.txt
+   Compressing Setup program executable
+   Updating version info (Setup.exe)
+   Updating manifest (Setup.exe)
+
+
+Successful compile (22.562 sec). Resulting Setup program filename is:
+C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\NetPeak-Setup-0.99.6-x64.exe
+Built C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\NetPeak-Setup-0.99.6-x64.exe (SHA-256 6322c88373b4d6d3afb887dc251051336a8c80c0090ba7dc7c383ba4d981c360)
+exit=0

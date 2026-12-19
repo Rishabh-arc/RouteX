@@ -1,0 +1,5 @@
+# github.com/kekawia/net-switch/internal/lifecycle [github.com/kekawia/net-switch/internal/lifecycle.test]
+internal\lifecycle\offline_test.go:10:2: "os/exec" imported and not used
+ok  	github.com/kekawia/net-switch/internal/control	2.483s
+FAIL	github.com/kekawia/net-switch/internal/lifecycle [build failed]
+FAIL

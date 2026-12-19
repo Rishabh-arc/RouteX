@@ -1,0 +1,2204 @@
+--- FAIL: TestStateMatchesEveryFrozenTrayScenario (0.05s)
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/fourLines (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"k3f9":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":"p2x1","lineDown":{"p2x1":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":null,"lineDown":{"k3f9":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\spotify.exe","line":"ph01","lineDown":{"ph01":163840},"name":"Spotify","outside":null,"path":"C:\\Apps\\Spotify.exe","rate":{"down":163840,"up":0},"reconnectable":true,"sortScore":163840,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":31,"problem":null,"rate":{"down":936960,"up":50},"share":null,"ssid":"Home","strict":false,"target":"p2x1","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Ethernet 3","blocked":false,"cap":{"bytes":10737418240,"period":"month"},"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"ph01","ipv4s":null,"kind":"phone","label":"Phone","main":false,"metered":true,"ping":54,"problem":null,"rate":{"down":122880,"up":8192},"share":null,"ssid":null,"strict":false,"target":"ph01","usage":{"bytes":6657199308.8,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 3","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"w2x9","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick 2","main":false,"metered":false,"ping":27,"problem":null,"rate":{"down":307200,"up":20480},"share":null,"ssid":"Upstairs","strict":false,"target":"w2x9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":true,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 31,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "p2x1",
+                        "rate": {
+                          "down": 936960,
+                          "up": 50
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "ph01",
+                        "alias": "Ethernet 3",
+                        "label": "Phone",
+                        "kind": "phone",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 54,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "ph01",
+                        "rate": {
+                          "down": 122880,
+                          "up": 8192
+                        },
+                        "ssid": null,
+                        "metered": true,
+                        "strict": false,
+                        "cap": {
+                          "bytes": 10737418240,
+                          "period": "month"
+                        },
+                        "usage": {
+                          "bytes": 6657199308.8,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "w2x9",
+                        "alias": "Wi-Fi 3",
+                        "label": "Wi-Fi stick 2",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 27,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "w2x9",
+                        "rate": {
+                          "down": 307200,
+                          "up": 20480
+                        },
+                        "ssid": "Upstairs",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "p2x1",
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "p2x1": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\spotify.exe",
+                        "path": "C:\\Apps\\Spotify.exe",
+                        "name": "Spotify",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "ph01",
+                        "rate": {
+                          "down": 163840,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "ph01": 163840
+                        },
+                        "sortScore": 163840,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": true,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/lineDown (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"k3f9":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":"p2x1","lineDown":{"p2x1":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":null,"lineDown":{"k3f9":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":false,"connected":false,"connections":0,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":null,"problem":"no internet","rate":{"down":0,"up":0},"share":null,"ssid":"Home","strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":false,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": false,
+                        "problem": "no internet",
+                        "ping": null,
+                        "connections": 0,
+                        "carrying": false,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 0,
+                          "up": 0
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "p2x1",
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "p2x1": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": false,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/capped (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"k3f9":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":"p2x1","lineDown":{"p2x1":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":null,"lineDown":{"k3f9":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":31,"problem":null,"rate":{"down":936960,"up":50},"share":null,"ssid":"Home","strict":false,"target":"p2x1","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Ethernet 3","blocked":false,"cap":{"bytes":10737418240,"period":"month"},"carrying":false,"connected":true,"connections":6,"exhausted":true,"gateway":null,"id":"ph01","ipv4s":null,"kind":"phone","label":"Phone","main":false,"metered":true,"ping":54,"problem":null,"rate":{"down":0,"up":0},"share":null,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":11059540787.2,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":true,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 31,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "p2x1",
+                        "rate": {
+                          "down": 936960,
+                          "up": 50
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "ph01",
+                        "alias": "Ethernet 3",
+                        "label": "Phone",
+                        "kind": "phone",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 54,
+                        "connections": 6,
+                        "carrying": false,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 0,
+                          "up": 0
+                        },
+                        "ssid": null,
+                        "metered": true,
+                        "strict": false,
+                        "cap": {
+                          "bytes": 10737418240,
+                          "period": "month"
+                        },
+                        "usage": {
+                          "bytes": 11059540787.2,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": true,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "p2x1",
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "p2x1": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": true,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/combining (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"k3f9":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":"p2x1","lineDown":{"p2x1":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":"k3f9","lineDown":{"k3f9":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true}],"candidates":[],"combine":{"active":true,"mode":"auto","on":true},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":0.4,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":31,"problem":null,"rate":{"down":936960,"up":50},"share":0.6,"ssid":"Home","strict":false,"target":"p2x1","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":true,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": true,
+                      "active": true,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": 0.4
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 31,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "p2x1",
+                        "rate": {
+                          "down": 936960,
+                          "up": 50
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": 0.6
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "p2x1",
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "p2x1": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "k3f9",
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": true,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/longNames (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\microsoft edge webview2 helper for the company sign-in page.exe","line":"l2","lineDown":{"l2":921600},"name":"Microsoft Edge WebView2 helper for the company sign-in page","outside":null,"path":"C:\\Apps\\Microsoft Edge WebView2 helper for the company sign-in page.exe","rate":{"down":921600,"up":0},"reconnectable":true,"sortScore":921600,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"l1":307200},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":307200,"up":0},"reconnectable":true,"sortScore":307200,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":"l3","lineDown":{"l3":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Realtek USB GbE Family Controller #2","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"l1","ipv4s":null,"kind":"wired","label":"Fibre from the basement router","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":123456789,"up":123456789},"share":null,"ssid":null,"strict":false,"target":"l1","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"l2","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick on the upstairs network","main":false,"metered":true,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":"A very long network name indeed","strict":false,"target":"l2","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Ethernet 3","blocked":false,"cap":{"bytes":10737418240,"period":"day"},"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"l3","ipv4s":null,"kind":"phone","label":"Ayoub’s phone on the unlimited weekend plan","main":false,"metered":true,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":null,"strict":false,"target":"l3","usage":{"bytes":2684354560,"periodStart":1792195200000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":true,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "l1",
+                        "alias": "Realtek USB GbE Family Controller #2",
+                        "label": "Fibre from the basement router",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "l1",
+                        "rate": {
+                          "down": 123456789,
+                          "up": 123456789
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "l2",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick on the upstairs network",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "l2",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": "A very long network name indeed",
+                        "metered": true,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "l3",
+                        "alias": "Ethernet 3",
+                        "label": "Ayoub’s phone on the unlimited weekend plan",
+                        "kind": "phone",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "l3",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": true,
+                        "strict": false,
+                        "cap": {
+                          "bytes": 10737418240,
+                          "period": "day"
+                        },
+                        "usage": {
+                          "bytes": 2684354560,
+                          "periodStart": 1792195200000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\microsoft edge webview2 helper for the company sign-in page.exe",
+                        "path": "C:\\Apps\\Microsoft Edge WebView2 helper for the company sign-in page.exe",
+                        "name": "Microsoft Edge WebView2 helper for the company sign-in page",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "l2",
+                        "rate": {
+                          "down": 921600,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "l2": 921600
+                        },
+                        "sortScore": 921600,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 307200,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "l1": 307200
+                        },
+                        "sortScore": 307200,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "l3",
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "l3": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": true,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/routingOff (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":false,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":null,"strict":false,"target":null,"usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":false,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":31,"problem":null,"rate":{"down":936960,"up":50},"share":null,"ssid":"Home","strict":false,"target":null,"usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":null,"measuring":false,"proxyPort":null,"retryAt":null,"status":"off","wanted":false},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":true,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "off",
+                      "wanted": false,
+                      "error": null,
+                      "measuring": false,
+                      "proxyPort": null,
+                      "ipv6": null,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": false,
+                        "target": null,
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 31,
+                        "connections": 6,
+                        "carrying": false,
+                        "target": null,
+                        "rate": {
+                          "down": 936960,
+                          "up": 50
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": true,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/oneLine (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"k3f9":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":null,"lineDown":{"k3f9":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":null,"lineDown":{"k3f9":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":false,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":false,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": false,
+                      "wifiBlocked": false,
+                      "keepBothConnected": false,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/twoLines (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"k3f9":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":"p2x1","lineDown":{"p2x1":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":null,"lineDown":{"k3f9":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":31,"problem":null,"rate":{"down":936960,"up":50},"share":null,"ssid":"Home","strict":false,"target":"p2x1","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":true,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 31,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "p2x1",
+                        "rate": {
+                          "down": 936960,
+                          "up": 50
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "p2x1",
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "p2x1": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": true,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/threeLines (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":"p2x1","lineDown":{"p2x1":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":null,"lineDown":{"k3f9":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\spotify.exe","line":"ph01","lineDown":{"ph01":163840},"name":"Spotify","outside":null,"path":"C:\\Apps\\Spotify.exe","rate":{"down":163840,"up":0},"reconnectable":true,"sortScore":163840,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":1153433.6,"up":45056},"share":null,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":31,"problem":null,"rate":{"down":2411724.8,"up":95232},"share":null,"ssid":"Home","strict":false,"target":"p2x1","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Ethernet 3","blocked":false,"cap":{"bytes":10737418240,"period":"month"},"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"ph01","ipv4s":null,"kind":"phone","label":"Phone","main":false,"metered":true,"ping":54,"problem":null,"rate":{"down":122880,"up":8192},"share":null,"ssid":null,"strict":false,"target":"ph01","usage":{"bytes":6657199308.8,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":true,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 1153433.6,
+                          "up": 45056
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 31,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "p2x1",
+                        "rate": {
+                          "down": 2411724.8,
+                          "up": 95232
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "ph01",
+                        "alias": "Ethernet 3",
+                        "label": "Phone",
+                        "kind": "phone",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 54,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "ph01",
+                        "rate": {
+                          "down": 122880,
+                          "up": 8192
+                        },
+                        "ssid": null,
+                        "metered": true,
+                        "strict": false,
+                        "cap": {
+                          "bytes": 10737418240,
+                          "period": "month"
+                        },
+                        "usage": {
+                          "bytes": 6657199308.8,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "p2x1",
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "p2x1": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\spotify.exe",
+                        "path": "C:\\Apps\\Spotify.exe",
+                        "name": "Spotify",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "ph01",
+                        "rate": {
+                          "down": 163840,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "ph01": 163840
+                        },
+                        "sortScore": 163840,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": true,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/mainDown (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"k3f9":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":"p2x1","lineDown":{"p2x1":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":null,"lineDown":{"k3f9":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":false,"connected":false,"connections":0,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":null,"problem":"no address","rate":{"down":0,"up":0},"share":null,"ssid":null,"strict":false,"target":"p2x1","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":31,"problem":null,"rate":{"down":936960,"up":50},"share":null,"ssid":"Home","strict":false,"target":"p2x1","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":false,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": false,
+                        "problem": "no address",
+                        "ping": null,
+                        "connections": 0,
+                        "carrying": false,
+                        "target": "p2x1",
+                        "rate": {
+                          "down": 0,
+                          "up": 0
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 31,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "p2x1",
+                        "rate": {
+                          "down": 936960,
+                          "up": 50
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "p2x1",
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "p2x1": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": false,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+    --- FAIL: TestStateMatchesEveryFrozenTrayScenario/checking (0.00s)
+        core_test.go:1022: state contract differs
+            got: {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\steam.exe","line":null,"lineDown":{"k3f9":2662400},"name":"Steam","outside":null,"path":"C:\\Apps\\Steam.exe","rate":{"down":2662400,"up":0},"reconnectable":true,"sortScore":2662400,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":"p2x1","lineDown":{"p2x1":655360},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":655360,"up":0},"reconnectable":true,"sortScore":655360,"switchable":true},{"connections":{},"hasIcon":false,"key":"c:\\apps\\discord.exe","line":null,"lineDown":{"k3f9":14336},"name":"Discord","outside":null,"path":"C:\\Apps\\Discord.exe","rate":{"down":14336,"up":0},"reconnectable":true,"sortScore":14336,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":6,"exhausted":false,"gateway":null,"id":"k3f9","ipv4s":null,"kind":"wired","label":"Cable","main":true,"metered":false,"ping":18,"problem":null,"rate":{"down":38912,"up":1234},"share":null,"ssid":null,"strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi 2","blocked":false,"cap":null,"carrying":false,"connected":false,"connections":0,"exhausted":false,"gateway":null,"id":"p2x1","ipv4s":null,"kind":"wifi","label":"Wi-Fi stick","main":false,"metered":false,"ping":null,"problem":"checking","rate":{"down":0,"up":0},"share":null,"ssid":"Home","strict":false,"target":"k3f9","usage":{"bytes":429496729.6,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":false,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}
+            want: {
+                    "mode": "tun",
+                    "elevated": true,
+                    "version": "0.3.1",
+                    "update": null,
+                    "updateChecks": true,
+                    "features": {
+                      "reconnect": true,
+                      "combine": true,
+                      "lines": true,
+                      "installedApps": true
+                    },
+                    "combine": {
+                      "on": false,
+                      "active": false,
+                      "mode": "auto"
+                    },
+                    "routing": {
+                      "status": "on",
+                      "wanted": true,
+                      "error": null,
+                      "measuring": true,
+                      "proxyPort": null,
+                      "ipv6": false,
+                      "retryAt": null
+                    },
+                    "lines": [
+                      {
+                        "id": "k3f9",
+                        "alias": "Ethernet",
+                        "label": "Cable",
+                        "kind": "wired",
+                        "main": true,
+                        "connected": true,
+                        "problem": null,
+                        "ping": 18,
+                        "connections": 6,
+                        "carrying": true,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 38912,
+                          "up": 1234
+                        },
+                        "ssid": null,
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      },
+                      {
+                        "id": "p2x1",
+                        "alias": "Wi-Fi 2",
+                        "label": "Wi-Fi stick",
+                        "kind": "wifi",
+                        "main": false,
+                        "connected": false,
+                        "problem": "checking",
+                        "ping": null,
+                        "connections": 0,
+                        "carrying": false,
+                        "target": "k3f9",
+                        "rate": {
+                          "down": 0,
+                          "up": 0
+                        },
+                        "ssid": "Home",
+                        "metered": false,
+                        "strict": false,
+                        "cap": null,
+                        "usage": {
+                          "bytes": 429496729.6,
+                          "periodStart": 1790812800000
+                        },
+                        "exhausted": false,
+                        "blocked": false,
+                        "weight": 1,
+                        "share": null
+                      }
+                    ],
+                    "candidates": [],
+                    "apps": [
+                      {
+                        "key": "c:\\apps\\steam.exe",
+                        "path": "C:\\Apps\\Steam.exe",
+                        "name": "Steam",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 2662400,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 2662400
+                        },
+                        "sortScore": 2662400,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\firefox.exe",
+                        "path": "C:\\Apps\\Firefox.exe",
+                        "name": "Firefox",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": "p2x1",
+                        "rate": {
+                          "down": 655360,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "p2x1": 655360
+                        },
+                        "sortScore": 655360,
+                        "connections": {},
+                        "outside": null
+                      },
+                      {
+                        "key": "c:\\apps\\discord.exe",
+                        "path": "C:\\Apps\\Discord.exe",
+                        "name": "Discord",
+                        "hasIcon": false,
+                        "switchable": true,
+                        "reconnectable": true,
+                        "line": null,
+                        "rate": {
+                          "down": 14336,
+                          "up": 0
+                        },
+                        "lineDown": {
+                          "k3f9": 14336
+                        },
+                        "sortScore": 14336,
+                        "connections": {},
+                        "outside": null
+                      }
+                    ],
+                    "events": [],
+                    "settings": {
+                      "autostart": null,
+                      "checkForUpdates": true,
+                      "probeTargets": [
+                        "1.1.1.1:443",
+                        "8.8.8.8:443"
+                      ]
+                    },
+                    "setup": {
+                      "cableNotDefault": false,
+                      "wifiBlocked": false,
+                      "keepBothConnected": true,
+                      "changed": {
+                        "cableDefault": false,
+                        "keepBoth": false
+                      }
+                    }
+                  }
+--- FAIL: TestNativeAPIPinReplay (0.59s)
+    --- FAIL: TestNativeAPIPinReplay/pin (0.00s)
+        native_api_replay_test.go:261: response entry 170: status 200 body {"apps":[{"connections":{},"hasIcon":false,"key":"c:\\apps\\firefox.exe","line":"b2","lineDown":{},"name":"Firefox","outside":null,"path":"C:\\Apps\\Firefox.exe","rate":{"down":0,"up":0},"reconnectable":true,"sortScore":0,"switchable":true}],"candidates":[],"combine":{"active":false,"mode":"auto","on":false},"elevated":true,"events":[],"features":{"combine":true,"installedApps":true,"lines":true,"reconnect":true},"lines":[{"alias":"Ethernet","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":0,"exhausted":false,"gateway":null,"id":"a1","ipv4s":["192.0.2.1"],"kind":"wired","label":"Ethernet","main":true,"metered":false,"ping":18,"problem":null,"rate":null,"share":null,"ssid":null,"strict":false,"target":"a1","usage":{"bytes":0,"periodStart":1790812800000},"weight":1},{"alias":"Wi-Fi","blocked":false,"cap":null,"carrying":true,"connected":true,"connections":0,"exhausted":false,"gateway":null,"id":"b2","ipv4s":["192.0.2.2"],"kind":"wifi","label":"Wi-Fi","main":false,"metered":false,"ping":18,"problem":null,"rate":null,"share":null,"ssid":null,"strict":false,"target":"b2","usage":{"bytes":0,"periodStart":1790812800000},"weight":1}],"mode":"tun","routing":{"error":null,"ipv6":false,"measuring":true,"proxyPort":null,"retryAt":null,"status":"on","wanted":true},"settings":{"autostart":null,"checkForUpdates":true,"probeTargets":["1.1.1.1:443","8.8.8.8:443","9.9.9.9:443"]},"setup":{"cableNotDefault":true,"changed":{"cableDefault":false,"keepBoth":false},"keepBothConnected":true,"wifiBlocked":false},"update":null,"updateChecks":true,"version":"0.3.1"}; want {
+                      "mode": "tun",
+                      "elevated": true,
+                      "version": "0.3.1",
+                      "update": null,
+                      "updateChecks": true,
+                      "features": {
+                        "reconnect": true,
+                        "combine": true,
+                        "lines": true,
+                        "installedApps": true
+                      },
+                      "combine": {
+                        "on": false,
+                        "active": false,
+                        "mode": "auto"
+                      },
+                      "routing": {
+                        "status": "on",
+                        "wanted": true,
+                        "error": null,
+                        "measuring": true,
+                        "proxyPort": null,
+                        "ipv6": false,
+                        "retryAt": null
+                      },
+                      "lines": [
+                        {
+                          "id": "a1",
+                          "alias": "Ethernet",
+                          "label": "Ethernet",
+                          "kind": "wired",
+                          "main": true,
+                          "connected": true,
+                          "problem": null,
+                          "ping": 18,
+                          "connections": 0,
+                          "carrying": true,
+                          "target": "a1",
+                          "rate": null,
+                          "ssid": null,
+                          "metered": false,
+                          "strict": false,
+                          "cap": null,
+                          "usage": {
+                            "bytes": 0,
+                            "periodStart": 1790812800000
+                          },
+                          "exhausted": false,
+                          "blocked": false,
+                          "weight": 1,
+                          "share": null
+                        },
+                        {
+                          "id": "b2",
+                          "alias": "Wi-Fi",
+                          "label": "Wi-Fi",
+                          "kind": "wifi",
+                          "main": false,
+                          "connected": true,
+                          "problem": null,
+                          "ping": 18,
+                          "connections": 0,
+                          "carrying": true,
+                          "target": "b2",
+                          "rate": null,
+                          "ssid": null,
+                          "metered": false,
+                          "strict": false,
+                          "cap": null,
+                          "usage": {
+                            "bytes": 0,
+                            "periodStart": 1790812800000
+                          },
+                          "exhausted": false,
+                          "blocked": false,
+                          "weight": 1,
+                          "share": null
+                        }
+                      ],
+                      "candidates": [],
+                      "apps": [
+                        {
+                          "key": "c:\\apps\\firefox.exe",
+                          "path": "C:\\Apps\\Firefox.exe",
+                          "name": "Firefox",
+                          "hasIcon": false,
+                          "switchable": true,
+                          "reconnectable": true,
+                          "line": "b2",
+                          "rate": {
+                            "down": 0,
+                            "up": 0
+                          },
+                          "lineDown": {},
+                          "sortScore": 0,
+                          "connections": {},
+                          "outside": null
+                        }
+                      ],
+                      "events": [],
+                      "settings": {
+                        "autostart": null,
+                        "checkForUpdates": true,
+                        "probeTargets": [
+                          "1.1.1.1:443",
+                          "8.8.8.8:443"
+                        ]
+                      },
+                      "setup": {
+                        "cableNotDefault": true,
+                        "wifiBlocked": false,
+                        "keepBothConnected": true,
+                        "changed": {
+                          "cableDefault": false,
+                          "keepBoth": false
+                        }
+                      }
+                    }
+    native_api_replay_test.go:89: mapped 10 entries, want exactly 23 (188 outside this owner)
+--- FAIL: TestNativeStartupReplay (0.85s)
+    --- FAIL: TestNativeStartupReplay/settingsSetupUpdate (0.04s)
+        native_startup_replay_test.go:123: observation 159/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/migration (0.04s)
+        native_startup_replay_test.go:124: observation 163/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/routingAndReads (0.03s)
+        native_routing_replay_test.go:94: observation 164/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/hungEngine (0.04s)
+        native_startup_replay_test.go:126: observation 468/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/reconnectPinned (0.03s)
+        native_startup_replay_test.go:128: observation 153/api: $.body.state.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/reconnectShared (0.03s)
+        native_startup_replay_test.go:129: observation 150/api: $.body.state.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/ipv6 (0.04s)
+        native_startup_replay_test.go:130: observation 636/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/adapterRename (0.04s)
+        native_startup_replay_test.go:131: observation 280/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/lineAdd (0.04s)
+        native_startup_replay_test.go:132: observation 196/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/lineRemove (0.03s)
+        native_startup_replay_test.go:133: observation 229/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/lineOrder (0.03s)
+        native_startup_replay_test.go:134: observation 269/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/lostDefaultRoute (0.03s)
+        native_startup_replay_test.go:135: observation 205/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/probeFailover (0.03s)
+        native_startup_replay_test.go:136: observation 575/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/busyFailedChecks (0.04s)
+        native_startup_replay_test.go:137: observation 686/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/failoverFailback (0.03s)
+        native_startup_replay_test.go:138: observation 176/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/combiningNoOpenLine (0.03s)
+        native_startup_replay_test.go:139: observation 173/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/capBlockedAndMainException (0.03s)
+        native_startup_replay_test.go:140: observation 173/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/capMoved (0.03s)
+        native_startup_replay_test.go:141: observation 173/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/capReset (0.03s)
+        native_startup_replay_test.go:142: event identity 090909090909 -> 000000000009
+        native_startup_replay_test.go:142: event identity 0a0a0a0a0a0a -> 00000000000a
+        native_startup_replay_test.go:142: observation 195/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/midnightGap (0.03s)
+        native_startup_replay_test.go:143: event identity 090909090909 -> 000000000009
+        native_startup_replay_test.go:143: event identity 0a0a0a0a0a0a -> 00000000000a
+        native_startup_replay_test.go:143: observation 187/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/combining (0.03s)
+        native_policy_replay_test.go:65: observation 162/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/savedVersionOrder (0.03s)
+        native_startup_replay_test.go:145: observation 130/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/legacyCaseOrder (0.03s)
+        native_startup_replay_test.go:146: observation 143/api: $.body.lines[0].gateway: field presence differs
+    --- FAIL: TestNativeStartupReplay/appLine (0.06s)
+        --- FAIL: TestNativeStartupReplay/appLine/pin (0.00s)
+            native_api_replay_test.go:248: observation 170/api: $.body.lines[0].gateway: field presence differs
+        native_startup_replay_test.go:147: mapped 10 entries, want exactly 23 (188 outside this owner)
+FAIL
+FAIL	github.com/kekawia/net-switch/internal/control	2.980s
+2026/12/18 20:41:10 native manager exit instance= invocation="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" matched=true code="exited" status="0" result="success"
+2026/12/18 20:41:10 native manager exit instance= invocation="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" matched=true code="exited" status="3" result="exit-code"
+2026/12/18 20:41:10 native manager exit instance= invocation="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" matched=true code="killed" status="KILL" result="signal"
+2026/12/18 20:41:10 native manager exit instance= invocation="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" matched=true code="dumped" status="ABRT" result="core-dump"
+2026/12/18 20:41:10 native manager exit instance= invocation="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" matched=true code="" status="" result="resources"
+2026/12/18 20:41:10 native manager exit instance= invocation="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" matched=false code="exited" status="0" result="success"
+2026/12/18 20:41:10 native manager exit instance= invocation="" matched=false code="exited" status="0" result="success"
+2026/12/18 20:41:10 native manager exit instance= invocation="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" matched=false code="exited" status="256" result="success"
+2026/12/18 20:41:10 native manager exit instance= invocation="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" matched=false code="exited" status="" result="success"
+--- FAIL: TestServiceAssetsDoNotPutCredentialsInURLs (0.00s)
+    offline_test.go:91: service asset missing "api('/api/app-line', { path: pinTarget(app), block })"
+--- FAIL: TestServiceAppJSWebView2AndUsageErrorRuntime (0.10s)
+    offline_test.go:517: node runtime check failed: exit status 1
+        AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+        + actual - expected
+        
+          [
+            {
+        +     theme: 'dark',
+        +     type: 'netswitch-theme'
+        -     action: 'ready',
+        -     type: 'netswitch-window'
+            },
+        -   {
+        -     action: 'max-button',
+        -     rect: {
+        -       height: 0,
+        -       width: 0,
+        -       x: 0,
+        -       y: 0
+        -     },
+        -     type: 'netswitch-window'
+        -   },
+        -   {
+        -     type: 'netswitch-ready'
+        -   }
+          ]
+        
+            at [eval]:273:10
+            at [eval]:316:3
+            at runScriptInThisContext (node:internal/vm:219:10)
+            at node:internal/process/execution:451:12
+            at [eval]-wrapper:6:24
+            at runScriptInContext (node:internal/process/execution:449:60)
+            at evalFunction (node:internal/process/execution:283:30)
+            at evalTypeScript (node:internal/process/execution:295:3)
+            at node:internal/main/eval_string:71:3 {
+          generatedMessage: true,
+          code: 'ERR_ASSERTION',
+          actual: [Array],
+          expected: [Array],
+          operator: 'deepStrictEqual',
+          diff: 'simple'
+        }
+--- FAIL: TestServiceAppJSClearsResolvedRoutingActionError (0.17s)
+    offline_test.go:783: node runtime check failed: exit status 1
+        AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+        + actual - expected
+        
+        + []
+        - [
+        -   'Something went wrong. Try again.'
+        - ]
+        
+            at [eval]:229:10 {
+          generatedMessage: true,
+          code: 'ERR_ASSERTION',
+          actual: [],
+          expected: [Array],
+          operator: 'deepStrictEqual',
+          diff: 'simple'
+        }
+--- FAIL: TestServiceAppJSCombineAutoHidesFixedShareBars (0.13s)
+    offline_test.go:1057: node runtime check failed: exit status 1
+        TypeError: Cannot read properties of null (reading 'textContent')
+            at [eval]:222:21
+Saved the problem report to C:\Users\Xer\AppData\Local\Temp\TestDiagnosticsCommandSavesTheOwnersReport407117714\002\report.txt
+{"controlPID":12672,"desktopPID":0,"earlyDisconnects":0,"engineInstanceId":"","error":null,"owner":{"name":"Owner","user":"S-1-5-21-1-2-3-1001"},"pending":false,"routing":"off"}
+{"controlPID":12672,"desktopPID":0,"earlyDisconnects":0,"engineInstanceId":"","error":null,"owner":{"name":"Owner","user":"S-1-5-21-1-2-3-1001"},"pending":false,"routing":"off"}
+netswitch-pq1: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
+netswitch-pq1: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
+{"product":"net-switch","architecture":"x64","version":"1.1.0","url":"https://github.com/kekawia/net-switch/releases/download/v1.1.0/NetSwitch-Setup-1.1.0-x64.exe","sha256":"b0430143414d5bb4a1fdec428e229f744cfc749397678c086ac47a0c05b32077","size":29,"issuedAt":"2026-12-18T15:11:29.4389905Z","expiresAt":"2026-12-18T16:11:29Z"}
+netswitch-pq1:RY10zfgOU31sKAr+PVvO4TR+G9j2RjEllDBNTU74vRC1fjbMtUE84yPxcqPyPHXZrWA9w1dsnKBfnt6jFQ3AF7zYHuY7NkmS/15975anyH0K49FT8Xkp9CT1pnhee5FWFeNdUabwuX19MAGVgRjz8knRtxCFTb6CvohkBLNzQ4UGw7Gz1VHfcuig4npi8xOmOiOW4NfwbwepiQQz93amOqiR5EvlSEFKe1lX/h1ZnQ8HzEJP/nCnRYvv1WZyMiK7ttFwBeiPxZj2U2g7BKj8RzobQr/K6ufGejGIY4EF7H9qhfBrOAIXuFdqF8R7X+A80rwRD044smnkV7CIksuTf9nXd6Gyl23xGGHjYGkMAhoifcXJeWWbmfJ/3letD9hGRn3o3uuS56HYArRANE3PoIth7d9wK5zcL2vAy20QPzTJaRcD8nsBb64/9ety50LYq1oZLJRJ9g9JLMrFnamXQ8ZBBwNiChlP9PYqvnzWI/2Aa1gsF914fBFbMubyepgRosEVc9MWnuhfMeYBscukZYlKSzkVXDx50vxxn3Obm1ycdMXLmn8DE3lSVLmVV+DeuSy9hchYngbp2+WBm+RnvX4O6NxJsG4L90vEISJX+4Zce2IdhZ2f2MHy37Ui2MqUqpEZ8FaN0ycqpMLSWqwApGL4oC5sEBs3VOayMhIu9Yhncy3fkRNWsUm3KOjpRfm0Lw20jK9hX14ZI+T8to4MBFwjxeqaPFRbYzeZFQZS4CjpX382aO/EIXSAUF1bGxtu4mUBC536a01ONOTxP33hcISQvqGBQJwTDsHUXSjhvQcSH7+dEh0RVWCNsEEbVo1uOJnAmMwbMGmY3/jdSCEtDlO5rpRXAfrWLi+Wz0XmPvGX417G0O7j+xWiu4PnP0Sq0oyuZx4J+KVKO9+FvUxq4rN3KKJd3w1wIElQPuHypz0IOjir29YSMEO6lfQUNPHDIwFfx2IipUxu626AAuW++O+PkqnONS2v1/E6gcOSluwinkld1ZXJJx3oIQ3igcBSZO2y25sVfYNeeH1usdiD1XhGny9zH1PjeGVu2mEdqZ/hAoXTpCQ5Rdn5vh94denyW/9rhuM93jBV1ay52Lrc04XNjJyI7qUqsMj0eQEu0qI0EJtz4NFJGxme7iGIx9CuvW9LDa4TNeiqOWnQ0bjzy1euiqBI5HXjBLtf/QRSJU6TQZT/WDQCw0sJ8nLNXrxYrY1CnKjr96U+nV5mSGv/o5ZpOhtVaoMApunN705ReOVNlbORoH8XWkMmY4J9JSXLOVNR7c8NQ+B1a1VJrZjYMNmIE/0P99xNH3C7if+aJ8v7mFBL0/mI1ZftchXCq5ERgFcvph9QAxUz/L8miobDgLGX9hPk7R3l+87Uip2+wiwZmUeHKTSkBU2QAnCc0r5/QrpWo8tDXse6KZXsqUBj0q3gQIAoifUIqWtsFGN4ux5x4Dg2Q0wvcS7UYP92hAduyLvdmfMM2It96KO4A9nLaSH2JSwSmN+iwy0YfgTI/GqNBe9i481ZwLRMaQEHFjVnIyt/X3TatdUvqr1Hr+A7jUEpAnBm5TrfwGrhg/hbKhXXtup8zr7xYELaZfeSU5NLzVu48Yfnx3xOaA+FBld7qsuyaM7jc95lAYy3F6XR9CGewipaubAFN9y9DS0Pe9LxORnl6ktKGnP5QS0xqcmbc6CNac5OfIccGOsAZt8vWdoUmEUkHQXWKnXrNC0BaRpFpNY+ZBUPEnvexYtiRn7UJPkDG5dz4ReP5uG11B4PEflrViPjYybj5Vcf8uvZt+l5cNWG222PNPdrQXxpJx6GDsM4UfDIR18jLyXL3tPqIxQ6cBBD0Es+ezDT65QwmIFplR68TtN0w26h5QdrCcsCko0DuSJSjgf31TtrIcSU7FN81G1SqRWConvqrSu5uXt3VG3+r+hNaDVxy/WOALljrKDVkq9nE1FEdSS+QTfyPWCShVzeKbzMfLHlh/uWqzO3JuYZFnHeI7HyIWnGOOwJoFblabnDL9fR/SXbRi7983n0RBRYCybXFrFCvTVTol9ooiicYNNNpXRzv8qWsO0tqPfg1f2FCzDsM5lOdmmx+khAP7w2UaMU9XSQgymsX1YZaeFAZpTKcMMWwW28yFiws9Z+kc8OfkqI58XmyHxoJ4jk/bLOm0FjGgc+z39BnP+c5CHzhtgquSzBXkTU9diI4sKu02Su2e5KPsEo7OOBzqbBD8ARibuXnhm4RcHSrHJZhYqAcUz26T3MUyj+PNIj0qp8Q7/p9oCUvt33VT4xVXvfwxlmXls/1DXUJQT7U3xO/NInhjkhvUxotSu0ZY2tmSdFjmOTHq5Q/WejVAYFIQGMdAJiIpOlXniTGYHlGd4YC5oP79Ptu/nbrZZ1I6gOvOm+FSQ0Y7CYB1MrJPVrb0yaHjsfUyDxAMqF+JqC6umK+e3sTBBmW3Fyg/5wqEa20SkWopw0TPxuO7oVKdyrh3xPU5+MTlK1fws7PKd9HQDLM07FqmqRau7U/B+Yzbc27J5Bi+11otymhJtLaSXKaBT4htyI2DrUkLcvjDnQB1ErOnnLnr81zr0Dncn6cMaJg3qRiREkxk8Euit2APnoN812VpBrafUdKcK3qImq4XNLeEZrU/7lNU2WulVPlnZkAe0SqU6d1dzpVv5tmCrHo62vuGjQCG8xROLx1CTmJynxC0monKwk35aEwHFGIyfcganpqslrYYrIYB8L1TZem7yQcIZP9xxSysAiDBXYieaRZylQGv7hmdc5lc4uf+GC15LPTZSMr12L/nrqvErbLO2zJoDOVeTjOHfEdIRNM/u8LD/WoPaUhDb2e+D+Q+zH932zb7XjTJ5z8RGW/WlI2DW005bFG/LiKjbAuo6OuLqiz/Kz7pK9wgU7x5uhFb8CN7PO8vi0/UjMnx9VvpkH32KyAw8InIakhVAv+ayGqkwc9t518KUyAfpGOFJS9iFbf5n1oSpk4Aw+XGvDVn7v7NaUSh9N/OHMVJFh1hbINhtsLjeiiRf1EnNrvPOdqi0n1Xo90dDLB7aPCnCKLtANNDv/Rr0WzP4VLF/LvlaNMl6axKKk6CyoYdSvRaRSw75QJRl/rRX8TwcGMcATqjQOou91fiNjtLIcIc+Wah9ja+C2bv8AReGfNB2YtEGXFqNOV8FhM3w6qMT/LYEE9DhT0PIWs+L+sINHubmfmVfQafy9ohpzqz4Gi1I5benLU34KUYvfraOo37kkvqv0RmCgfwDj1AbkQvS8SDtAwNoIODbrMnXqBdDgrkllfGfEfSN7jsi13YGIM3REU4tTUiLi7+jXfV157/A4DtVjwzgWT3eZfNEDvBsRezUcvRb/dAIHmaOO6/0+vSxo9qI9aMr6YeeQ8AjToscVGUfHc4dCvbq1rSCxSVaCmeGmnuffcmyfZSNfoXexoFvN3JzagzCe4mW50nVk2rMJNkJLS1nK0QzQBAk4OvSGu6lwMh9GU7HmtASlzfEC+tFkRUijwYkn/uoCeYek6Tzcmw03sSJxnszlWO4nX5WGGta6vEAVW0wdCz/B+PImzhiKYwUNH3yllnx9iIBJDbBpsf06MXEfTVH3iw==
+FAIL
+FAIL	github.com/kekawia/net-switch/internal/lifecycle	21.163s
+FAIL
+EXIT=1

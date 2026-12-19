@@ -1,0 +1,107 @@
+﻿2026-12-19 10:19:40.483   Log opened. (Time zone: UTC+05:30)
+2026-12-19 10:19:40.483   Setup version: Inno Setup version 7.1.0 (32-bit)
+2026-12-19 10:19:40.483   Original Setup EXE: C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\NetPeak-Setup-0.99.6-x64.exe
+2026-12-19 10:19:40.483   Setup command line: /SL5="$2105C2,16233483,951808,C:\Users\Xer\Documents\Dev\NetPeak\netpeak\dist\NetPeak-Setup-0.99.6-x64.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LOG=C:\Users\Xer\Documents\Dev\NetPeak\install-netpeak-0996.log 
+2026-12-19 10:19:40.483   Windows version: 10.0.26300
+2026-12-19 10:19:40.483   Windows architecture: x64 (64-bit)
+2026-12-19 10:19:40.483   Machine types supported by system: x86 x64
+2026-12-19 10:19:40.483   User privileges: Administrative
+2026-12-19 10:19:40.489   Administrative install mode: Yes
+2026-12-19 10:19:40.489   Install mode root key: HKEY_LOCAL_MACHINE
+2026-12-19 10:19:40.489   64-bit install mode: Yes
+2026-12-19 10:19:40.489   RedirectionGuard status for current process: Enabled in enforcing mode
+2026-12-19 10:19:40.489   Created protected temporary directory: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp
+2026-12-19 10:19:40.687   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\LICENSE
+2026-12-19 10:19:40.689   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\netswitch-desktop.exe
+2026-12-19 10:19:41.003   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\netswitch-engine.exe
+2026-12-19 10:19:41.525   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\netswitch-worker.exe
+2026-12-19 10:19:41.639   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\netswitch.exe
+2026-12-19 10:19:42.025   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\netswitchctl.exe
+2026-12-19 10:19:42.337   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\STAGE-SHA256SUMS.txt
+2026-12-19 10:19:42.341   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\THIRD_PARTY_NOTICES.md
+2026-12-19 10:19:42.341   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\WebView2Loader.dll
+2026-12-19 10:19:42.349   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\wintun.dll
+2026-12-19 10:19:42.366   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\assets\net-switch.ico
+2026-12-19 10:19:42.370   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\installed-qualification.md
+2026-12-19 10:19:42.372   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-burst.md
+2026-12-19 10:19:42.373   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-contract.md
+2026-12-19 10:19:42.375   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-core-load-failure.md
+2026-12-19 10:19:42.375   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-ebpf-study.md
+2026-12-19 10:19:42.379   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-positive-controls.md
+2026-12-19 10:19:42.381   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-provenance-hooks.json
+2026-12-19 10:19:42.382   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-provenance-lifetime.md
+2026-12-19 10:19:42.382   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-raw-recursion-blocker.md
+2026-12-19 10:19:42.384   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-owner-verifier-complexity.md
+2026-12-19 10:19:42.384   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-packages.md
+2026-12-19 10:19:42.386   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-release-blockers.md
+2026-12-19 10:19:42.386   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\linux-tcp-loss-evidence.md
+2026-12-19 10:19:42.388   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-installed-harness.md
+2026-12-19 10:19:42.388   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-ledger-ci-environment.md
+2026-12-19 10:19:42.388   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-live-updates.md
+2026-12-19 10:19:42.390   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-api-replay.md
+2026-12-19 10:19:42.390   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-followup-primitives.md
+2026-12-19 10:19:42.390   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-goldens.md
+2026-12-19 10:19:42.392   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-health-replay.md
+2026-12-19 10:19:42.394   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-lifecycle-replay.md
+2026-12-19 10:19:42.394   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-live-replay.md
+2026-12-19 10:19:42.397   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-policy-replay.md
+2026-12-19 10:19:42.397   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-reconnect-replay.md
+2026-12-19 10:19:42.397   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-remaining-replay.md
+2026-12-19 10:19:42.399   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-service-contracts.md
+2026-12-19 10:19:42.400   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-startup-replay.md
+2026-12-19 10:19:42.400   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-native-supervisor.md
+2026-12-19 10:19:42.405   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-policy-evidence.md
+2026-12-19 10:19:42.405   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-production-cutover.md
+2026-12-19 10:19:42.405   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-semantic-ledger.md
+2026-12-19 10:19:42.407   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\m4-supervisor-containment.md
+2026-12-19 10:19:42.408   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\user-guide.md
+2026-12-19 10:19:42.409   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\windows-worker-authority.md
+2026-12-19 10:19:42.409   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\windows-worker-pilot-failures.md
+2026-12-19 10:19:42.414   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\wintun-word-boundaries.md
+2026-12-19 10:19:42.414   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\images\social-preview.png
+2026-12-19 10:19:42.421   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\images\tray.png
+2026-12-19 10:19:42.428   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\docs\images\window.png
+2026-12-19 10:19:42.435   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\licenses\btree-LICENSE.txt
+2026-12-19 10:19:42.435   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\licenses\go-LICENSE.txt
+2026-12-19 10:19:42.435   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\licenses\gvisor-AUTHORS.txt
+2026-12-19 10:19:42.435   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\licenses\gvisor-LICENSE.txt
+2026-12-19 10:19:42.440   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\licenses\lucide-ISC.txt
+2026-12-19 10:19:42.442   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\licenses\webview2-LICENSE.txt
+2026-12-19 10:19:42.442   Extracting temporary file: C:\Users\Xer\AppData\Local\Temp\is-WCZFZSUU1D.tmp\stage\licenses\wintun-LICENSE.txt
+2026-12-19 10:19:49.046   netswitchctl install exit code: 0
+2026-12-19 10:19:49.052   Starting the installation process.
+2026-12-19 10:19:49.055   Directory for uninstall files: C:\Program Files\NetPeak
+2026-12-19 10:19:49.065   Will append to existing uninstall log: C:\Program Files\NetPeak\unins000.dat
+2026-12-19 10:19:49.081   -- File entry --
+2026-12-19 10:19:49.081   Dest filename: C:\Program Files\NetPeak\unins000.exe
+2026-12-19 10:19:49.081   Non-default bitness: 32-bit
+2026-12-19 10:19:49.088   Time stamp of our file: 2026-12-19T04:49:40.024Z
+2026-12-19 10:19:49.088   Dest file exists.
+2026-12-19 10:19:49.088   Time stamp of existing file: 2026-12-18T15:53:28.943Z
+2026-12-19 10:19:49.088   Version of our file: 51.1055.0.0
+2026-12-19 10:19:49.188   Version of existing file: 51.1055.0.0
+2026-12-19 10:19:49.188   Installing the file.
+2026-12-19 10:19:49.219   Leaving temporary file in place for now.
+2026-12-19 10:19:49.219   -- File entry --
+2026-12-19 10:19:49.219   Dest filename: \\?\C:\Program Files\NetPeak\assets\net-switch.ico
+2026-12-19 10:19:49.220   Time stamp of our file: 2026-12-19T04:40:38.000Z
+2026-12-19 10:19:49.220   Dest file exists.
+2026-12-19 10:19:49.220   Time stamp of existing file: 2026-12-19T04:49:46.221Z
+2026-12-19 10:19:49.220   Installing the file.
+2026-12-19 10:19:50.353   Successfully installed the file.
+2026-12-19 10:19:50.353   -- Icon entry --
+2026-12-19 10:19:50.353   Dest filename: C:\ProgramData\Microsoft\Windows\Start Menu\Programs\NetPeak.lnk
+2026-12-19 10:19:50.353   Creating the icon.
+2026-12-19 10:19:50.452   Successfully created the icon.
+2026-12-19 10:19:50.466   Saving uninstall information.
+2026-12-19 10:19:50.466   Renaming uninstaller.
+2026-12-19 10:19:50.468   Deleting uninstall key left over from previous administrative 64-bit install.
+2026-12-19 10:19:50.468   Creating new uninstall key: HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7B1E4C2A-5D38-4F6B-9A21-8C3D5E7F9B10}_is1
+2026-12-19 10:19:50.468   Writing uninstall key values.
+2026-12-19 10:19:50.469   Detected previous non administrative install? No
+2026-12-19 10:19:50.469   Detected previous administrative 32-bit install? No
+2026-12-19 10:19:50.472   Installation process succeeded.
+2026-12-19 10:19:50.639   netswitchctl harden-root exit code: 0
+2026-12-19 10:19:50.639   Need to restart Windows? No
+2026-12-19 10:19:50.644   Deinitializing Setup.
+2026-12-19 10:19:50.662   Log closed.
