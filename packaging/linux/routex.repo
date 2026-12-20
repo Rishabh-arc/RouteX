@@ -1,0 +1,7 @@
+[routex]
+name=RouteX
+baseurl=https://Rishabh-arc.github.io/RouteX/
+enabled=1
+repo_gpgcheck=1
+gpgcheck=1
+gpgkey=https://Rishabh-arc.github.io/RouteX/routex.asc

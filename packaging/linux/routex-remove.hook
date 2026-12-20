@@ -1,0 +1,10 @@
+[Trigger]
+Type = Package
+Operation = Remove
+Target = routex-bin
+
+[Action]
+Description = Stopping RouteX before package remove
+When = PreTransaction
+Exec = /usr/lib/routex/routexctl package remove arch
+AbortOnFail

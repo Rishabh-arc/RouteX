@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { BaselineDefect, Report } from '../tests/windows/report.mjs';
+
+test('default launch paths are stable when the routing script is called outside the repo', () => {
+  const moduleURL = new URL('../tests/windows/launch.mjs', import.meta.url).href;
+  const source = `import { launchOptions } from ${JSON.stringify(moduleURL)}; console.log(JSON.stringify(launchOptions()));`;
+  const options = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', source], { cwd: tmpdir(), encoding: 'utf8', windowsHide: true }));
+  assert.equal(options.profile, 'v1');
+  assert.equal(options.entry, fileURLToPath(new URL('../tests/windows/engine-driver.mjs', import.meta.url)));
+  assert.equal(options.engine, fileURLToPath(new URL('../dist/windows-test/routex-engine.exe', import.meta.url)));
+});
+
+test('both launcher flag spellings select Go and its exact engine without falling back to Node', () => {
+  const moduleURL = new URL('../scripts/server-under-test.mjs', import.meta.url).href;
+  const sharedURL = new URL('../tests/windows/launch.mjs', import.meta.url).href;
+  const server = fileURLToPath(new URL('../bin/routex.exe', import.meta.url));
+  const engine = fileURLToPath(new URL('../engine/selected.exe', import.meta.url));
+  for (const [serverFlag, engineFlag] of [['--server-exe', '--engine-exe'], ['--server-executable', '--engine-executable']]) {
+    const source = `process.argv.push(${JSON.stringify(serverFlag)}, ${JSON.stringify(server)}, ${JSON.stringify(engineFlag)}, ${JSON.stringify(engine)}); const { launchSpec } = await import(${JSON.stringify(moduleURL)}); const { serverCommand } = await import(${JSON.stringify(sharedURL)}); console.log(JSON.stringify({options:launchSpec, command:serverCommand(launchSpec,'data',{proxy:true})}));`;
+    const { options, command } = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', source], { cwd: tmpdir(), encoding: 'utf8', windowsHide: true }));
+    assert.equal(options.server, server);
+    assert.equal(options.engine, engine);
+    assert.equal(options.entry, null);
+    assert.deepEqual(options.serverVersionArgs, ['--version']);
+    assert.equal(command[0], server);
+    assert(command[1].includes('--root'));
+    assert(command[1].includes('--dev-proxy'));
+    assert.deepEqual(command[1].slice(-2), ['--engine-executable', engine]);
+    assert(!command[1].some((arg) => arg.endsWith('.mjs')));
+  }
+});
+
+test('retired baseline profile and legacy engine flags are rejected', () => {
+  const moduleURL = new URL('../scripts/server-under-test.mjs', import.meta.url).href;
+  const sharedURL = new URL('../tests/windows/launch.mjs', import.meta.url).href;
+  for (const args of [['--profile', 'baseline'], ['--engine-dir', 'engine']]) {
+    const source = `process.argv.push(...${JSON.stringify(args)}); await import(${JSON.stringify(moduleURL)}); await import(${JSON.stringify(sharedURL)});`;
+    assert.throws(() => execFileSync(process.execPath, ['--input-type=module', '-e', source], { cwd: tmpdir(), encoding: 'utf8', stdio: 'pipe', windowsHide: true }));
+  }
+});
+
+test('a disappearing baseline defect fails instead of silently changing the oracle', async () => {
+  const report = new Report('baseline');
+  await assert.rejects(report.test('cap hang', 'baseline-defect', async () => ({ ms: 1 })), /no longer reproduces/);
+  assert.equal(report.results.length, 1);
+  assert.equal(report.results[0].status, 'defect-not-reproduced');
+  assert.deepEqual(report.results[0].evidence, { ms: 1 });
+  const v1 = new Report('v1');
+  await v1.test('cap hang', 'baseline-defect', async () => true);
+  assert.equal(v1.results[0].status, 'pass');
+});
+
+test('pre-engine baselines are distinct from engine parity', async () => {
+  const report = new Report('baseline');
+  await report.test('native refusal', 'harness-baseline', async () => true);
+  assert.equal(report.results[0].label, 'harness-baseline');
+});
+
+test('a baseline defect exemption cannot swallow a broken test or target', async () => {
+  const report = new Report('baseline');
+  await assert.rejects(report.test('unreachable baseline', 'baseline-defect', async () => { throw new Error('target down'); }), /target down/);
+  assert.equal(report.results[0].status, 'fail');
+});
+
+test('confirmed baseline defects fail when the 1.0 profile is selected', async () => {
+  const baseline = new Report('baseline');
+  const defect = async () => { throw new BaselineDefect('port stalls', { elapsedMs: 60000 }); };
+  await baseline.test('port reuse', 'baseline-defect', defect);
+  assert.equal(baseline.results[0].status, 'confirmed-defect');
+  const v1 = new Report('v1');
+  await assert.rejects(v1.test('port reuse', 'baseline-defect', defect), /port stalls/);
+});
+
+test('a case left to the nightly is listed and keeps the report from reading release-ready', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'acceptance-report-'));
+  try {
+    const file = path.join(directory, 'report.json');
+    const report = new Report('v1', file);
+    await report.test('pin', 'parity', async () => true);
+    report.leftToNightly('OS port limit', 'runs every night');
+    await report.save(file);
+    const saved = JSON.parse(await readFile(file, 'utf8'));
+    assert.deepEqual(saved.results.map(({ name, status }) => [name, status]), [['pin', 'pass'], ['OS port limit', 'left-to-nightly']]);
+    assert.equal(saved.releaseReady, false);
+  } finally { await rm(directory, { recursive: true, force: true }); }
+});
+
+test('parity cases cannot opt into baseline exemptions', async () => {
+  const report = new Report('baseline');
+  await assert.rejects(report.test('pin', 'parity', async () => { throw new BaselineDefect('wrong line'); }), /wrong line/);
+  assert.equal(report.results[0].status, 'fail');
+});

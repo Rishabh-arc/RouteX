@@ -1,0 +1,107 @@
+name: Service lifecycle
+
+on:
+  # A pull request, and its merge to main, run it only when they change the
+  # suite itself: in a month of pull requests it failed 3 times in 102 runs,
+  # while its two 12-minute jobs held runners every pull request waited on.
+  push:
+    branches: [main]
+    paths: ['tests/lifecycle/**', '.github/workflows/lifecycle.yml']
+  pull_request:
+    paths: ['tests/lifecycle/**', '.github/workflows/lifecycle.yml']
+  # nightly.yml: every runner.
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new commit replaces the same PR's older run. Merges to main queue one
+# behind another, so each main commit gets its own run without two runs
+# taking the shared runners at once.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('lifecycle-pr-{0}', github.ref) || github.event_name == 'push' && 'lifecycle-main' || format('lifecycle-run-{0}', github.run_id) }}
+  queue: ${{ github.event_name == 'push' && 'max' || 'single' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  services:
+    name: Lifecycle / ${{ matrix.os }} ${{ matrix.arch }}${{ matrix.variant }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      # A pull request or merge to main runs Windows x64 and Linux x64; the
+      # nightly and manual runs add Windows ARM64, Linux ARM64 and Ubuntu 26.04.
+      matrix:
+        include: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'push') && '[{"runner":"windows-latest","os":"Windows","arch":"x64"},{"runner":"ubuntu-24.04","os":"Linux","arch":"x64"}]' || '[{"runner":"windows-latest","os":"Windows","arch":"x64"},{"runner":"windows-11-arm","os":"Windows","arch":"ARM64"},{"runner":"ubuntu-24.04","os":"Linux","arch":"x64"},{"runner":"ubuntu-24.04-arm","os":"Linux","arch":"ARM64"},{"runner":"ubuntu-26.04","os":"Linux","arch":"x64","variant":" (Ubuntu 26.04)"}]') }}
+    env:
+      GOTOOLCHAIN: local
+      GOMAXPROCS: '2'
+      GOFLAGS: -mod=vendor -p=2
+      ROUTEX_LIFECYCLE_CI: '1'
+      ROUTEX_EXPECT_LOGIND_MANAGER: ${{ matrix.runner == 'ubuntu-26.04' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Offline contracts
+        shell: bash
+        run: go test -v -count=1 ./internal/control ./internal/lifecycle ./internal/engine/protocol ./internal/localipc ./internal/service
+      - name: Build and run disposable Windows services
+        if: matrix.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          go test -v -count=1 ./internal/winlock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:ROUTEX_LIFECYCLE_DIR = Join-Path $env:ProgramFiles 'RouteX-Lifecycle-CI'
+          foreach ($name in @('routex', 'routex-engine', 'routex-desktop', 'routexctl')) {
+            go build -tags lifecycle_test -ldflags "-X github.com/Rishabh-arc/RouteX/internal/buildinfo.Version=${{ github.sha }}" -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR "$name.exe") "./cmd/$name"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          go test -c -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'lifecycle.test.exe') ./tests/lifecycle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -c -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'ipc.test.exe') ./internal/localipc
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -c -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'session.test.exe') ./internal/lifecycle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go build -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'lifecycle-other-app.exe') ./tests/lifecycle/trafficclient
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go build -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'testisp.exe') ./tests/windows/testisp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tests/lifecycle/prepare-windows.ps1 -Directory $env:ROUTEX_LIFECYCLE_DIR
+          Set-Location tests/lifecycle
+          & (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'lifecycle.test.exe') run-hosted
+          exit $LASTEXITCODE
+      - name: Build and run disposable Linux services
+        if: matrix.os == 'Linux'
+        shell: bash
+        env:
+          ROUTEX_LIFECYCLE_DIR: /usr/lib/routex-lifecycle-ci
+        run: |
+          sudo install -d -o "$(id -u)" -g "$(id -g)" "$ROUTEX_LIFECYCLE_DIR"
+          for name in routex routex-engine routex-desktop routexctl; do
+            go build -tags lifecycle_test -ldflags "-X github.com/Rishabh-arc/RouteX/internal/buildinfo.Version=${{ github.sha }}" -o "$ROUTEX_LIFECYCLE_DIR/$name" "./cmd/$name"
+          done
+          go test -c -o "$ROUTEX_LIFECYCLE_DIR/lifecycle.test" ./tests/lifecycle
+          go build -o "$ROUTEX_LIFECYCLE_DIR/lifecycle-other-app" ./tests/lifecycle/trafficclient
+          sudo chown -R root:root "$ROUTEX_LIFECYCLE_DIR"
+          cd tests/lifecycle
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT,ROUTEX_LIFECYCLE_CI,ROUTEX_LIFECYCLE_DIR,ROUTEX_EXPECT_LOGIND_MANAGER "$ROUTEX_LIFECYCLE_DIR/lifecycle.test" -test.v -test.timeout=22m
+      - name: Linux service diagnostics
+        if: always() && matrix.os == 'Linux'
+        shell: bash
+        run: sudo journalctl -u routex.service -u routex-engine.service --no-pager --lines=150
+      - name: Windows service diagnostics
+        if: always() && matrix.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-WinEvent -LogName Application -FilterXPath "*[System[Provider[@Name='RouteX'] or Provider[@Name='RouteXEngine']]]" -MaxEvents 30 -ErrorAction SilentlyContinue | ForEach-Object { $_.ToXml() }
+          Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'; StartTime=(Get-Date).AddMinutes(-25)} -ErrorAction SilentlyContinue | Where-Object { $_.Message -match 'RouteX' } | ForEach-Object { $_.ToXml() }
+          exit 0

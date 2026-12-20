@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0d1014" />
+    <title>RouteX</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <!-- Inside RouteX's own window this bar is the title bar: it drags the
+         window, and the window buttons at its end are the window's own. -->
+    <header class="topbar">
+      <div class="brand">
+        <img class="mark" src="/favicon.svg" alt="" width="22" height="22" />
+        <h1>RouteX</h1>
+      </div>
+      <p id="status" class="status" role="status">Connecting…</p>
+      <div class="top-actions">
+        <button id="restart" class="btn btn-ghost" type="button" hidden>Restart routing</button>
+        <button id="toggle" class="btn btn-power" type="button" hidden>Turn on</button>
+      </div>
+      <div id="window-buttons" class="window-buttons" hidden>
+        <button class="win-btn" type="button" data-window="minimize" aria-label="Minimize" tabindex="-1">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor" /></svg>
+        </button>
+        <button id="window-maximize" class="win-btn" type="button" data-window="toggle-maximize" aria-label="Maximize" tabindex="-1">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" /></svg>
+        </button>
+        <button class="win-btn win-close" type="button" data-window="close" aria-label="Close" tabindex="-1">
+          <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="RouteX sections">
+      <button class="tab" type="button" role="tab" id="tab-btn-connections" data-tab="connections" aria-controls="tab-connections" aria-selected="true">Connections</button>
+      <button class="tab" type="button" role="tab" id="tab-btn-settings" data-tab="settings" aria-controls="tab-settings" aria-selected="false">Settings</button>
+    </nav>
+
+    <main class="page">
+      <div id="notice" class="notice" hidden></div>
+
+      <section id="tab-connections" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-connections">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Connections</h2>
+            <div id="candidates" class="candidates"></div>
+          </div>
+          <div id="lines" class="cards">
+            <button id="combine" class="combine-btn" type="button" hidden>Combine: Off</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>List of Apps</h2>
+            <span id="apps-count" class="count" hidden></span>
+            <span class="hint">Pick Combine for both lines, or Wi-Fi or Phone for one line.</span>
+          </div>
+          <div id="apps-empty" class="empty" hidden>No apps are using the internet right now.</div>
+          <ul id="apps" class="apps" aria-label="Apps using the internet"></ul>
+        </div>
+      </section>
+
+      <section id="tab-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-settings" hidden>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Startup</h2>
+          </div>
+          <label class="setting-row">
+            <span class="setting-text">
+              <strong>Open RouteX when Windows starts</strong>
+              <span class="hint">RouteX opens by itself after you sign in to Windows.</span>
+            </span>
+            <input id="set-autostart" class="switch" type="checkbox" role="switch" aria-label="Open RouteX when Windows starts" />
+          </label>
+          <label class="setting-row">
+            <span class="setting-text">
+              <strong>Turn routing on when RouteX starts</strong>
+              <span class="hint">RouteX turns routing on as soon as it opens.</span>
+            </span>
+            <input id="set-start-routing" class="switch" type="checkbox" role="switch" aria-label="Turn routing on when RouteX starts" />
+          </label>
+          <p id="settings-note" class="hint" hidden></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Test</h2>
+            <span class="hint">Proof from the local address each socket really uses.</span>
+          </div>
+          <div id="verify-empty" class="empty" hidden>Turn routing on to check open connections.</div>
+          <div id="verify" class="verify"></div>
+        </div>
+
+        <div class="panel about-panel">
+          <div class="panel-head">
+            <h2>About</h2>
+          </div>
+          <div class="about-brand">
+            <img class="mark" src="/favicon.svg" alt="" width="38" height="38" />
+            <div>
+              <strong>RouteX</strong>
+              <span id="version" class="about-version">—</span>
+            </div>
+          </div>
+          <p class="about-lead">RouteX gives you control over how your apps use your internet connections on Windows.</p>
+          <p class="hint">Send each app through the line you choose, combine multiple connections to share traffic, and keep your connection stable with automatic failover. Works with Ethernet, Wi-Fi, USB adapters, and USB-tethered phones on Windows 10 and Windows 11.</p>
+          <ul class="about-points">
+            <li>Per-app line selection with strict routing</li>
+            <li>Combine mode for shared bandwidth across connections</li>
+            <li>Live connection verification and line health monitoring</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

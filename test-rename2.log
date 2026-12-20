@@ -1,6 +1,0 @@
-ok  	github.com/kekawia/net-switch/internal/lifecycle	23.721s
---- FAIL: TestTrayTooltipsAndSignatures (0.00s)
-    model_test.go:167: routingOn tooltip="Net Switch: routing is on\nCable: ↓ 6 KB/s  ↑ 7 KB/s\nWi-Fi stick: ↓ 915 KB/s  ↑ 0 KB/s" want "NetPeak: routing is on\nCable: ↓ 6 KB/s  ↑ 7 KB/s\nWi-Fi stick: ↓ 915 KB/s  ↑ 0 KB/s"
-FAIL
-FAIL	github.com/kekawia/net-switch/internal/desktop	1.145s
-FAIL

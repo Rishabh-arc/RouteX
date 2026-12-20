@@ -1,0 +1,325 @@
+# Changelog
+
+All notable changes to RouteX are listed here. Versions follow
+[Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-20
+
+- **RouteX branding.** The application, services, virtual adapter, installer,
+  window, tray menu, icons, documentation, and repository metadata are now
+  RouteX. Old product names are removed from the
+  application and public project files.
+- **Strict per-app routing.** An app pinned to a line now uses only that line
+  for all of its traffic. A pin no longer falls back to another line when the
+  chosen line is marked down.
+- **Lower latency for new connections.** When every line is idle, new
+  connections prefer the line with the lowest measured setup time. Busy lines
+  still share traffic across the other lines.
+- **Stable ping.** Ping checks now use the same latency-aware line selection,
+  so idle pings stay on the fastest line instead of moving to a slower line.
+- **Manual updates only.** The automatic update offer and the "Update to Net
+  Switch" tray item are removed. RouteX cannot install another application.
+- **Responsive window.** The layout now fills the available window space on
+  maximized windows and scales across display resolutions and Windows scaling.
+- **About panel.** Settings now shows RouteX product information and version.
+- **Conditional display and clean release.** The Test panel uses the active
+  routing rules, and the repository is cleaned for public release.
+
+## [1.2.0] - 2026-12-17
+
+To update, use **Update now** in RouteX, or download the installer below
+and run it: `x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11.
+
+- **Limit an app's speed.** When a download makes your game lag or your call
+  break up, click the app's speed, type the most it may use and press
+  **Save**. It slows down at once and the download goes on. You can limit
+  downloads, uploads or both, and turn the limit off and on again later
+  without typing the number. It works while routing is on.
+- **Upload speeds are back.** In 1.1.0, the line cards and the app list showed
+  only downloads. Every line and every app now shows both, in the window and
+  in the tray panel: the plain number is the download, the one after ↑ the
+  upload.
+- **A download uses both lines again after one dropped.** If a line dropped
+  during a download over two lines and came back, the open connections stayed
+  on the other line and the download ran at the speed of one. Now RouteX
+  closes a few of them, and the app opens them again on the line that is back.
+  Putting an app on **Shared** does the same for a download that is running.
+- **A Wi-Fi line that disconnects is noticed sooner.** Windows keeps listing
+  its address for a while, so RouteX could take half a minute to see that
+  the line was gone, and missed short drops altogether. Now it takes about two
+  seconds.
+- **One slow app no longer freezes the others.** On a PC where Microsoft
+  Defender is off, one app that was slow to pick up its data could stop every
+  other connection for one to four seconds, on lines faster than about
+  30 Mbps. Now the others carry on.
+- **Long line names no longer hide app names.** A line called something like
+  "Wi-Fi stick on the upstairs network" pushed the names out of the app list.
+  Now the line's name is shortened instead; point at it to read it in full.
+- **An app you cut off stays cut off when you turn routing on.** What it had
+  opened while routing was off used to stay open until the app closed it. Now
+  RouteX closes it.
+- **Games and calls start on the line you picked.** When the PC was busy,
+  finding out which app had opened a connection could take a moment too long.
+  RouteX then treated it as an unknown app, so a game or call could stay
+  on the main line until it ended. It now uses the app's name when it comes a
+  little late.
+- **Linux: apps with many open files keep their line.** On systems where Net
+  Switch can't use eBPF, it could, rarely, miss the app behind a new
+  connection while looking up several at once.
+
+The installers still aren't code-signed (see the
+[code signing policy](README.md#code-signing-policy)), so Windows SmartScreen
+may warn you: choose **More info**, then **Run anyway**.
+
+## [1.1.0] - 2026-12-15
+
+To update, use **Update now** in RouteX, or download the installer below
+and run it: `x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11.
+
+- **A new look.** The window and the tray panel are redrawn: one card per
+  line with its speed and ping, one row per app, larger text, and small
+  movements that show what a click changed. If Windows' **Animation effects**
+  are off, nothing slides.
+- **Dark, light or like Windows.** Choose in **Settings → Theme**. The tray
+  panel follows it.
+- **Picking a line moves the app at once.** RouteX closes the app's
+  connections on other lines, so the app opens them again on its new line.
+  There's no **Reconnect** to press anymore. A running download may start
+  again, and a call drops for a moment, so pick the line first.
+- **Cut an app off from the internet** with the button at the end of its row.
+  Press it again to turn the app's internet back on. It works while routing
+  is on, and the app can still reach your own network, like a printer.
+- **Type an exact share.** When you combine lines with **Manual**, click a
+  percentage and type it, or drag the slider.
+- **Small fixes.** RouteX's taskbar button shows its logo. Hover texts in
+  the tray panel appear, and its clicks no longer get lost. A window opened
+  from the tray takes the keyboard. One slow check no longer leaves a wrong
+  ping on a busy line. On some networks the window stayed empty for about 20
+  seconds; it opens right away now.
+
+The installers still aren't code-signed (see the
+[code signing policy](README.md#code-signing-policy)), so Windows SmartScreen
+may warn you: choose **More info**, then **Run anyway**.
+
+## [1.0.2] - 2026-12-12
+
+To update, use **Update now** in RouteX, or download the installer below
+and run it: `x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11.
+
+- **Places on another line.** An app can now send some of the sites it uses
+  to another line while everything else stays on its own line: keep a game on
+  the cable and let its downloads use the Wi-Fi, for example. Click the app's
+  name, type a site, an address or a port, and pick a line. A site also
+  covers the names under it, so `callofduty.com` covers `dl.callofduty.com`.
+  RouteX reads the site from each new connection itself, so a place keeps
+  working when a download service hands out new addresses. Thanks to
+  AmirHsnii, who started this feature.
+- **Linux: games and calls keep their connection** when many other
+  connections close at the same moment. RouteX could, rarely, take a live
+  one for a closed one and end it.
+
+The installers still aren't code-signed (see the
+[code signing policy](README.md#code-signing-policy)), so Windows SmartScreen
+may warn you: choose **More info**, then **Run anyway**.
+
+## [1.0.1] - 2026-12-11
+
+To update, use **Update now** in RouteX, or download the installer below
+and run it: `x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11.
+
+- **Security update.** RouteX is now built with Go 1.27.5, which fixes
+  security flaws in the web code its line checks use.
+- **Faster switching.** When a line stops answering while your apps use it,
+  they move to another line in about 16 seconds instead of about 40.
+- **Lighter on your PC.** Downloads take about a quarter less CPU. While your
+  PC is idle, RouteX uses about a third less CPU, and Windows' firewall
+  service no longer does work for it every second.
+- **The tray panel opens at once,** even when every core of your PC is busy.
+- **The tray icon keeps updating.** After the taskbar restarted or was busy,
+  the icon and its tooltip could stop changing until you quit RouteX.
+- **The tray icon stays where you put it.** Each update used to move it under
+  the ^ menu next to the clock.
+- **Installing by hand finishes.** Running a newer installer while RouteX
+  was open could sometimes wait 35 seconds and then put the previous version
+  back.
+
+The installers still aren't code-signed (see the
+[code signing policy](README.md#code-signing-policy)), so Windows SmartScreen
+may warn you: choose **More info**, then **Run anyway**.
+
+## [1.0.0] - 2026-12-09
+
+RouteX 1.0 is rebuilt from the ground up. Its own routing engine and two
+Windows services, written in Go, replace the Node.js server, the bundled
+routing engine and the PowerShell scripts. It does the same job, faster and
+with less work for your PC, and it can now update itself.
+
+**Updating from 0.3.x:** the GitHub repository moved to `Rishabh-arc/RouteX`,
+so 0.3.x won't offer this update by itself. Download the installer below once
+(`x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11) and run it
+over your current copy. Your lines, app rules, usage and **Start with
+Windows** setting carry over.
+
+- **No more permission prompt.** RouteX is installed once with
+  administrator permission and then runs as Windows services. Opening it no
+  longer asks for permission.
+- **Faster and lighter.** In tests that ran 0.3.2 and 1.0 on the same
+  machines, downloads were 7 to 26% faster with about a third to a half of
+  the CPU, and new connections opened 17 to 38% sooner.
+- **Updates in one click.** When a newer version is out, **Update now**
+  downloads it, checks its signature, installs it and reopens RouteX with
+  your settings. If installing fails, RouteX tries to put the previous
+  version back and tells you whether that worked. Updates are signed with
+  post-quantum keys (ML-DSA-87 together with ECDSA P-384), and an installer
+  that fails the check is never run.
+- **Its own window.** The window opens as an app instead of a browser tab.
+- **Linux.** Packages for Debian and Ubuntu (`.deb`), Fedora (a signed RPM
+  repository) and Arch (the `routex-bin` recipe), for amd64 and arm64. See
+  [Linux packages](docs/linux-packages.md).
+- **Problem reports.** One command makes a text file with RouteX's newest
+  log lines, with your user and computer names, addresses and hardware IDs
+  replaced, ready to attach to a bug report. See
+  [Problem reports](docs/user-guide.md#problem-reports).
+- **Routing starts when you sign in.** With **Start with Windows** on, routing
+  turns on when you sign in. Opening RouteX no longer turns routing on by
+  itself: if you turned it off or quit, it stays off until you turn it on.
+- **Line checks** now also use Quad9 (`9.9.9.9`), besides Cloudflare and
+  Google.
+
+The installers still aren't code-signed (see the
+[code signing policy](README.md#code-signing-policy)), so Windows SmartScreen
+may warn you: choose **More info**, then **Run anyway**.
+
+## [0.3.2] - 2026-10-22
+
+To update, use the update offer in RouteX or download the installer below
+and run it: `x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11.
+
+- **Security update for the built-in Node.js.** RouteX's service now runs
+  on Node.js 24.22.1 instead of 24.21.0, which fixes a flaw in how Node.js
+  unpacks compressed web responses. Another program on your PC could have used
+  it to attack the RouteX service, which runs with administrator rights.
+  Nothing else changed.
+
+## [0.3.1] - 2026-10-18
+
+To update, use the update offer in RouteX or download the installer below
+and run it: `x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11.
+
+- **No console window at sign-in.** With **Start with Windows** on, 0.3.0
+  showed a black window for the RouteX service after you signed in, and
+  closing it turned RouteX off. The service now starts without a window.
+  Updating fixes an existing startup setting by itself; there's nothing to
+  turn off and on again.
+- **Check now.** Settings has a button to look for a newer version right away,
+  with a download button when one is out. It works even with the automatic
+  checks turned off.
+
+## [0.3.0] - 2026-10-17
+
+To update, use the update offer in RouteX or download the installer below
+and run it: `x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11.
+It updates RouteX in place and keeps your settings.
+
+- **Any number of lines, and any adapter as the main one.** A line can be a
+  cable, built-in Wi-Fi, a USB Wi-Fi adapter or a tethered phone, and the
+  main line no longer has to be a cable. Add, rename, reorder and remove lines
+  in the window. Your cable and second connection from 0.2.0 become your first
+  two lines, and every app keeps its line.
+- **Combining by speed or by hand.** **Auto** gives each line a share of new
+  connections that follows its measured speed; **Manual** lets you set the
+  split with sliders.
+- **Gentle failback.** When a line comes back, new connections go back to it,
+  and nothing that is working gets cut off. Connections that moved while it was
+  down stay until they end, and **Reconnect** moves an app's back at once. A
+  line whose address comes back now has to pass an internet test before it's
+  trusted again, and a line that is busy uploading no longer counts as dead
+  when it misses a test.
+- **Phone data control.** Mark a line as metered to count what it uses, keep it
+  for the apps you choose, and give it a daily or monthly cap (from the day
+  your plan renews). Once the cap is reached, its apps use your other lines
+  until it starts over.
+- **Add an app** chooses a line for an app from the Start menu before it has
+  ever run, and an app's line now stays when it updates itself into a new
+  version folder (Discord, Slack, JetBrains IDEs, Store apps).
+- **Start with Windows**, in the window's new **Settings**, starts RouteX
+  when you sign in, and stops the administrator prompt each time it starts.
+  **Check for updates** moved there too, along with the test sites for the
+  line checks.
+- IPv6 is now routed while every line has it; otherwise apps keep using IPv4
+  as before.
+- Line checks are lighter: a tiny connection every 15 seconds, and a full
+  HTTPS test only when that fails.
+- ARM64 PCs (Windows 11) now get a native build. An x64 copy running on an
+  ARM64 PC is offered it at its next update.
+- The tray icon is now a small program of its own instead of a PowerShell
+  script compiled at every start: it appears in under a second instead of
+  about four, and uses about half the memory (around 45 MB instead of 97 MB).
+  Windows sees it as a new icon, so if it shows up under the ^ arrow after
+  updating, drag it back onto the taskbar.
+- RouteX now hears about network changes from Windows instead of asking
+  every few seconds, through its native helper. That took its steady
+  background CPU use from about 0.4 of a core to almost nothing, and the
+  scans that sometimes hung for 20 seconds are gone.
+- The tray shows any number of lines: a row of the icon for each of the first
+  three, and in its panel each line's speed, health, Main and Metered marks,
+  and where a down line's apps went. Apps get a line choice right in the
+  panel when there are up to three choices, and a **Change** link otherwise.
+- Line notifications: Windows tells you when a line goes down, comes back,
+  uses up its data cap or can be used again. A flapping line notifies at most
+  every 30 seconds. Turn them off with **Show line notifications** in the
+  tray icon's right-click menu.
+
+## [0.2.0] - 2026-10-17
+
+To update from 0.1.0, download the installer below and run it: it updates
+RouteX in place and keeps your settings. From this version on, RouteX
+tells you itself when a newer one is out.
+
+- While combining, an app can be kept on the cable: each app now offers
+  **Both lines**, **Cable** and the second connection. Useful for calls, games
+  and websites that sign you out when your address changes. If the cable drops,
+  those apps still move to the second connection until it's back.
+- Fewer false failovers. A line that was busy with a download could miss its
+  internet test and get marked as down for a few seconds, which moved apps and
+  then cut their new connections. Now a failed test doesn't count while
+  internet traffic is still arriving through that line, the test waits up to
+  10 seconds instead of 5, and after a failed test both test sites are asked
+  at once.
+- Update notice: RouteX checks GitHub twice a day for a newer release and
+  offers it in the window and the tray menu. The installer downloads in your
+  browser and updates RouteX in place; nothing is installed by itself.
+  Turn the checks off with **Check for updates** at the bottom of the window.
+- The window shows which version you're running.
+- The faintest text is a little brighter, so it's readable for everyone
+  (WCAG AA contrast).
+- The line speeds and the check for connections that go around routing now
+  come from a small native helper instead of two PowerShell processes running
+  in the background. They used over 200 MB of memory and a steady bit of CPU;
+  the helper uses under 20 MB and almost no CPU.
+
+## [0.1.0] - 2026-10-15
+
+First public release.
+
+- Choose, per app, whether it uses the cable or a second connection (a USB
+  Wi-Fi adapter or a phone with USB tethering).
+- Combine both lines: new connections from apps on the cable are spread across
+  both lines, so downloads and pages that open several connections get both
+  speeds. A single connection still uses one line.
+- Failover both ways: apps on the second connection use the cable while it is
+  down, and everything else uses the second connection while the cable is down.
+  Each line's internet is tested every 30 seconds, so a line that is connected
+  but reaches nothing (a phone with mobile data off) counts as down.
+- Routing restarts by itself after a crash or a failed start, and Turn off
+  always wins.
+- Tray icon with a quick panel: routing and combining toggles, both lines'
+  speeds, and the busiest apps.
+- Windows installer that bundles Node.js and sing-box, and offers to undo
+  RouteX's Windows setting changes when you uninstall.
+
+[Unreleased]: https://github.com/Rishabh-arc/RouteX/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/Rishabh-arc/RouteX/releases/tag/v0.3.1
+[0.3.0]: https://github.com/Rishabh-arc/RouteX/releases/tag/v0.3.0
+[0.2.0]: https://github.com/Rishabh-arc/RouteX/releases/tag/v0.2.0
+[0.1.0]: https://github.com/Rishabh-arc/RouteX/releases/tag/v0.1.0

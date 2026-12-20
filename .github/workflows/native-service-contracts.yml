@@ -1,0 +1,190 @@
+name: Native service contracts
+
+on:
+  # A pull request, and its merge to main, run it only when they change the
+  # suite itself: in a month of pull requests it failed once in 84 runs,
+  # while its two 12-minute jobs held runners every pull request waited on.
+  pull_request:
+    paths: ['tests/lifecycle/**', 'scripts/run-native-proof.mjs', '.github/workflows/native-service-contracts.yml', '.github/ci/registrar-breakaway.mjs']
+  push:
+    branches: [main]
+    paths: ['tests/lifecycle/**', 'scripts/run-native-proof.mjs', '.github/workflows/native-service-contracts.yml', '.github/ci/registrar-breakaway.mjs']
+  # nightly.yml: every runner.
+  workflow_call:
+  workflow_dispatch:
+    inputs:
+      owner_bridge:
+        description: 'Only the small isolated Linux provenance bridge diagnostic'
+        type: boolean
+        default: false
+      runner:
+        description: 'One runner for focused diagnostics; PRs and merges use Windows x64 and Ubuntu 24.04, the nightly runs all five'
+        type: choice
+        options: [all, windows-latest, windows-11-arm, ubuntu-24.04, ubuntu-24.04-arm, ubuntu-26.04]
+        default: all
+      faults_only:
+        description: 'Run only the fault build while diagnosing its own harness'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A new commit replaces the same PR's older run. Merges to main queue one
+# behind another, so each main commit gets its own run without two runs
+# taking the shared runners at once.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('native-service-pr-{0}', github.ref) || github.event_name == 'push' && 'native-service-main' || format('native-service-run-{0}', github.run_id) }}
+  queue: ${{ github.event_name == 'push' && 'max' || 'single' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  owner_bridge:
+    if: github.event_name == 'workflow_dispatch' && inputs.owner_bridge
+    uses: ./.github/workflows/linux-owner-bridge.yml
+  services:
+    if: ${{ !inputs.owner_bridge }}
+    name: Native services / ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      # Three at once: a pull request's three runners in one wave instead of
+      # two, where the fifth waited 34 minutes on #161.
+      max-parallel: 3
+      matrix:
+        runner: ${{ fromJSON(inputs.runner && inputs.runner != 'all' && format('["{0}"]', inputs.runner) || (github.event_name == 'pull_request' || github.event_name == 'push') && '["windows-latest","ubuntu-24.04"]' || '["windows-latest","windows-11-arm","ubuntu-24.04","ubuntu-24.04-arm","ubuntu-26.04"]') }}
+    env:
+      GOTOOLCHAIN: local
+      GOMAXPROCS: '2'
+      GOFLAGS: -mod=vendor -p=2
+      ROUTEX_LIFECYCLE_CI: '1'
+      ROUTEX_NATIVE_CI: '1'
+      ROUTEX_LIFECYCLE_FILTER: '^TestNative(ControlCutover|EngineService)$'
+      NATIVE_FAULTS_ONLY: ${{ inputs.faults_only && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Offline native contracts, including the full totals measurement
+        shell: bash
+        run: |
+          node .github/ci/registrar-breakaway.mjs
+          go test -v -count=1 -run '^TestNativePolicyDecisionEvidence$' ./internal/control
+          go test -v -count=1 -run '^TestTotals' ./internal/control
+          go test -v -count=1 -tags lifecycle_test ./internal/faultpoint
+          go test -v -count=1 ./internal/engine/policy
+          go test -v -count=1 ./internal/engine ./internal/engine/host ./internal/engine/protocol ./internal/engine/flows ./internal/engine/probe ./internal/engine/testproxy ./internal/service
+          go test -v -count=1 -tags lifecycle_test ./internal/engine/testproxy
+          go test -tags lifecycle_test -run '^$' -fuzz '^FuzzProxyHandshake$' -fuzztime=5s ./internal/engine/testproxy
+          go test -v -count=1 -tags lifecycle_test -run '^TestNative(ReadFault|Readers|ManagerExit|Health)' ./internal/lifecycle
+          go test -v -count=1 -run '^TestNative(Stall|TCPInfo|Actor|HeldFlow|LoadFixture)' ./tests/lifecycle
+      - name: Windows process diagnostic build contracts
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $buildCases = @(
+              @{ Tags = ''; Tests = @('TestProductNoProcessDiagnostics', 'TestPrivatePipeACLBeforePIDCheck', 'TestAdapterRetirementPrecedesJournalClosure', 'TestAdapterRetirementHonorsCancellation', 'TestAdapterRetirementMayOutliveTwoSeconds', 'TestAdapterPresenceUsesPnPAndBothIPFamilies', 'TestAdapterHistorySurvivesProcessAndJournalCheckpoint', 'TestAdapterCreateAfterRowFullyDisappears', 'TestUnreadableForeignWintunDoesNotBlockPresence', 'TestAdapterIntentRecoversBeforeHistoryWasSaved', 'TestAdapterRecoveryOnlyAdoptsVerifiedIdentity', 'TestCorruptAdapterHistoryIsReplaced', 'TestAdapterHistoryFailureDoesNotAdvanceMemory') },
+            @{ Tags = ''; Tests = @('TestAdapterLossContractCleansJournalAndNativeHandleBeforeReceipt', 'TestAdapterLossHandoffIsIdempotentAndLeavesOtherErrorsFatal', 'TestServeTailTerminalDecisionAndLateFailures', 'TestServeTailExplicitStopWinsAndFlushesReplyBeforeClose', 'TestServeTailLeaseCleanupAfterFailedStopWins', 'TestServeTailExplicitStopUnresponsiveControllerIsBounded', 'TestServeTailNoControllerStillReturnsAdapterLoss', 'TestRuntimeStopAfterLossLatchRetriesCancelledCleanup', 'TestServeTailDefersFinalizationUntilTimedOutProbeActuallyJoins') },
+            @{ Tags = 'routex_handlecheck'; Tests = @('TestUDPPortSpaceDiagnosisReadsHostedSettings', 'TestPortConfigurationMatchesNativeProvider') }
+          )
+          foreach ($buildCase in $buildCases) {
+            $selector = '^(' + ($buildCase.Tests -join '|') + ')$'
+            $proof = & go test -v -count=1 -timeout=6m "-tags=$($buildCase.Tags)" "-run=$selector" ./internal/engine/windows
+            $result = $LASTEXITCODE
+            $proof | Write-Output
+            if ($result -ne 0) { exit $result }
+            foreach ($test in $buildCase.Tests) {
+              if (-not ($proof -match ('^--- PASS: ' + [regex]::Escape($test) + ' '))) {
+                throw "Missing PASS for $test with tags '$($buildCase.Tags)'; absent or skipped tests are failures"
+              }
+            }
+          }
+      - name: Installed Windows services, product and fault builds
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          go test -v -count=1 -run '^Test(ProbeUnavailable|RetiredLine|RouteStats|WindowsStatsStayBounded)' ./internal/engine/windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($variant in @('product', 'faults')) {
+            if ($env:NATIVE_FAULTS_ONLY -eq '1' -and $variant -eq 'product') { continue }
+            $env:ROUTEX_NATIVE_FAULTS = if ($variant -eq 'faults') { '1' } else { '0' }
+            # PowerShell drops an empty native argument, which would let -tags
+            # swallow -ldflags; pass the flag pair only for the fault build.
+            $tagArgs = if ($variant -eq 'faults') { @('-tags', 'lifecycle_test') } else { @() }
+            $env:ROUTEX_LIFECYCLE_DIR = Join-Path $env:ProgramFiles "RouteX-Native-CI-$variant"
+            foreach ($name in @('routex', 'routex-engine', 'routex-desktop', 'routexctl')) {
+              go build @tagArgs -ldflags "-X github.com/Rishabh-arc/RouteX/internal/buildinfo.Version=${{ github.sha }}-$variant" -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR "$name.exe") "./cmd/$name"
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            go test -c -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'lifecycle.test.exe') ./tests/lifecycle
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            go build -o (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'testisp.exe') ./tests/windows/testisp
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            ./tests/windows/testisp/fetch-wintun.ps1 -Directory $env:ROUTEX_LIFECYCLE_DIR
+            icacls $env:ROUTEX_LIFECYCLE_DIR /setowner '*S-1-5-32-544' /T /Q
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Push-Location tests/lifecycle
+            try {
+              node (Join-Path $env:GITHUB_WORKSPACE 'scripts/run-native-proof.mjs') "native-$variant" (Join-Path $env:ROUTEX_LIFECYCLE_DIR 'lifecycle.test.exe') run-hosted
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            } finally { Pop-Location }
+          }
+      - name: Atomic child launch and supervised registrar containment
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $proof = Join-Path $PWD 'dist/native-child'
+          go build -trimpath -buildvcs=false -o (Join-Path $proof 'routex-engine.exe') ./cmd/routex-engine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -tags routex_handlecheck -c -o (Join-Path $proof 'winchild.test.exe') ./internal/platform/winchild
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go test -tags routex_handlecheck -c -o (Join-Path $proof 'wintun.test.exe') ./internal/wintun
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tests/windows/testisp/fetch-wintun.ps1 -Directory $proof
+          $env:ROUTEX_CHILD_CI = '1'
+          $env:ROUTEX_WINTUN_CI = '1'
+          $env:ROUTEX_WINTUN_PRODUCTION_ENGINE = Join-Path $proof 'routex-engine.exe'
+          $env:ROUTEX_WINTUN_PRODUCTION_ENGINE_SHA256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $env:ROUTEX_WINTUN_PRODUCTION_ENGINE).Hash.ToLowerInvariant()
+          "CONTAINMENT_BINARY $env:ROUTEX_WINTUN_PRODUCTION_ENGINE $env:ROUTEX_WINTUN_PRODUCTION_ENGINE_SHA256"
+          node scripts/run-native-proof.mjs launch (Join-Path $proof 'winchild.test.exe') '-test.v' '-test.timeout=2m'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/run-native-proof.mjs containment-retry (Join-Path $proof 'wintun.test.exe') '-test.v' '-test.timeout=5m' '-test.run=^Test(WintunSupervisorContainment|RegistrarBusyRetryOnlyUnclaimedRegistration)$'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Installed Linux services, product and fault builds
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          go test -v -count=1 -run '^Test(LineSlot|ProbeUnavailable|DeprecatedAddresses)' ./internal/engine/linux
+          for variant in product faults; do
+            if [ "$NATIVE_FAULTS_ONLY" = 1 ] && [ "$variant" = product ]; then continue; fi
+            export ROUTEX_NATIVE_FAULTS=0
+            tags=""
+            if [ "$variant" = faults ]; then export ROUTEX_NATIVE_FAULTS=1; tags=lifecycle_test; fi
+            export ROUTEX_LIFECYCLE_DIR="/usr/lib/routex-native-ci-$variant"
+            sudo install -d -o "$(id -u)" -g "$(id -g)" "$ROUTEX_LIFECYCLE_DIR"
+            for name in routex routex-engine routex-desktop routexctl; do
+              go build -tags "$tags" -ldflags "-X github.com/Rishabh-arc/RouteX/internal/buildinfo.Version=${{ github.sha }}-$variant" -o "$ROUTEX_LIFECYCLE_DIR/$name" "./cmd/$name"
+            done
+            go test -c -o "$ROUTEX_LIFECYCLE_DIR/lifecycle.test" ./tests/lifecycle
+            sudo chown -R root:root "$ROUTEX_LIFECYCLE_DIR"
+            (cd tests/lifecycle && sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT,ROUTEX_LIFECYCLE_CI,ROUTEX_LIFECYCLE_DIR,ROUTEX_NATIVE_CI,ROUTEX_NATIVE_FAULTS "$(command -v node)" "$GITHUB_WORKSPACE/scripts/run-native-proof.mjs" "native-$variant" "$ROUTEX_LIFECYCLE_DIR/lifecycle.test" -test.v '-test.run=^TestNative(ControlCutover|EngineService)$' -test.timeout=20m)
+          done
+      - name: Linux service evidence
+        if: always() && runner.os == 'Linux'
+        shell: bash
+        run: sudo journalctl -u routex-engine.service -u routex.service --no-pager --lines=200
+      - name: Windows service evidence
+        if: always() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-WinEvent -LogName Application -FilterXPath "*[System[Provider[@Name='RouteX'] or Provider[@Name='RouteXEngine']]]" -MaxEvents 40 -ErrorAction SilentlyContinue | ForEach-Object { $_.ToXml() }
+          if (Test-Path (Join-Path $env:ProgramData 'routex-lifecycle-test.log')) { Get-Content (Join-Path $env:ProgramData 'routex-lifecycle-test.log') }
+          exit 0

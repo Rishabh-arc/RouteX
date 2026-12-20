@@ -1,0 +1,476 @@
+# RouteX user guide
+
+The README covers installing. This page explains what RouteX does in each
+situation, for when you want to know why an app ended up on a line.
+
+- [Starting and quitting](#starting-and-quitting)
+- [The window](#the-window)
+- [Lines](#lines)
+- [Choosing a line for an app](#choosing-a-line-for-an-app)
+- [Cutting an app off](#cutting-an-app-off)
+- [Limiting an app's speed](#limiting-an-apps-speed)
+- [Combining your lines](#combining-your-lines)
+- [When a line drops](#when-a-line-drops)
+- [Phone data and caps](#phone-data-and-caps)
+- [The tray icon](#the-tray-icon)
+- [Windows settings RouteX can change](#windows-settings-routex-can-change)
+- [Where RouteX keeps its files](#where-routex-keeps-its-files)
+- [Updates](#updates)
+- [Limitations](#limitations)
+- [Troubleshooting](#troubleshooting)
+
+## Starting and quitting
+
+Open **RouteX** from the Start menu. It doesn't ask for administrator
+permission: installing gave its two Windows services the rights they need to
+move app traffic. Press **Turn on** to start routing.
+
+**Start with Windows**, in the window's **Settings**, starts RouteX when you
+sign in, with its tray icon and without the window, and turns routing on.
+Turning it off removes that sign-in entry, and so does uninstalling.
+
+Otherwise routing stays as you left it until Windows restarts: opening Net
+Switch again doesn't turn it on by itself. After a restart, routing is off
+until you sign in with **Start with Windows** on, or turn it on yourself.
+
+Closing the window keeps routing on, and the icon stays in the taskbar corner.
+To get the window back, open RouteX again from the Start menu, or click the
+icon and press the window button at the top of its panel.
+
+**Quit RouteX** (at the end of the window's **Settings**, or in the icon's
+right-click menu) turns routing off and stops RouteX. Every app then uses
+Windows' normal connection again. The window only says it has closed once
+routing has really stopped.
+
+## The window
+
+The top shows a card per line with its real speed, read from Windows, so it
+includes everything on that line. The plain number is the download, the one
+after ↑ the upload; the app list and the tray panel show speeds the same way.
+Each card also shows:
+
+- its health: the round trip of its last internet check, **Online** before the
+  first check (or while routing is off), or what's wrong: **No internet**,
+  **No address**, **No route**, or **Checking…** while a line that just came
+  back waits for a check to pass;
+- which line its apps are using while it is down;
+- **Main** on the main line, **Metered** on a line that costs data, and the
+  data it has used.
+
+Click a card for that line's number of connections and its settings.
+
+The list below shows each app that is using the internet, busiest first, with
+its speeds and its line. The order holds still while your mouse is over the
+list, so a row never moves away as you reach for it.
+
+"App" means one program file: all of Chrome, not one tab. Windows background
+services share one program, so they show as one row. You can give that row a
+line, but its open connections stay where they are, and it can't be cut off,
+because closing them would interrupt Windows itself.
+
+**Theme**, in **Settings**, makes the window and the tray panel **Dark**,
+**Light** or **Like Windows**, which follows your Windows setting.
+
+## Lines
+
+A line is one internet connection, bound to one network adapter: a cable,
+built-in Wi-Fi, a USB Wi-Fi adapter, or a phone with USB tethering.
+
+- **The main line** is the first one. Apps you haven't given a line use it. On
+  the first run it is the connection Windows uses for the internet, cable or
+  not.
+- **Add a line** appears when another connection is available. Adding,
+  removing or reordering lines restarts routing for a moment.
+- **Click a line** to rename it, make it the main line, mark it as metered,
+  keep it for the apps you choose, give it a data cap, or remove it. Removing a
+  line puts its apps back on the main line, or on **Shared** while combining.
+
+The order of your lines matters when one drops: its apps move to the next line
+in that order that works (see [When a line drops](#when-a-line-drops)).
+
+If Windows renames an adapter (after a driver update, or a USB adapter in
+another port), RouteX follows it. A line whose adapter is missing may just
+be unplugged, so it is kept until the adapter comes back. A wired main line
+whose adapter is gone for good moves to the wired adapter Windows uses now.
+
+## Choosing a line for an app
+
+Each app's row offers your lines. Pick one to send the app there. An app you
+never gave a line uses the main line, or **Shared** while combining. **Add an
+app** lets you choose a line for an app from the Start menu before it has ever
+started.
+
+The choice is kept by the app's program file, and it stays when the app
+updates itself into a new version folder (Discord, Slack and other apps do
+that).
+
+While routing is on, the app moves at once. A running connection can't be
+moved, only replaced, so RouteX closes the app's connections on other
+lines and the app opens new ones on its new line. A download may start again
+or need you to press resume, and a call drops for a moment, so pick the line
+before you start something you don't want interrupted. Switching an app to
+**Shared** leaves its connections open, because any line may carry them. Only
+a big download that fills one line while another has nothing to do loses a few
+of them, so it can use both (see "Combining your lines").
+
+Downloads that were already running when routing started show up too, and move
+the same way.
+
+A red dot on an app's line means that line can't carry it right now. Point at
+the line to see which one the app uses instead.
+
+### Places on another line
+
+An app can send some of the places it connects to on another line while the
+rest stays on its own: a game on the cable with its downloads on the Wi-Fi,
+for example. Click the app's name to open its panel. Under **Places on another
+line**, type a site (`callofduty.com`), an address (`203.0.113.7`) or a range
+(`203.0.113.0/24`), and a port or port range if you want only those. Pick a
+line and press **Add**. A port with no site covers every site on that port. A
+link copied from your browser works too: RouteX keeps the site and the
+port.
+
+A site also covers the names under it: `callofduty.com` covers
+`dl.callofduty.com`. When two places fit a connection, the more specific one
+wins, so their order doesn't matter. The app's row shows how many places it
+has and on which lines.
+
+RouteX reads the site from each new connection itself, so a place keeps
+working when a download service hands out new addresses. To read it, Net
+Switch waits for the app's first message before it picks the line. Most apps
+send it at once; on the rare connection where the server speaks first (mail,
+SSH), the wait is a third of a second. Apps without places never wait.
+
+A place moves new connections only, and it moves to your next line when its
+line drops. An app can have up to 50 places, and up to 200 for all apps
+together.
+
+## Cutting an app off
+
+The last button in an app's row cuts its internet access. RouteX closes
+its connections and refuses new ones, its places included. The row then says
+**Blocked**, and moves to the bottom of the list once your mouse leaves the
+list. Pick a line or **Shared**, or press the button again, to turn its
+internet back on. RouteX remembers the choice until you change it. **Add an
+app** has the same button, for an app that isn't running.
+
+This works while routing is on: with routing off, the app uses Windows' normal
+connection like every other app. Turn routing on again and RouteX closes
+what the app opened meanwhile. Only the internet is cut, not your own network,
+so the app can still reach a printer or another PC at home. Windows background
+services don't have the button, because Windows itself needs them.
+
+## Limiting an app's speed
+
+A big download can slow down everything else on the line: a game starts to
+lag, a call breaks up. Click the app's speed in the list, type the most it may
+use and press **Save**. The first time, the download starts at half of what
+the app uses at that moment. Leave a box empty for no limit that way.
+
+The limit takes hold at once, and the running download goes on. It covers all
+of the app's connections together, on every line, so combining your lines
+doesn't get it past the limit. The app's row, and the tray panel, say what it
+is limited to.
+
+Only a download that was already running when you turned routing on is
+interrupted: it doesn't pass through RouteX yet, so RouteX closes its
+connections and the app opens them again. It may start again or need you to
+press resume.
+
+Turn **Speed limit** off in the app's panel to let it go at full speed again.
+RouteX remembers the number for the next time. The lowest limit is
+10 KB/s; to stop an app completely, cut its internet access.
+
+Like cutting an app off, this works while routing is on, and it covers the
+internet, not your own network. Windows background services share one limit,
+Windows Update included. Looking up the address of a site is never held back,
+so a limit there doesn't slow your browsing.
+
+## Combining your lines
+
+**Combine lines**, above the app list, spreads new connections from every app
+you haven't given a line across your lines. Anything that opens several
+connections at once gets the speed of several lines: speed tests, Steam,
+browsers loading a page, download managers that download in parts.
+
+Each line gets a share of the new connections:
+
+- **Auto** sends each new connection to the line with the most free speed
+  right now, so all your sharing lines can run full out. A line that only
+  carries a little traffic still counts as free. A line counts as busy when
+  it's carrying a lot, or when new connections on it take much longer than
+  usual to start, which happens when something like a big upload chokes it.
+  It gets new connections again within seconds of that passing.
+- **Manual** lets you set fixed shares. Drag a slider, or click a percentage and
+  type it. The other lines share the rest.
+
+A line kept for chosen apps, or one that has reached its data cap, takes no
+share.
+
+A single connection still uses one line. A large file downloaded over one
+connection, which many installers and update tools do, gets one line's speed.
+To use several lines for one big file, download it with a tool that splits it
+into parts, such as `aria2c -x 8 <url>`.
+
+A download in parts that is already running can end up on one line: after the
+other line dropped and came back, or after you had put the app on a line of
+its own. RouteX then closes a few of its connections, and the app opens
+them again on the line that has nothing to do, while the others go on. It does
+this when you put the app on **Shared**, and by itself when a line has been
+back for half a minute. By itself it only does so for apps that were using the
+line when it dropped, and only for downloads with at least four busy
+connections. An app that doesn't open a closed connection again can lose the
+part it was downloading, so RouteX stops after the first few for such an
+app. Most calls and games use UDP, which it never closes for this.
+
+Combining is not bonding. Bonding a single connection across lines needs a
+server on the internet to put the pieces back together (Speedify and
+OpenMPTCProuter work that way). RouteX doesn't relay your traffic through
+a server like that; each connection goes straight out through one of your
+lines.
+
+While combining, each app offers **Shared** and every line. **Shared** is where
+every app starts. An app on a line stays on that line, and combining leaves it
+alone; that includes the main line, which is how you keep an app off the other
+lines.
+
+While combining, websites can see your lines' different public addresses. If a
+site keeps signing you out or a download fails, put that browser or app on one
+line, or stop combining. Calls and games are often happier on one line too.
+
+## When a line drops
+
+- A line's apps move to the next line in your order that works, skipping lines
+  kept for chosen apps and lines that have reached their cap.
+- The main line's apps only move when another line works.
+- If no other line works, apps stay where they are, and whichever line comes
+  back first takes over as above.
+
+When a line comes back, new connections go back to it. Connections that moved
+while it was down stay where they are until they end, so a call that kept
+working isn't interrupted. Only a big download on **Shared** moves a few of its
+connections back, so it uses both lines again. To bring an app with its own
+line back at once, pick another line for it, then its own line again.
+
+A line counts as down when it is disconnected, or its address or default route
+is missing, two checks in a row (about two seconds), so one bad reading from
+Windows doesn't move anything.
+
+While routing is on with two lines or more, RouteX also checks each line's
+internet through that line. Every 15 seconds it opens a connection to `1.1.1.1`
+or `8.8.8.8` and closes it again, a few hundred bytes. Only when that fails does
+it run a small HTTPS test (about 6 KB) to confirm, every 5 seconds until the
+line passes. A line that is connected but reaches nothing (a phone with mobile
+data off, a router whose own internet is down) counts as down after three
+failed tests in a row, and as back after two passes. A line whose address has
+just come back counts as back only once a test passes: a phone or router often
+needs a moment before its internet works.
+
+When your apps' connections on a line have waited a second and a half for
+their servers, with none answering since, RouteX doesn't wait for the next
+check: it runs the three HTTPS tests side by side, two seconds apart. If the
+line stays silent through all three, your apps move to another line about
+16 seconds after it went quiet, instead of about 40. A line that stays
+connected, goes quiet for a few seconds and answers again stays in use.
+
+A line that's busy with a big transfer can be too slow to answer a test in
+time. A failed test doesn't count while traffic is still crossing that line,
+in either direction: the line is busy, not dead.
+
+The checks use addresses rather than names, so a check never depends on
+looking up a name through another line. If those addresses are blocked where
+you are, change them under **Settings → Advanced → Test sites**.
+
+If routing stops by itself or can't start, RouteX starts it again after 5
+seconds, then 15, 30, and every minute after that. **Turn off** always wins:
+nothing restarts routing you turned off.
+
+## Phone data and caps
+
+Three settings on a line help with a phone's data plan:
+
+- **Metered** marks the line as costing data. RouteX counts what the
+  adapter sends and receives, and the line's card shows it. On its own it
+  changes nothing about routing. A phone line starts out metered.
+- **Only apps I choose** keeps the line for the apps you put on it. It never
+  takes over for another line and never takes part in combining. If it drops,
+  its own apps use your other lines. It isn't offered for the main line, which
+  carries every app without a line of its own.
+- **Data cap** sets an amount per day or per month. A day starts at midnight; a
+  month starts on the day you choose. Once the cap is reached, the line is left
+  alone until the next period: connections still using it are closed, its apps
+  use your other lines, and its checks stop so they use no more of it. If no
+  other line can take its apps, their new connections are refused until the
+  cap resets. The main line is the exception: with no other line up it keeps
+  working, since refusing it would cut your whole internet. The count includes
+  everything on that adapter, not only RouteX's traffic.
+
+## The tray icon
+
+The icon shows a row of cells for each of your first three lines, in the
+lines' colors: the main line on top (amber), the next one below (cyan), then a
+third (violet). More lit cells mean more traffic on that line. A line that is
+down stays faint, and all the cells turn gray while routing is off.
+
+- **Point at it** to see each line's speeds, or what is wrong with it.
+- **Click it** for a small panel:
+  - your first three lines (four with a VPN or proxy line), each with its
+    speeds and health, and where its apps went while it is down; with more lines,
+    **+1 more line** opens the window;
+  - the **Combine lines** switch;
+  - the three busiest apps. With up to four choices, pick an app's line right
+    there; with more, **Change** opens the window;
+  - **Turn on** or **Turn off** for routing, and **Quit**.
+
+  Click the icon again, press Esc or click elsewhere to close it. The window
+  button at the top opens the full window.
+- **Right-click it** for **Open RouteX**, **Show line notifications** and
+  **Quit RouteX**.
+
+When a line goes down, comes back, uses up its data cap or can be used again,
+Windows shows a notification. Clicking it opens RouteX. A line that keeps
+dropping and coming back notifies at most every 30 seconds, with its latest
+news. To stop them, untick **Show line notifications**.
+
+If the icon first appears under the ^ arrow, drag it onto the taskbar once.
+
+## Windows settings RouteX can change
+
+RouteX may offer two changes, each with its own button:
+
+- **Make the Cable the default**, with your main line's name. Gives your other
+  lines a lower priority, so Windows keeps using the main line while RouteX
+  is off.
+- **Keep both connected.** Sets a Windows policy so Wi-Fi stays connected while
+  a cable is plugged in. Without it, Windows may drop the Wi-Fi adapter. If
+  Windows is already set to block Wi-Fi with a cable, the button says **Allow
+  Wi-Fi with the cable**.
+
+Before changing anything, RouteX saves how it was. **Undo** in the window
+puts it back. So does uninstalling, which asks first (see
+[Where RouteX keeps its files](#where-routex-keeps-its-files)). If an adapter isn't
+connected when you undo, RouteX keeps that part of the record and tells
+you to connect it and press Undo again.
+
+## Where RouteX keeps its files
+
+An installed copy uses three places:
+
+| Folder | What's in it |
+| --- | --- |
+| `C:\Program Files\RouteX` | The installed versions, desktop launcher and protected update files |
+| `%LOCALAPPDATA%\RouteX` | Your tray preferences (`tray-settings.json`) and settings retained from older installations |
+| `%ProgramData%\RouteX` | Routing settings, usage, Windows undo records, service logs (see [Problem reports](#problem-reports)) and update recovery records (administrators only) |
+
+Settings from older versions, with a cable and a second connection, become two
+lines the first time a newer version starts, with every app keeping its line.
+
+If `settings.json` is damaged, RouteX keeps a copy as
+`settings.json.corrupt-…` and starts from the backup, or from the defaults if
+the backup is damaged too. A single setting with an impossible value goes back
+to its default on its own.
+
+Uninstalling removes the program folder and the entry that starts RouteX
+with Windows. It removes `%ProgramData%\RouteX` only once the Windows
+changes are undone, or if you tell it to drop the undo record; if undoing
+fails, the record stays so a reinstall can try again. The current routing
+settings are removed with that machine store. Your per-user files in
+`%LOCALAPPDATA%\RouteX` stay. Delete that folder if you don't want them.
+
+## Updates
+
+A minute after it starts, and then twice a day, RouteX asks GitHub whether
+a newer version is out. If one is, the window shows a notice with three
+buttons:
+
+- **Update now** downloads and checks the signed installer, then installs it
+  and reopens RouteX with your settings. Routing reconnects during the
+  installation. If you turn routing off, it stays off.
+- **What's new** opens the release notes.
+- **Not now** hides that version. You'll hear about the next one.
+
+The Windows tray icon's right-click menu offers the same update. On Linux,
+use your package manager; the notice links to the release notes.
+
+An installer that fails its signature check is never run. If installation
+fails, RouteX tries to restore the previous version and your saved
+settings, and tells you whether that worked. If Windows needs a restart,
+you can restart it when convenient.
+
+To check right away, press **Check now** in the window's **Settings**. It works
+even with the automatic checks turned off, and it also brings back a version
+you said **Not now** to.
+
+RouteX downloads and installs an update only when you choose **Update
+now**. To stop the automatic checks, turn off **Check for updates** in the
+window's **Settings**.
+
+## Limitations
+
+- IPv6 is routed only while every line has an IPv6 address on the internet.
+  Otherwise RouteX turns IPv6 connections away and apps use IPv4
+  instead. To always keep apps on IPv4, set
+  `"ipv6": "off"` in `settings.json` while RouteX is closed.
+- One connection always uses one line (see [Combining](#combining-your-lines)).
+- Traffic to devices on your own networks (router pages, printers, other PCs)
+  isn't routed or listed per app. The line meters include it.
+- Speeds are sampled once a second, so very short connections are undercounted.
+- RouteX is built and tested on Windows 11 x64 with one Ethernet adapter and
+  one USB Wi-Fi adapter. Other setups (Windows 10, VPN software, phone
+  tethering, three lines or more, non-English Windows) should work but haven't
+  been tested much yet. Reports are welcome.
+
+## Troubleshooting
+
+- **The window says routing couldn't start.** Press **Details** in the message
+  to see why. RouteX also tries again by itself (see
+  [When a line drops](#when-a-line-drops)). If it keeps failing, make a
+  [problem report](#problem-reports).
+- **Nothing opens when I start RouteX.** Its background service may still
+  be starting; the window opens by itself once it answers. If nothing opens
+  within a minute, make a [problem report](#problem-reports) from a PowerShell
+  window opened as administrator.
+- **The internet stopped working and RouteX won't open.** Open PowerShell
+  as administrator and run:
+
+  ```powershell
+  Stop-Service RouteX, RouteXEngine
+  ```
+
+  Routing stops and every app uses Windows' normal connection again. RouteX
+  stays off until you open it again and press **Turn on**.
+- **A website keeps signing me out.** Stop combining, or put that browser on one
+  line.
+- **A line shows Checking… for a long time.** Its address came back but its
+  internet tests keep failing. Check the phone's mobile data or the router.
+
+### Problem reports
+
+A problem report is a text file with RouteX's newest log lines, made for
+attaching to a [bug report](https://github.com/Rishabh-arc/RouteX/issues/new/choose).
+Before you see it, RouteX replaces personal details: user and computer
+names, email addresses, public IP addresses, hardware addresses and IDs. Each
+one gets its own label, so `[user-1]` is the same account everywhere in the
+file. Your own network's addresses, like `192.168.1.20`, stay: they show which
+line something happened on. Nothing is sent anywhere. Read the file before you
+share it.
+
+On Windows, run this in PowerShell. While RouteX is running, you don't
+need to be an administrator:
+
+```powershell
+& "$env:ProgramFiles\RouteX\$(Get-Content "$env:ProgramFiles\RouteX\current")\routexctl.exe" diagnostics --out "$HOME\Desktop\routex-report.txt"
+```
+
+On Linux:
+
+```sh
+routexctl diagnostics --out ~/routex-report.txt
+```
+
+If RouteX isn't running, run the same command as administrator (with
+`sudo` on Linux) and it reads the logs itself.
+
+The logs are `RouteX.log` (the service) and `RouteXEngine.log` (the
+routing engine) in `%ProgramData%\RouteX`, or `/var/lib/routex` on Linux.
+Only administrators can open them.

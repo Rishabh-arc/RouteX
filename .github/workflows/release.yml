@@ -1,0 +1,219 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-gate:
+    name: Verify 1.0 release gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+      GOMAXPROCS: '2'
+      GOFLAGS: -mod=vendor -p=2
+      NODE_OPTIONS: --max-old-space-size=2048
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check tag and changelog
+        id: metadata
+        run: node scripts/release-metadata.mjs
+      - name: Verify retirement manifest and CI gates
+        run: node --test .github/ci/*.test.mjs
+      - name: Refuse a release while any declared gate is unfinished
+        run: go run ./tests/linux/cmd/nsaccept release-gate
+      - name: Require the production offline root public key
+        run: go run ./cmd/routexctl update-check-root
+
+  qualification:
+    needs: release-gate
+    uses: ./.github/workflows/m6.yml
+    with:
+      version: ${{ needs.release-gate.outputs.version }}
+
+  windows-installers:
+    name: Build Windows ${{ matrix.arch }} installer
+    needs: release-gate
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-latest
+          - arch: arm64
+            runner: windows-11-arm
+    env:
+      NODE_OPTIONS: --max-old-space-size=2048
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/cache-pinned-archive
+        with:
+          artifact: go
+      - uses: ./.github/actions/cache-pinned-archive
+        with:
+          artifact: wintun
+      - uses: ./.github/actions/cache-pinned-archive
+        with:
+          artifact: webview2
+      - uses: ./.github/actions/cache-pinned-archive
+        with:
+          artifact: inno
+      - name: Build the pinned production installer
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ needs.release-gate.outputs.version }}
+          RELEASE_ARCH: ${{ matrix.arch }}
+        run: ./scripts/build-windows-installer.ps1 -Arch $env:RELEASE_ARCH -Version $env:RELEASE_VERSION
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-windows-${{ matrix.arch }}
+          path: dist/RouteX-Setup-${{ needs.release-gate.outputs.version }}-${{ matrix.arch }}.exe
+          if-no-files-found: error
+
+  linux-packages:
+    needs: release-gate
+    uses: ./.github/workflows/linux-packages.yml
+    with:
+      version: ${{ needs.release-gate.outputs.version }}
+    secrets:
+      ROUTEX_RPM_KEY: ${{ secrets.ROUTEX_RPM_KEY }}
+
+  signed-release:
+    name: Sign, verify and publish release
+    needs: [release-gate, windows-installers, linux-packages, qualification]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      # GitHub's build provenance for every asset, which the README tells
+      # people to check with `gh attestation verify`.
+      id-token: write
+      attestations: write
+    env:
+      GOTOOLCHAIN: local
+      CGO_ENABLED: '0'
+      GOMAXPROCS: '2'
+      GOFLAGS: -mod=vendor -p=2
+      NODE_OPTIONS: --max-old-space-size=2048
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      # Compile before the online signing secret enters the environment.
+      - name: Build the verification and signing tool
+        run: go build -trimpath -o bin/routexctl ./cmd/routexctl
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: release-windows-*
+          path: dist/release
+          merge-multiple: true
+      - name: Sign and independently reverify the release assets
+        env:
+          ROUTEX_RELEASE_SIGNING_KEY: ${{ secrets.ROUTEX_RELEASE_SIGNING_KEY }}
+          RELEASE_VERSION: ${{ needs.release-gate.outputs.version }}
+        run: node scripts/sign-update-release.mjs --ctl bin/routexctl --artifacts dist/release --version "$RELEASE_VERSION"
+      - name: Recheck release notes
+        run: node scripts/release-metadata.mjs
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: linux-packages
+          path: dist/linux
+      - name: Collect verified Linux packages, signed repository and Arch recipe
+        env:
+          VERSION: ${{ needs.release-gate.outputs.version }}
+        run: |
+          cp dist/linux/*.{deb,rpm,tar.gz} dist/release/
+          tar -C dist/linux/repo -czf "dist/release/routex-rpm-repo-$VERSION.tar.gz" .
+          tar -C "dist/linux/aur-$VERSION" -czf "dist/release/routex-aur-$VERSION.tar.gz" .
+      # #121 dropped these with the old 0.3 release job; 0.3.x releases had
+      # both, and the README tells people to use them.
+      - name: Checksum every release asset
+        working-directory: dist/release
+        run: |
+          set -euo pipefail
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' | LC_ALL=C sort | xargs -d '\n' sha256sum > SHA256SUMS.txt
+          sha256sum --check --quiet SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Attest every release asset, including the checksums file
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: dist/release/*
+          create-storage-record: false
+      - name: Publish only after every asset verifies
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.release-gate.outputs.version }}
+        run: |
+          set -euo pipefail
+          gh release create "v$RELEASE_VERSION" --draft --verify-tag --title "RouteX $RELEASE_VERSION" --notes-file dist/release-notes.md dist/release/*
+          gh release edit "v$RELEASE_VERSION" --draft=false
+
+  # The Fedora repository is uploaded for Pages here, long before the deploy.
+  # deploy-pages looks up the run's artifacts once, without retrying, and
+  # GitHub can take seconds to list a new upload (actions/deploy-pages#451):
+  # with both steps in one job, 1.0.1's deploy missed its artifact on the
+  # first two tries. Uploading in its own job also lets a failed deploy be
+  # re-run alone; re-running a job that uploads and deploys adds a second
+  # github-pages artifact, which deploy-pages refuses. The artifact is kept
+  # a week instead of a day so the deploy can be re-run that long.
+  rpm-repository-upload:
+    name: Upload the Fedora repository for Pages
+    needs: linux-packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: linux-packages
+          path: dist/linux
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: dist/linux/repo
+          retention-days: 7
+
+  rpm-repository:
+    needs: [signed-release, rpm-repository-upload]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: github-pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346

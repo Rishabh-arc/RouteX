@@ -1,0 +1,56 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"runtime"
+	"runtime/debug"
+
+	"github.com/Rishabh-arc/RouteX/internal/buildinfo"
+	"github.com/Rishabh-arc/RouteX/internal/lifecycle"
+	"github.com/Rishabh-arc/RouteX/internal/service"
+)
+
+func main() {
+	if len(os.Args) > 1 && os.Args[1] == "native-child" {
+		if err := lifecycle.NativeChildCommand(os.Args[2:]); err != nil {
+			// The private channel carries the outcome. A full log pipe must
+			// never hold the child's process exit after routing cleanup.
+			os.Exit(exitCode(err))
+		}
+		return
+	}
+	if len(os.Args) > 1 && os.Args[1] == "worker" {
+		os.Exit(lifecycle.Worker(os.Args[2:]))
+	}
+	if len(os.Args) > 1 && os.Args[1] == "service" {
+		// Keep the idle supervisor host compact; the forwarding native-child
+		// process sets its own GOMEMLIMIT=512MiB and default GOGC.
+		if os.Getenv("GOMAXPROCS") == "" {
+			runtime.GOMAXPROCS(1)
+		}
+		if os.Getenv("GOGC") == "" {
+			debug.SetGCPercent(25)
+		}
+		if os.Getenv("GOMEMLIMIT") == "" {
+			debug.SetMemoryLimit(16 << 20)
+		}
+		if err := lifecycle.ServiceCommand(service.Engine, os.Args[2:]); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(exitCode(err))
+		}
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "version" {
+		fmt.Println("routex-engine", buildinfo.String())
+		return
+	}
+	if err := run(os.Args[1:]); err != nil {
+		fmt.Fprintln(os.Stderr, "routex-engine:", err)
+		os.Exit(exitCode(err))
+	}
+}
+
+func exitCode(err error) int {
+	return service.ExitCode(err)
+}

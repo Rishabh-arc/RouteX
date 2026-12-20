@@ -1,0 +1,31 @@
+# Everything RouteX writes while running: your settings, the Windows undo
+# record, the engine config, logs and the local session key. Created on first run.
+data/
+data-test/
+
+# A bundled Node.js runtime, added by the release build.
+runtime/
+
+# The native helper, built from helper/ by scripts/build-helper.ps1.
+helper/bin/
+
+# The tray icon's program, built from lib/tray.cs by scripts/build-tray.ps1.
+tray/bin/
+
+# Release build output.
+dist/
+
+# RouteX 1.0 Go builds.
+/bin/
+/tests/differential/runner.exe
+# Version stamps the installer build writes and deletes (internal/winres/cmd/versionstamp).
+/cmd/*/zz_version_windows_*.syso
+
+node_modules/
+*.log
+*.pid
+
+# Local design and tooling files.
+design/
+.impeccable/
+PRODUCT.md

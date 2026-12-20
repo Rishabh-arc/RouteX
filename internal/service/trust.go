@@ -1,0 +1,45 @@
+package service
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+)
+
+// CheckInstallation verifies executable bytes and the namespaces used to find
+// them, including DLLs.
+func CheckInstallation(directory string) error {
+	if !filepath.IsAbs(directory) {
+		return fmt.Errorf("installation needs absolute paths")
+	}
+	for parent := filepath.Dir(directory); ; parent = filepath.Dir(parent) {
+		if err := checkInstalledPath(parent, true); err != nil {
+			return err
+		}
+		if filepath.Dir(parent) == parent {
+			break
+		}
+	}
+	if err := filepath.WalkDir(directory, func(path string, entry os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		return checkInstalledPath(path, false)
+	}); err != nil {
+		return err
+	}
+	for _, name := range []string{"routex", "routex-engine", "routex-desktop", "routexctl"} {
+		if runtime.GOOS == "windows" {
+			name += ".exe"
+		}
+		info, err := os.Lstat(filepath.Join(directory, name))
+		if err != nil {
+			return err
+		}
+		if !info.Mode().IsRegular() {
+			return fmt.Errorf("service executable is not a regular file: %s", name)
+		}
+	}
+	return nil
+}

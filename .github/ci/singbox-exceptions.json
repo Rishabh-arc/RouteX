@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "exceptions": [
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "d154a3eeaa320cc914b6eb3d925dd4c1fac2f808a9a9ec5c77a22ae4f4c89af6",
+      "matches": 1,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "docs/m4-native-goldens.md",
+      "sha256": "5915d88319da19f7bf96c729a0f8321ffd3fcdf4ed4998eb5ca9ad415275838b",
+      "matches": 2,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "docs/m4-native-service-contracts.md",
+      "sha256": "43e141268458f743163dbe704db77550c472faef68ef4b6972d4adc84828f84b",
+      "matches": 5,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "docs/m4-policy-evidence.md",
+      "sha256": "cfa78bd2cab41189b50eda0dd322d99e789c7b6b31e478ae34dc9f188aeae7df",
+      "matches": 1,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "docs/m4-production-cutover.md",
+      "sha256": "5e5598ad0c9d0938489dc4fd63acdfaceaa40f4750849be81acdb5fafd7c485b",
+      "matches": 8,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "helper/main_test.go",
+      "sha256": "77a2487e7d170eba2128860c64dbade007e2a7351c35d1c13044b11f91a13f66",
+      "matches": 2,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "helper/outside_test.go",
+      "sha256": "e78044d1e9497d0f07ae8d0d0dd7331107e94932b6411ee81b8beb5db4d3ce16",
+      "matches": 2,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "internal/control/native_live_replay_test.go",
+      "sha256": "137cdb403b5ca7a41cf690d5fa3e33ab2e4660e05db5be4065e63ad8d1831f31",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "internal/control/replay_test.go",
+      "sha256": "2334dc5826bd64aa753e3a10ff67ab688bcff2abee8ac4bcad7ec21f5af816e3",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "internal/lifecycle/native_remaining_replay_test.go",
+      "sha256": "7e6248d8aefdd64ddf96f22a63772f9b41462fcb710325d362dc5df25ee7aa32",
+      "matches": 1,
+      "category": "stand-in-refusal",
+      "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
+    },
+    {
+      "path": "internal/lifecycle/remote_native.go",
+      "sha256": "7736602f82ef9e9b7f08ddef14bdc131540f337db56a17678b782ce71fae1e98",
+      "matches": 1,
+      "category": "stand-in-refusal",
+      "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
+    },
+    {
+      "path": "internal/lifecycle/remote_native_test.go",
+      "sha256": "a2070b64453214ec95db649495d7c873a756fcab704851b8d298ea69422d7220",
+      "matches": 1,
+      "category": "stand-in-refusal",
+      "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
+    },
+    {
+      "path": "internal/lifecycle/standin.go",
+      "sha256": "436a698565577a2a31a6d7639d377442c2ed284a69d4a253b1dfa3130a827795",
+      "matches": 1,
+      "category": "stand-in-refusal",
+      "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
+    },
+    {
+      "path": "internal/lifecycle/standin_test.go",
+      "sha256": "cf88f89799e4f2cf856216a2346865e991086c70981bd7e6c5daf064d247597e",
+      "matches": 2,
+      "category": "stand-in-refusal",
+      "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
+    },
+    {
+      "path": "lib/app-path.mjs",
+      "sha256": "7f7a49121cd77a833c4f310e5673b493a29acc8f92984ec6d685bedc4bb0f8d9",
+      "matches": 1,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "lib/engine.mjs",
+      "sha256": "374e7f695d3c2e501f5c141ebc234b2eb4b076bc982e61e636e8e0609d502fae",
+      "matches": 11,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "lib/platform/windows.mjs",
+      "sha256": "de79e928f8f3f25447fdbc4625ddd777ee67f23fe38c88ec27027727d784c2bb",
+      "matches": 3,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "lib/server-factory.mjs",
+      "sha256": "1ab0651f3275ef88107e916bf99c5197e62e3977c785004a0f69ecc901423980",
+      "matches": 4,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "test/engine-stop.test.mjs",
+      "sha256": "5d9fb75fe2c19384c76b19a559a70ed0b61bda70ccd09a30c0599f1cad288db2",
+      "matches": 1,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "test/engine.test.mjs",
+      "sha256": "807be167f1137cba631063c09c46e6a860a37524d38b87ad1b5f189063d2217d",
+      "matches": 24,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "test/monitor.test.mjs",
+      "sha256": "ed183126dc9857b52db5bb2a5a65579830d0b04abcf92818b54d6c2eff887acd",
+      "matches": 2,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "test/platform.test.mjs",
+      "sha256": "a65debda5af6a51c4d224e62a95b15da445482b45813872716994f68d5afbba9",
+      "matches": 2,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "test/windows-golden.test.mjs",
+      "sha256": "470165b65703b56b3d7a1afc2fc4f665371f55958d9a5e0c5db6bc8d1c6834fd",
+      "matches": 1,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    },
+    {
+      "path": "tests/differential/README.md",
+      "sha256": "e1548087f315c0f0b38f9fab6c8f3642346e462a6a9616dbcc5b0e3db5136713",
+      "matches": 1,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "tests/oracle/TRACE-SPEC.md",
+      "sha256": "ed9967bf06e1472a58141adcf7de6048bf3c01f64ef6c06ff1c0f216cdf544fb",
+      "matches": 4,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/factory-tests.mjs",
+      "sha256": "3e7b4ad08af2ecda9de0541b2d68fecda0f59ede1f773f19addeddefdaed13ff",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/adapterRename.trace.json",
+      "sha256": "4124a464abc8912b3d54fee57402cfa822cd8e33e5c110affecd234d878b8ef6",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/appLine.trace.json",
+      "sha256": "f0fd7eaeec023531e24887b711048281c6e5c6abb8c6d361c5260799f6a0df3a",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/busyFailedChecks.trace.json",
+      "sha256": "31908aecf6084382ede1651f64a59661874ab099673fe33f91e0b3154757bad9",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/capBlockedAndMainException.trace.json",
+      "sha256": "e5d0258e0741bb3cc248db831237297577907cb42a38d622c930f4d1c372977a",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/capMoved.trace.json",
+      "sha256": "14a34aaa8749e1c32f7b7b8e72d4a2a5739873ba6f1d3a55588c84b7379d139e",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/capReset.trace.json",
+      "sha256": "e576a0e668430d590f35629b00d614383ae5cc1746c79dd6004aeaef52965079",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/combining.trace.json",
+      "sha256": "7f7e688ab51009c5cebe6844b7046a339c1ea77c762a24a3bbc7bcdaf81e893f",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/combiningNoOpenLine.trace.json",
+      "sha256": "033fa4acaeedada662e1b87ebb44d9209a62c4997d1af8752d701a81a52ff1bd",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/failoverFailback.trace.json",
+      "sha256": "e852bdb155a05ccf88a742724425c3a3550a9bd8df02db65e0b1e12eea188f51",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/hungEngine.trace.json",
+      "sha256": "bb0a4ad21cdb50787c55e825df54bc50b2d52cd82f838c69cb7bf9004fad8314",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/ipv6.trace.json",
+      "sha256": "f2cb39d9d8ca9953c49c46eb3a007bfa6a31a5a54cfc73068d918168b5d46cda",
+      "matches": 3,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/legacyCaseOrder.trace.json",
+      "sha256": "79b36dad8fadd14d8c349558d8ddae94366e51d0b7d9b7e290187198a76e46ff",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/lineAdd.trace.json",
+      "sha256": "0119a9f5cd96cfc0fc9ba477580e3ede33211c8e9114119924c0fdec9c5b84e1",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/lineOrder.trace.json",
+      "sha256": "8ce3cce248748e6998f94e9c27685e840d32c8ec3a5515b7f617bde6975bfe0e",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/lineRemove.trace.json",
+      "sha256": "741112cf38e51482c03768aba6942700d65fdb74deb18f406de0ccea8570e483",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/lostDefaultRoute.trace.json",
+      "sha256": "985a34d7762cfdf286eaf0640022756d3cfd3aa6a19e0c722a6a8f8e7c1a5b5e",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/midnightGap.trace.json",
+      "sha256": "debf4b11152e96bd4ec25ffe8f6a0383fadc878d3e617748969d118f27ee1f77",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/migration.trace.json",
+      "sha256": "415c775be459eb653d49d2f86acd0fc50a35d864e16797f149012b2fc89c6703",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/node.json",
+      "sha256": "ad2e78b72494f3fbe9fed70ad760a7264d58aaa0df80913d8875720b29c0d7a4",
+      "matches": 5,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/probeFailover.trace.json",
+      "sha256": "5acba01af0a291c2a3b7fb9370963c3a61e9fa00f0b7116305718eeb09acaafa",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/quitFailure.trace.json",
+      "sha256": "86043dd467135bb35ee146b42a2fc330e02d00f9bfe2b298c3403750e07decfd",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/reconnectPinned.trace.json",
+      "sha256": "f3c1864cdf972712aa1c69b8c0e9a6ca55352192eb7360b6d5ac4d8d57d5cb5c",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/reconnectShared.trace.json",
+      "sha256": "8f2d3ebe3e957b7b2bf223907fed18bd1356efc440e7bd317212d245aa6d40b7",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/routingAndReads.trace.json",
+      "sha256": "ef5c665bd54fcf6e27fa68a211b0f6ebd9085bb0045a3e7d83263a03fd04496d",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/savedVersionOrder.trace.json",
+      "sha256": "c5dd7544da0d3b26366820ebe8da2d9e2b2ee0be2046750271c2ddb52e882641",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/fixtures/settingsSetupUpdate.trace.json",
+      "sha256": "fb8703f7215696fa0d0f95a21bdb1838aeaba8fd99ff274d9e40a0dedf1469bd",
+      "matches": 1,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/oracle/harness.mjs",
+      "sha256": "13172d15c9a58b3ae970222bfd15698ce85a39ffc37ce57675662ceee260a845",
+      "matches": 2,
+      "category": "oracle-fixture",
+      "reason": "Pinned 0.3.x oracle replay trace or harness reference"
+    },
+    {
+      "path": "tests/windows/README.md",
+      "sha256": "1d044cfb548c6507f5081e36949cdd25ce0e5de5909097715f9998ec31a2ef3f",
+      "matches": 4,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "tests/windows/ci-failure-investigation.md",
+      "sha256": "8fdb218fb5bdc556123053faad2d0b11e89c808b65c5daf044a955776de5780e",
+      "matches": 4,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "tests/windows/control-https-inventory.md",
+      "sha256": "1684363d27483e86d5ff68ece6ab7a4c5b753b42be787478c1a6bd12c9fa873e",
+      "matches": 7,
+      "category": "historical-doc",
+      "reason": "Historical architecture and retirement documentation"
+    },
+    {
+      "path": "tools/stop.ps1",
+      "sha256": "3e0e2c096ed45e8a1d1aeccc82899d20465d9dce181f859f65040f687882183d",
+      "matches": 2,
+      "category": "frozen-0.3.x",
+      "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
+    }
+  ]
+}

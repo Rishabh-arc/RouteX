@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+case "$1" in
+upgrade) /usr/lib/routex/routexctl package upgrade deb ;;
+remove|deconfigure) /usr/lib/routex/routexctl package remove deb ;;
+esac

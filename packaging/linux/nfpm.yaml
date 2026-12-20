@@ -1,0 +1,48 @@
+name: routex
+arch: ${GOARCH}
+platform: linux
+version: ${PACKAGE_VERSION}
+release: 1
+maintainer: Rishabh-arc <Rishabh-arc@users.noreply.github.com>
+description: Choose which internet connection each app uses
+homepage: https://github.com/Rishabh-arc/RouteX
+license: MIT
+section: net
+priority: optional
+contents:
+  - src: root/usr/lib/routex/
+    dst: /usr/lib/routex/
+    type: tree
+  - src: root/usr/lib/systemd/system/*
+    dst: /usr/lib/systemd/system/
+  - src: /usr/lib/routex/routexctl
+    dst: /usr/bin/routexctl
+    type: symlink
+  - src: /usr/lib/routex/routex-desktop
+    dst: /usr/bin/routex
+    type: symlink
+  - src: root/usr/share/applications/routex.desktop
+    dst: /usr/share/applications/routex.desktop
+  - src: root/usr/share/icons/hicolor/scalable/apps/routex.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/routex.svg
+  - src: root/usr/share/doc/routex/
+    dst: /usr/share/doc/routex/
+    type: tree
+  - src: root/usr/share/licenses/routex/
+    dst: /usr/share/licenses/routex/
+    type: tree
+overrides:
+  deb:
+    depends: [systemd, dbus, xdg-utils, iproute2]
+    scripts:
+      preinstall: hooks/deb-preinst
+      postinstall: hooks/deb-postinst
+      preremove: hooks/deb-prerm
+      postremove: hooks/deb-postrm
+  rpm:
+    depends: [systemd, dbus, xdg-utils, iproute]
+    scripts:
+      preinstall: hooks/rpm-preinst
+      postinstall: hooks/rpm-postinst
+      preremove: hooks/rpm-prerm
+      postremove: hooks/rpm-postrm

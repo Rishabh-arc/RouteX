@@ -1,0 +1,23 @@
+{
+  "name": "routex",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Choose which internet connection each Windows app uses.",
+  "license": "MIT",
+  "author": "Rishabh-arc",
+  "homepage": "https://github.com/Rishabh-arc/RouteX",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rishabh-arc/RouteX.git"
+  },
+  "bugs": "https://github.com/Rishabh-arc/RouteX/issues",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "build:helper": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-helper.ps1",
+    "build:tray": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-tray.ps1"
+  }
+}

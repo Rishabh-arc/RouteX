@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "notes": "Sidecar overrides the legacy baseline header without changing frozen fixture bytes. Original traces use the verified behavior-neutral factory; extended traces include the extra observation hooks listed here.",
+  "fixtures": {
+    "adapterRename": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "4124a464abc8912b3d54fee57402cfa822cd8e33e5c110affecd234d878b8ef6"
+    },
+    "appLine": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "f0fd7eaeec023531e24887b711048281c6e5c6abb8c6d361c5260799f6a0df3a"
+    },
+    "busyFailedChecks": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "31908aecf6084382ede1651f64a59661874ab099673fe33f91e0b3154757bad9"
+    },
+    "capBlockedAndMainException": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "e5d0258e0741bb3cc248db831237297577907cb42a38d622c930f4d1c372977a"
+    },
+    "capMoved": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "14a34aaa8749e1c32f7b7b8e72d4a2a5739873ba6f1d3a55588c84b7379d139e"
+    },
+    "capReset": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "e576a0e668430d590f35629b00d614383ae5cc1746c79dd6004aeaef52965079"
+    },
+    "combining": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "7f7e688ab51009c5cebe6844b7046a339c1ea77c762a24a3bbc7bcdaf81e893f"
+    },
+    "combiningNoOpenLine": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "033fa4acaeedada662e1b87ebb44d9209a62c4997d1af8752d701a81a52ff1bd"
+    },
+    "failoverFailback": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "e852bdb155a05ccf88a742724425c3a3550a9bd8df02db65e0b1e12eea188f51"
+    },
+    "hungEngine": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "bb0a4ad21cdb50787c55e825df54bc50b2d52cd82f838c69cb7bf9004fad8314"
+    },
+    "ipv6": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "f2cb39d9d8ca9953c49c46eb3a007bfa6a31a5a54cfc73068d918168b5d46cda"
+    },
+    "legacyCaseOrder": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "79b36dad8fadd14d8c349558d8ddae94366e51d0b7d9b7e290187198a76e46ff"
+    },
+    "lineAdd": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "0119a9f5cd96cfc0fc9ba477580e3ede33211c8e9114119924c0fdec9c5b84e1"
+    },
+    "lineOrder": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "8ce3cce248748e6998f94e9c27685e840d32c8ec3a5515b7f617bde6975bfe0e"
+    },
+    "lineRemove": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "741112cf38e51482c03768aba6942700d65fdb74deb18f406de0ccea8570e483"
+    },
+    "lostDefaultRoute": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "985a34d7762cfdf286eaf0640022756d3cfd3aa6a19e0c722a6a8f8e7c1a5b5e"
+    },
+    "midnightGap": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "debf4b11152e96bd4ec25ffe8f6a0383fadc878d3e617748969d118f27ee1f77"
+    },
+    "migration": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "415c775be459eb653d49d2f86acd0fc50a35d864e16797f149012b2fc89c6703"
+    },
+    "probeFailover": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "5acba01af0a291c2a3b7fb9370963c3a61e9fa00f0b7116305718eeb09acaafa"
+    },
+    "quitFailure": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "86043dd467135bb35ee146b42a2fc330e02d00f9bfe2b298c3403750e07decfd"
+    },
+    "reconnectPinned": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "f3c1864cdf972712aa1c69b8c0e9a6ca55352192eb7360b6d5ac4d8d57d5cb5c"
+    },
+    "reconnectShared": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "8f2d3ebe3e957b7b2bf223907fed18bd1356efc440e7bd317212d245aa6d40b7"
+    },
+    "routingAndReads": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "ef5c665bd54fcf6e27fa68a211b0f6ebd9085bb0045a3e7d83263a03fd04496d"
+    },
+    "savedVersionOrder": {
+      "baseline": "0172a6bf345e739ce1854d732934bd5ee9c713db",
+      "recorderCommit": "be5eaea484f97b8e8fdcd68f787946411fc0f819",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording"
+      ],
+      "sha256": "c5dd7544da0d3b26366820ebe8da2d9e2b2ee0be2046750271c2ddb52e882641"
+    },
+    "settingsSetupUpdate": {
+      "baseline": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "recorderCommit": "59f2d9576341c0cb15e115ee0f9dbb99e44aab0d",
+      "hooks": [
+        "hooks.txt exports",
+        "boundary I/O and completion recording",
+        "real directory listing callback",
+        "LineHealth.noteProbe observation",
+        "buildState entry observation"
+      ],
+      "sha256": "fb8703f7215696fa0d0f95a21bdb1838aeaba8fd99ff274d9e40a0dedf1469bd"
+    }
+  }
+}

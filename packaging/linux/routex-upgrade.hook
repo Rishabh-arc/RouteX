@@ -1,0 +1,10 @@
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = routex-bin
+
+[Action]
+Description = Stopping RouteX before package upgrade
+When = PreTransaction
+Exec = /usr/lib/routex/routexctl package upgrade arch
+AbortOnFail

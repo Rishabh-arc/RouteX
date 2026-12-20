@@ -1,0 +1,197 @@
+name: Wintun integrity
+
+# 72 jobs, over two hours: it runs on a merge that changes our packet session,
+# its test tools, or the pinned driver and Go they are built with. Until
+# 2026-12-15 it ran every night, and none of its 35 recorded nights found a
+# fault in our own engine. Run it by hand on a branch before a risky merge.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'internal/wintun/**'
+      - '!internal/wintun/README.md'
+      - 'scripts/*wintun*'
+      - 'packaging/versions.json'
+      - '.github/workflows/wintun-integrity.yml'
+  workflow_dispatch:
+    inputs:
+      rejection_capture:
+        description: 'Two ARM64 full-sequence jobs only (not the full matrix)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# internal/wintun/README.md, "The integrity check": every job judges our own
+# session and writes its verdict as an artifact; the verdict job at the end
+# reads them all and fails only on a finding in our own engine.
+
+# One shared matrix; do not overlap two runs of it.
+concurrency:
+  group: wintun-integrity-hunts
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  wintun-integrity:
+    # Run only in this repository, not in forks. Match the numeric repository
+    # id, which survives renames: a name match silently skipped every run
+    # after the owner account was renamed.
+    if: github.repository == 'Rishabh-arc/RouteX'
+    name: TCP integrity / ${{ matrix.runner }} / ${{ matrix.scenario }} / ${{ matrix.shard }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ inputs.rejection_capture && 2 || 10 }}
+      matrix:
+        # Interleave scenario/architecture per shard so every kind starts in
+        # the first wave. A hunt is ONE matrix, not two independent caps.
+        shard: ${{ fromJSON(inputs.rejection_capture && '[1,2]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]') }}
+        scenario: ${{ fromJSON(inputs.rejection_capture && '["full"]' || '["isolated","full"]') }}
+        runner: ${{ fromJSON(inputs.rejection_capture && '["windows-11-arm"]' || '["windows-latest","windows-11-arm"]') }}
+    env:
+      GOTOOLCHAIN: local
+      GOMAXPROCS: '4'
+      GOFLAGS: -mod=vendor -p=2
+      ROUTEX_WINTUN_CI: '1'
+      ROUTEX_WINTUN_INTEGRITY: '1'
+      ROUTEX_WINTUN_INTEGRITY_BOUNDARY: rotate
+      INTEGRITY_REPEATS: '2'
+      INTEGRITY_SCENARIO: ${{ matrix.scenario }}
+      INTEGRITY_SHARD: ${{ matrix.shard }}
+      INTEGRITY_RESULT_FILE: ${{ github.workspace }}/bin/integrity-result.json
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Reserve time for the final integrity verdict
+        run: '"INTEGRITY_JOB_DEADLINE_MS=$([DateTimeOffset]::UtcNow.AddMinutes(65).ToUnixTimeMilliseconds())" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read the pinned Go version
+        id: pins
+        run: |
+          $pins = Get-Content packaging/versions.json -Raw | ConvertFrom-Json
+          "go_version=$($pins.go.version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: ${{ steps.pins.outputs.go_version }}
+          cache: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check full-sequence parity and the read-only PowerShell plans
+        run: node --test .github/ci/wintun-integrity.test.mjs
+      - name: Compile explicitly instrumented test binary and verify diagnostic logic
+        run: |
+          go test -tags=wintun_integrity -c -o ./bin/wintun.test.exe ./internal/wintun
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./bin/wintun.test.exe '-test.v' '-test.run=^Test(Integrity|Performance)'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Profile the pure ingress observer on each proof architecture
+        if: matrix.scenario == 'proof'
+        run: |
+          ./bin/wintun.test.exe '-test.run=^$' '-test.bench=^BenchmarkIntegrityIngressStreams$' '-test.benchmem' '-test.benchtime=2s' '-test.count=3' '-test.cpuprofile=bin/integrity-ingress.pprof'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go tool pprof -top -nodecount=15 ./bin/wintun.test.exe bin/integrity-ingress.pprof
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and identify the uninstrumented release registrar
+        run: |
+          go build -trimpath -buildvcs=false -ldflags '-s -w -buildid=' -o dist/registrar-release/routex-engine.exe ./cmd/routex-engine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go build -trimpath -buildvcs=false -o dist/registrar-release/routex-engine-audit.exe ./cmd/routex-engine
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/check-wintun-release.mjs dist/registrar-release/routex-engine.exe dist/registrar-release/routex-engine-audit.exe ./bin/wintun.test.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $engine = (Resolve-Path dist/registrar-release/routex-engine.exe).Path
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $engine).Hash.ToLowerInvariant()
+          "Release registrar from $env:GITHUB_SHA, SHA-256 $hash"
+          "ROUTEX_WINTUN_PRODUCTION_ENGINE=$engine" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ROUTEX_WINTUN_PRODUCTION_ENGINE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Race-check the pure diagnostic on x64
+        if: runner.arch == 'X64'
+        run: go test -race -tags=wintun_integrity -count=1 -v -run '^Test(Integrity|Performance)' ./internal/wintun
+      - name: Build the normal race/handlecheck binary for the full sequence
+        if: runner.arch == 'X64' && matrix.scenario == 'full'
+        run: go test -race -tags=routex_handlecheck -c -o ./bin/wintun-race.test.exe ./internal/wintun
+      - uses: ./.github/actions/cache-pinned-archive
+        with:
+          artifact: wintun
+      - name: Fetch the pinned signed DLL unchanged
+        run: ./scripts/prepare-wintun-tests.ps1
+      - name: Build the ordinary binary for the paired capture proof
+        if: matrix.scenario == 'proof'
+        run: |
+          go test -c -o ./bin/wintun-capture.test.exe ./internal/wintun
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Repeat complete matched cases without retrying or replacing failures
+        run: node scripts/wintun-integrity-summary.mjs
+      # The artifact client gives up at once on a network error such as
+      # ETIMEDOUT (actions/upload-artifact#569), which on 11-23 left a passing
+      # job without a verdict. One more try after a pause; if that fails too,
+      # the job fails.
+      - name: Hand over this job's verdict
+        id: verdict
+        if: always()
+        timeout-minutes: 2
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wintun-integrity-result-${{ runner.arch }}-${{ matrix.scenario }}-${{ matrix.shard }}
+          path: bin/integrity-result.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Wait before handing the verdict over again
+        if: always() && steps.verdict.outcome == 'failure'
+        run: Start-Sleep -Seconds 30
+      - name: Hand the verdict over again after a network failure
+        if: always() && steps.verdict.outcome == 'failure'
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wintun-integrity-result-${{ runner.arch }}-${{ matrix.scenario }}-${{ matrix.shard }}
+          path: bin/integrity-result.json
+          if-no-files-found: ignore
+          retention-days: 30
+          overwrite: true
+      - name: Keep full-sequence CPU profiles
+        if: always() && matrix.scenario == 'full'
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: wintun-integrity-${{ runner.arch }}-${{ matrix.scenario }}-${{ matrix.shard }}-profiles
+          path: bin/wintun-*-cpu.pprof
+          retention-days: 14
+
+  verdict:
+    # Over the whole matrix. The small rejection capture is an investigation
+    # and has none.
+    needs: wintun-integrity
+    if: ${{ always() && !inputs.rejection_capture && github.repository == 'Rishabh-arc/RouteX' }}
+    name: Verdict
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check the verdict's own rules
+        run: node --test .github/ci/wintun-verdict.test.mjs
+      - name: Collect every job's verdict
+        # No verdict at all leaves the folder empty, which the next step fails.
+        run: gh run download "$GITHUB_RUN_ID" --pattern 'wintun-integrity-result-*' --dir results || mkdir -p results
+      - name: Judge the run
+        run: node scripts/wintun-verdict.mjs results
