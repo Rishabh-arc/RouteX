@@ -3,21 +3,21 @@
   "exceptions": [
     {
       "path": "CHANGELOG.md",
-      "sha256": "d154a3eeaa320cc914b6eb3d925dd4c1fac2f808a9a9ec5c77a22ae4f4c89af6",
+      "sha256": "8e1edf75e7f5b22b89a969304b3aad62f9fc2de5abbf40f6b09fc0257a8696ad",
       "matches": 1,
       "category": "historical-doc",
       "reason": "Historical architecture and retirement documentation"
     },
     {
       "path": "docs/m4-native-goldens.md",
-      "sha256": "5915d88319da19f7bf96c729a0f8321ffd3fcdf4ed4998eb5ca9ad415275838b",
+      "sha256": "1d0336e095f455f5145d8039b4062858fa9c865234ee0ad72d8b4a770dc9af28",
       "matches": 2,
       "category": "historical-doc",
       "reason": "Historical architecture and retirement documentation"
     },
     {
       "path": "docs/m4-native-service-contracts.md",
-      "sha256": "43e141268458f743163dbe704db77550c472faef68ef4b6972d4adc84828f84b",
+      "sha256": "36f4ba997d38a993087676e2d5670923d4684e6198d2e27490deffc37bf219ca",
       "matches": 5,
       "category": "historical-doc",
       "reason": "Historical architecture and retirement documentation"
@@ -31,70 +31,70 @@
     },
     {
       "path": "docs/m4-production-cutover.md",
-      "sha256": "5e5598ad0c9d0938489dc4fd63acdfaceaa40f4750849be81acdb5fafd7c485b",
+      "sha256": "d935735af6c8a11a3e0560ca97857f5567ba94af4a038b5e7da801b6cbb293c5",
       "matches": 8,
       "category": "historical-doc",
       "reason": "Historical architecture and retirement documentation"
     },
     {
       "path": "helper/main_test.go",
-      "sha256": "77a2487e7d170eba2128860c64dbade007e2a7351c35d1c13044b11f91a13f66",
+      "sha256": "50e9ea1546004ac585fc7e5aed4480961159dbb318e043891bbf41dea993aebb",
       "matches": 2,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "helper/outside_test.go",
-      "sha256": "e78044d1e9497d0f07ae8d0d0dd7331107e94932b6411ee81b8beb5db4d3ce16",
+      "sha256": "c44a626ad576c75509dd8a919252965ac76e308d8d8b9ddc6090c1a809a76248",
       "matches": 2,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "internal/control/native_live_replay_test.go",
-      "sha256": "137cdb403b5ca7a41cf690d5fa3e33ab2e4660e05db5be4065e63ad8d1831f31",
+      "sha256": "125b11d2739bbdff919563908cc489769aeb0f29d90fc63f20fe67add35bd675",
       "matches": 1,
       "category": "oracle-fixture",
       "reason": "Pinned 0.3.x oracle replay trace or harness reference"
     },
     {
       "path": "internal/control/replay_test.go",
-      "sha256": "2334dc5826bd64aa753e3a10ff67ab688bcff2abee8ac4bcad7ec21f5af816e3",
+      "sha256": "bcd9d5c8ae4b7dcf3898a1bb75ebdeab24c69f10a339b43ed598b641c486e3d1",
       "matches": 2,
       "category": "oracle-fixture",
       "reason": "Pinned 0.3.x oracle replay trace or harness reference"
     },
     {
       "path": "internal/lifecycle/native_remaining_replay_test.go",
-      "sha256": "7e6248d8aefdd64ddf96f22a63772f9b41462fcb710325d362dc5df25ee7aa32",
+      "sha256": "f03d29aeab590b4ca84ca1fc13ca22842c04ba7a629cf46c06b24d7a82f30e60",
       "matches": 1,
       "category": "stand-in-refusal",
       "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
     },
     {
       "path": "internal/lifecycle/remote_native.go",
-      "sha256": "7736602f82ef9e9b7f08ddef14bdc131540f337db56a17678b782ce71fae1e98",
+      "sha256": "ca4293ac9f77c14802d42252c79b1d6bb7dd6ce9bf12c5347e5c2245299a321e",
       "matches": 1,
       "category": "stand-in-refusal",
       "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
     },
     {
       "path": "internal/lifecycle/remote_native_test.go",
-      "sha256": "a2070b64453214ec95db649495d7c873a756fcab704851b8d298ea69422d7220",
+      "sha256": "1f3067f27c71332c6a6ca82435829b5feeb99e9948706d1074de4f55f1e48f00",
       "matches": 1,
       "category": "stand-in-refusal",
       "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
     },
     {
       "path": "internal/lifecycle/standin.go",
-      "sha256": "436a698565577a2a31a6d7639d377442c2ed284a69d4a253b1dfa3130a827795",
+      "sha256": "734dfb9f1bcbe83ed616740982c2d95f8b92342802055053c9004d4238fed40f",
       "matches": 1,
       "category": "stand-in-refusal",
       "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
     },
     {
       "path": "internal/lifecycle/standin_test.go",
-      "sha256": "cf88f89799e4f2cf856216a2346865e991086c70981bd7e6c5daf064d247597e",
+      "sha256": "35bd4118dc5abda38879aefdb9ca7fcb0c7da9920c6d0c79c7367daf3af019e7",
       "matches": 2,
       "category": "stand-in-refusal",
       "reason": "Stand-in refusal literal and negative test rejecting legacy sing-box config"
@@ -108,56 +108,56 @@
     },
     {
       "path": "lib/engine.mjs",
-      "sha256": "374e7f695d3c2e501f5c141ebc234b2eb4b076bc982e61e636e8e0609d502fae",
+      "sha256": "45513e2b62dc34e3dc94a0b83c3d8fed493e9c03ff06f40e1be417ffaf4e2c49",
       "matches": 11,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "lib/platform/windows.mjs",
-      "sha256": "de79e928f8f3f25447fdbc4625ddd777ee67f23fe38c88ec27027727d784c2bb",
+      "sha256": "5a8504a7ca72006e1466906a36420d2846d2dfeb92503ef293d92173adbc039e",
       "matches": 3,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "lib/server-factory.mjs",
-      "sha256": "1ab0651f3275ef88107e916bf99c5197e62e3977c785004a0f69ecc901423980",
+      "sha256": "cab612701fdaccb4c35aa92aed49fd3b37f06fe6f8b870aedb0c0ff94907c05d",
       "matches": 4,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "test/engine-stop.test.mjs",
-      "sha256": "5d9fb75fe2c19384c76b19a559a70ed0b61bda70ccd09a30c0599f1cad288db2",
+      "sha256": "8d2ea70de5b98d9cbca8e8a20c134e2e120264cde50a11d6d52175f41f8f99a5",
       "matches": 1,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "test/engine.test.mjs",
-      "sha256": "807be167f1137cba631063c09c46e6a860a37524d38b87ad1b5f189063d2217d",
+      "sha256": "afea7615a6290d1b4574ba1126bb8e2b5eb1713adb8ceee8d2d9cc893cc2fcf4",
       "matches": 24,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "test/monitor.test.mjs",
-      "sha256": "ed183126dc9857b52db5bb2a5a65579830d0b04abcf92818b54d6c2eff887acd",
+      "sha256": "2b71153a6995b03770328d0ab87d6cebcfa49311c6e368590bd42512de025f89",
       "matches": 2,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "test/platform.test.mjs",
-      "sha256": "a65debda5af6a51c4d224e62a95b15da445482b45813872716994f68d5afbba9",
+      "sha256": "0a744992fc8b75c4f78ecde66cb44d59756ea5efa1bea287640847220b29ae7b",
       "matches": 2,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
     },
     {
       "path": "test/windows-golden.test.mjs",
-      "sha256": "470165b65703b56b3d7a1afc2fc4f665371f55958d9a5e0c5db6bc8d1c6834fd",
+      "sha256": "0e7885415aa58e1a1f87b993698fd70da83139cb6a1096fbecd18ffe7c86f759",
       "matches": 1,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"
@@ -178,7 +178,7 @@
     },
     {
       "path": "tests/oracle/factory-tests.mjs",
-      "sha256": "3e7b4ad08af2ecda9de0541b2d68fecda0f59ede1f773f19addeddefdaed13ff",
+      "sha256": "dde00ac590cb61732bb4dae9d17cab1cb23f3eeb2797c9848ff72b0673a1bc57",
       "matches": 2,
       "category": "oracle-fixture",
       "reason": "Pinned 0.3.x oracle replay trace or harness reference"
@@ -311,7 +311,7 @@
     },
     {
       "path": "tests/oracle/fixtures/node.json",
-      "sha256": "ad2e78b72494f3fbe9fed70ad760a7264d58aaa0df80913d8875720b29c0d7a4",
+      "sha256": "7a3bcd4883d261a303785099b22571f0a78365a60981f28debb9b986e5066d0d",
       "matches": 5,
       "category": "oracle-fixture",
       "reason": "Pinned 0.3.x oracle replay trace or harness reference"
@@ -367,35 +367,35 @@
     },
     {
       "path": "tests/oracle/harness.mjs",
-      "sha256": "13172d15c9a58b3ae970222bfd15698ce85a39ffc37ce57675662ceee260a845",
+      "sha256": "62218519e1a6e52aa59f23819a8d397706c35ac1def20b92b32894da4daeded2",
       "matches": 2,
       "category": "oracle-fixture",
       "reason": "Pinned 0.3.x oracle replay trace or harness reference"
     },
     {
       "path": "tests/windows/README.md",
-      "sha256": "1d044cfb548c6507f5081e36949cdd25ce0e5de5909097715f9998ec31a2ef3f",
+      "sha256": "bd3d4b7869741ac516e28a7567fbf42b91f600efa751c4ed281f6052022b339f",
       "matches": 4,
       "category": "historical-doc",
       "reason": "Historical architecture and retirement documentation"
     },
     {
       "path": "tests/windows/ci-failure-investigation.md",
-      "sha256": "8fdb218fb5bdc556123053faad2d0b11e89c808b65c5daf044a955776de5780e",
+      "sha256": "27cfb5878b76f056e20a707e340ec147fce7483ad79abc5389022729de9c40fd",
       "matches": 4,
       "category": "historical-doc",
       "reason": "Historical architecture and retirement documentation"
     },
     {
       "path": "tests/windows/control-https-inventory.md",
-      "sha256": "1684363d27483e86d5ff68ece6ab7a4c5b753b42be787478c1a6bd12c9fa873e",
+      "sha256": "58375908bafd41c9683ad38c43c226d7f366ffb9018a1b9f6aee8879e07600c0",
       "matches": 7,
       "category": "historical-doc",
       "reason": "Historical architecture and retirement documentation"
     },
     {
       "path": "tools/stop.ps1",
-      "sha256": "3e0e2c096ed45e8a1d1aeccc82899d20465d9dce181f859f65040f687882183d",
+      "sha256": "9d80d90fea465cb66773e3a71054919d44229a020efde91ddb0e6b4f0c110e41",
       "matches": 2,
       "category": "frozen-0.3.x",
       "reason": "Frozen 0.3.x legacy baseline retained for oracle comparison only"

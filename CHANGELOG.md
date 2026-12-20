@@ -147,7 +147,7 @@ The installers still aren't code-signed (see the
 [code signing policy](README.md#code-signing-policy)), so Windows SmartScreen
 may warn you: choose **More info**, then **Run anyway**.
 
-## [1.0.0] - 2026-12-09
+## Earlier RouteX 1.0 release - 2026-12-09
 
 RouteX 1.0 is rebuilt from the ground up. Its own routing engine and two
 Windows services, written in Go, replace the Node.js server, the bundled
