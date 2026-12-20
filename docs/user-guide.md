@@ -29,8 +29,8 @@ move app traffic. Press **Turn on** to start routing.
 sign in, with its tray icon and without the window, and turns routing on.
 Turning it off removes that sign-in entry, and so does uninstalling.
 
-Otherwise routing stays as you left it until Windows restarts: opening Net
-Switch again doesn't turn it on by itself. After a restart, routing is off
+Otherwise routing stays as you left it until Windows restarts: opening RouteX
+again doesn't turn it on by itself. After a restart, routing is off
 until you sign in with **Start with Windows** on, or turn it on yourself.
 
 Closing the window keeps routing on, and the icon stays in the taskbar corner.
@@ -136,8 +136,8 @@ wins, so their order doesn't matter. The app's row shows how many places it
 has and on which lines.
 
 RouteX reads the site from each new connection itself, so a place keeps
-working when a download service hands out new addresses. To read it, Net
-Switch waits for the app's first message before it picks the line. Most apps
+working when a download service hands out new addresses. To read it, RouteX
+waits for the app's first message before it picks the line. Most apps
 send it at once; on the rare connection where the server speaks first (mail,
 SSH), the wait is a third of a second. Apps without places never wait.
 

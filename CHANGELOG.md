@@ -17,8 +17,8 @@ All notable changes to RouteX are listed here. Versions follow
   still share traffic across the other lines.
 - **Stable ping.** Ping checks now use the same latency-aware line selection,
   so idle pings stay on the fastest line instead of moving to a slower line.
-- **Manual updates only.** The automatic update offer and the "Update to Net
-  Switch" tray item are removed. RouteX cannot install another application.
+- **Manual updates only.** The automatic update offer and the update tray item
+  are removed. RouteX cannot install another application.
 - **Responsive window.** The layout now fills the available window space on
   maximized windows and scales across display resolutions and Windows scaling.
 - **About panel.** Settings now shows RouteX product information and version.
