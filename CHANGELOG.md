@@ -63,8 +63,8 @@ and run it: `x64` for Intel and AMD PCs, `arm64` for ARM64 PCs on Windows 11.
   RouteX then treated it as an unknown app, so a game or call could stay
   on the main line until it ended. It now uses the app's name when it comes a
   little late.
-- **Linux: apps with many open files keep their line.** On systems where Net
-  Switch can't use eBPF, it could, rarely, miss the app behind a new
+- **Linux: apps with many open files keep their line.** On systems where RouteX
+  can't use eBPF, it could, rarely, miss the app behind a new
   connection while looking up several at once.
 
 The installers still aren't code-signed (see the
