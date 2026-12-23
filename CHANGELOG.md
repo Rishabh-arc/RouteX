@@ -3,6 +3,21 @@
 All notable changes to RouteX are listed here. Versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-23
+
+- **New window.** RouteX has a new layout with six tabs: Overview, Routing,
+  Applications, Traffic, Diagnostics, and Settings. It has light and dark
+  themes, a live speed graph, and clear states for loading, empty, and errors.
+- **All controls are back.** Choose the main line, edit line settings, cut off
+  an app, set a speed limit, add places, reconnect an app, run Windows setup
+  actions, check updates, and change test sites from the new window.
+- **Stable ping.** Control packets now use a priority lane, so a large
+  download no longer delays game and call traffic.
+- **One month of history.** RouteX keeps 31 days of line and app traffic.
+  The Traffic tab shows daily totals and the busiest apps.
+- **New icon.** The app, tray, installer, and taskbar use the new RouteX mark.
+  The tray panel no longer shows the old fixed "Busiest apps" heading.
+
 ## [1.0.0] - 2026-12-20
 
 - **RouteX branding.** The application, services, virtual adapter, installer,
