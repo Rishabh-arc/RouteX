@@ -16,6 +16,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"unicode/utf16"
@@ -55,6 +56,9 @@ type Info struct {
 	CompanyName      string // optional
 	InternalName     string // the file name without .exe
 	OriginalFilename string // the file name, e.g. "routex.exe"
+	// Icon is an optional .ico file. When present, the program carries the
+	// icon resource Task Manager, Explorer and shortcuts read.
+	Icon []byte
 }
 
 // Machine types and image-relative relocation types for the architectures
@@ -75,15 +79,71 @@ func Object(goarch string, info Info) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	section, relocation := resourceSection(blob)
-	return coffObject(target.machine, target.addr32nb, section, relocation), nil
+	groups := []resourceGroup{}
+	if len(info.Icon) > 0 {
+		icons, err := iconGroups(info.Icon)
+		if err != nil {
+			return nil, err
+		}
+		groups = append(groups, icons...)
+	}
+	groups = append(groups, resourceGroup{typ: rtVersion, entries: []resourceEntry{{id: 1, data: blob}}})
+	sort.Slice(groups, func(i, j int) bool { return groups[i].typ < groups[j].typ })
+	section, relocations := resourceSection(groups)
+	return coffObject(target.machine, target.addr32nb, section, relocations), nil
 }
 
 const (
 	langEnglishUS   = 0x0409
 	codePageUnicode = 0x04B0 // 1200, UTF-16LE
+	rtIcon          = 3
+	rtGroupIcon     = 14
 	rtVersion       = 16
 )
+
+type resourceEntry struct {
+	id   uint32
+	data []byte
+}
+
+type resourceGroup struct {
+	typ     uint32
+	entries []resourceEntry
+}
+
+// iconGroups turns an ICO file into RT_ICON frames and one RT_GROUP_ICON
+// directory, the resources Windows reads for an executable's own icon.
+func iconGroups(ico []byte) ([]resourceGroup, error) {
+	if len(ico) < 6 || binary.LittleEndian.Uint16(ico[2:]) != 1 {
+		return nil, fmt.Errorf("icon is not an ICO file")
+	}
+	count := int(binary.LittleEndian.Uint16(ico[4:]))
+	if count < 1 || count > 256 || len(ico) < 6+16*count {
+		return nil, fmt.Errorf("icon has an invalid image count")
+	}
+	frames := make([]resourceEntry, 0, count)
+	group := make([]byte, 6+14*count)
+	binary.LittleEndian.PutUint16(group[2:], 1)
+	binary.LittleEndian.PutUint16(group[4:], uint16(count))
+	for i := 0; i < count; i++ {
+		entry := ico[6+16*i:]
+		size := int(binary.LittleEndian.Uint32(entry[8:]))
+		offset := int(binary.LittleEndian.Uint32(entry[12:]))
+		if size <= 0 || offset < 6+16*count || offset > len(ico)-size {
+			return nil, fmt.Errorf("icon image %d is out of bounds", i)
+		}
+		id := uint16(i + 1)
+		frames = append(frames, resourceEntry{id: uint32(id), data: ico[offset : offset+size]})
+		g := group[6+14*i:]
+		copy(g[:4], entry[:4])
+		copy(g[4:12], entry[4:12])
+		binary.LittleEndian.PutUint16(g[12:], id)
+	}
+	return []resourceGroup{
+		{typ: rtIcon, entries: frames},
+		{typ: rtGroupIcon, entries: []resourceEntry{{id: 1, data: group}}},
+	}, nil
+}
 
 // One node of the VS_VERSIONINFO tree: a header (wLength, wValueLength,
 // wType), a NUL-terminated UTF-16 key, padding to 32 bits, the value, then
@@ -192,40 +252,95 @@ func checkText(key, value string) error {
 }
 
 // resourceSection lays out the three-level resource tree (type, name,
-// language) that leads to one data entry, followed by the data. Directory
-// offsets are relative to the section; the data entry's OffsetToData is an
-// address in the final program, so it holds the data's offset in the
-// section and gets an image-relative relocation (returned) for the linker.
-func resourceSection(blob []byte) ([]byte, uint32) {
-	var b []byte
-	directory := func(id, target uint32) {
-		b = append(b, make([]byte, 12)...)         // Characteristics, TimeDateStamp, MajorVersion, MinorVersion
-		b = binary.LittleEndian.AppendUint16(b, 0) // NumberOfNamedEntries
-		b = binary.LittleEndian.AppendUint16(b, 1) // NumberOfIdEntries
-		b = binary.LittleEndian.AppendUint32(b, id)
-		b = binary.LittleEndian.AppendUint32(b, target)
-	}
+// language) for every group, followed by data entries and their data.
+// Directory offsets are relative to the section; each data entry's
+// OffsetToData is an address in the final program, so it holds the data's
+// offset in the section and gets an image-relative relocation (returned) for
+// the linker.
+func resourceSection(groups []resourceGroup) ([]byte, []uint32) {
 	const subdirectory = 0x80000000
-	directory(rtVersion, subdirectory|24) // type RT_VERSION
-	directory(1, subdirectory|48)         // name 1
-	directory(langEnglishUS, 72)          // language, pointing at the data entry
-	relocation := uint32(len(b))
-	data := uint32(len(b) + 16)
-	b = binary.LittleEndian.AppendUint32(b, data) // OffsetToData, relocated
-	b = binary.LittleEndian.AppendUint32(b, uint32(len(blob)))
-	b = binary.LittleEndian.AppendUint32(b, 0) // CodePage
-	b = binary.LittleEndian.AppendUint32(b, 0) // Reserved
-	b = append(b, blob...)
-	return pad(b, 8), relocation
+	type layout struct {
+		groupDir  uint32
+		langDir   uint32
+		dataEntry uint32
+		data      uint32
+	}
+	places := make([][]layout, len(groups))
+	offset := uint32(16 + 8*len(groups))
+	for i, group := range groups {
+		places[i] = make([]layout, len(group.entries))
+		for j := range places[i] {
+			places[i][j].groupDir = offset
+		}
+		offset += uint32(16 + 8*len(group.entries))
+	}
+	for i, group := range groups {
+		for j := range group.entries {
+			places[i][j].langDir = offset
+			offset += 24
+		}
+	}
+	relocations := []uint32{}
+	for i, group := range groups {
+		for j, entry := range group.entries {
+			places[i][j].dataEntry = offset
+			relocations = append(relocations, offset)
+			offset += 16
+			places[i][j].data = offset
+			offset += uint32(len(entry.data))
+			offset = (offset + 3) &^ 3
+		}
+	}
+
+	b := make([]byte, 0, offset)
+	directoryHeader := func(ids int) {
+		b = append(b, make([]byte, 12)...) // Characteristics, TimeDateStamp, MajorVersion, MinorVersion
+		b = binary.LittleEndian.AppendUint16(b, 0)
+		b = binary.LittleEndian.AppendUint16(b, uint16(ids))
+	}
+	// Root: one entry per resource type, sorted by ID.
+	directoryHeader(len(groups))
+	for i, group := range groups {
+		b = binary.LittleEndian.AppendUint32(b, group.typ)
+		b = binary.LittleEndian.AppendUint32(b, subdirectory|places[i][0].groupDir)
+	}
+	// Type directories: this build puts each resource under name 1.
+	for i, group := range groups {
+		directoryHeader(len(group.entries))
+		for j, entry := range group.entries {
+			b = binary.LittleEndian.AppendUint32(b, entry.id)
+			b = binary.LittleEndian.AppendUint32(b, subdirectory|places[i][j].langDir)
+		}
+	}
+	// Language directories point at their data entries.
+	for i, group := range groups {
+		for j := range group.entries {
+			directoryHeader(1)
+			b = binary.LittleEndian.AppendUint32(b, langEnglishUS)
+			b = binary.LittleEndian.AppendUint32(b, places[i][j].dataEntry)
+		}
+	}
+	// Data entries and their data.
+	for i, group := range groups {
+		for j, entry := range group.entries {
+			b = binary.LittleEndian.AppendUint32(b, places[i][j].data) // OffsetToData, relocated
+			b = binary.LittleEndian.AppendUint32(b, uint32(len(entry.data)))
+			b = binary.LittleEndian.AppendUint32(b, 0) // CodePage
+			b = binary.LittleEndian.AppendUint32(b, 0) // Reserved
+			b = append(b, entry.data...)
+			b = pad(b, 4)
+		}
+	}
+	return pad(b, 8), relocations
 }
 
-// coffObject wraps the section in a COFF object with one relocation against
+// coffObject wraps the section in a COFF object with each relocation against
 // the section's own symbol and an empty string table. The timestamp stays
 // zero so the same input gives the same bytes.
-func coffObject(machine, relocationType uint16, section []byte, relocation uint32) []byte {
+func coffObject(machine, relocationType uint16, section []byte, offsets []uint32) []byte {
 	const headers = 20 + 40
 	relocations := uint32(headers + len(section))
-	symbols := relocations + 10
+	symbols := relocations + 10*uint32(len(offsets))
 
 	var b bytes.Buffer
 	put := func(v any) { _ = binary.Write(&b, binary.LittleEndian, v) }
@@ -248,17 +363,19 @@ func coffObject(machine, relocationType uint16, section []byte, relocation uint3
 	put(uint32(headers))      // PointerToRawData
 	put(relocations)          // PointerToRelocations
 	put(uint32(0))            // PointerToLinenumbers
-	put(uint16(1))            // NumberOfRelocations
+	put(uint16(len(offsets))) // NumberOfRelocations
 	put(uint16(0))            // NumberOfLinenumbers
 	put(uint32(0x40000040))   // IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ
 
 	b.Write(section)
 
-	// The relocation: OffsetToData becomes the section's address plus the
+	// Each relocation makes OffsetToData the section's address plus the
 	// offset it already holds.
-	put(relocation)
-	put(uint32(0)) // SymbolTableIndex: the section symbol
-	put(relocationType)
+	for _, relocation := range offsets {
+		put(relocation)
+		put(uint32(0)) // SymbolTableIndex: the section symbol
+		put(relocationType)
+	}
 
 	// Section symbol, then its section-definition auxiliary record.
 	name(".rsrc")
@@ -268,11 +385,11 @@ func coffObject(machine, relocationType uint16, section []byte, relocation uint3
 	put(uint8(3))  // StorageClass: IMAGE_SYM_CLASS_STATIC
 	put(uint8(1))  // NumberOfAuxSymbols
 	put(uint32(len(section)))
-	put(uint16(1)) // NumberOfRelocations
-	put(uint16(0)) // NumberOfLinenumbers
-	put(uint32(0)) // CheckSum
-	put(uint16(0)) // Number
-	put(uint8(0))  // Selection
+	put(uint16(len(offsets))) // NumberOfRelocations
+	put(uint16(0))            // NumberOfLinenumbers
+	put(uint32(0))            // CheckSum
+	put(uint16(0))            // Number
+	put(uint8(0))             // Selection
 	b.Write(make([]byte, 3))
 
 	put(uint32(4)) // string table size: empty

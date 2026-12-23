@@ -140,7 +140,8 @@ func (r *flyoutRenderer) panel() float32 {
 		if r.view.CombineShown {
 			y = r.combine(r.divider(y))
 		}
-		y = r.apps(y)
+		// The old busiest-apps section is gone; the window's Apps page has
+		// every app, its usage and its line choice.
 		y = r.footer(r.divider(y))
 	}
 	if r.ring != nil {
@@ -403,31 +404,6 @@ func (r *flyoutRenderer) sharedMark(x, middle, width float32) {
 		colors = append(colors, r.theme.ink3)
 	}
 	r.gradientPill(flyoutRectF{x, middle - 3, width, 6}, colors)
-}
-
-func (r *flyoutRenderer) apps(y float32) float32 {
-	shown := r.view.Apps
-	if !r.view.ShowApps {
-		shown = nil
-	}
-	if r.view.Body == "" && len(shown) == 0 {
-		return y
-	}
-	y = r.divider(y)
-	if r.view.Body != "" {
-		y = r.sentence(r.view.Body, y)
-		if len(shown) == 0 {
-			return y
-		}
-		y += flyoutGap
-	}
-	const head = 17
-	r.caption("Busiest apps", r.fonts.strong, r.theme.ink2, flyoutPad, y+head/2.0, flyoutInner, gpAlignNear)
-	y += head
-	for _, app := range shown {
-		y = r.appRow(app, y+flyoutGap)
-	}
-	return y
 }
 
 func (r *flyoutRenderer) appRow(app desktop.FlyoutApp, y float32) float32 {

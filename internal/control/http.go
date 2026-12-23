@@ -209,7 +209,7 @@ func (h *HTTP) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 func knownRoute(method, path string) bool {
 	if method == "GET" {
-		return path == "/api/ping" || path == "/api/state" || path == "/api/verify" || path == "/api/installed-apps"
+		return path == "/api/ping" || path == "/api/state" || path == "/api/verify" || path == "/api/installed-apps" || path == "/api/history"
 	}
 	if method != "POST" {
 		return false

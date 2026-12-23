@@ -318,9 +318,9 @@ down stays faint, and all the cells turn gray while routing is off.
     speeds and health, and where its apps went while it is down; with more lines,
     **+1 more line** opens the window;
   - the **Combine lines** switch;
-  - the three busiest apps. With up to four choices, pick an app's line right
-    there; with more, **Change** opens the window;
   - **Turn on** or **Turn off** for routing, and **Quit**.
+
+  Open the window's **Apps** page for each app's speeds, data use and line.
 
   Click the icon again, press Esc or click elsewhere to close it. The window
   button at the top opens the full window.

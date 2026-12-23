@@ -10,6 +10,14 @@ import (
 	"unicode/utf16"
 )
 
+// sampleIcon is a one-frame ICO with a tiny PNG payload: enough for the
+// resource writer to embed an executable icon.
+var sampleIcon = []byte{
+	0, 0, 1, 0, 1, 0,
+	16, 16, 0, 0, 1, 0, 32, 0, 4, 0, 0, 0, 22, 0, 0, 0,
+	'P', 'N', 'G', '!',
+}
+
 func programRoot(t *testing.T, skip string) string {
 	t.Helper()
 	root := t.TempDir()
@@ -20,6 +28,12 @@ func programRoot(t *testing.T, skip string) string {
 		if err := os.MkdirAll(filepath.Join(root, "cmd", p.dir), 0o755); err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := os.MkdirAll(filepath.Join(root, "assets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "assets", "routex.ico"), sampleIcon, 0o644); err != nil {
+		t.Fatal(err)
 	}
 	return root
 }
@@ -50,6 +64,9 @@ func TestStampWritesEveryProgramsObjectAndSaysWhere(t *testing.T) {
 			if !bytes.Contains(object, utf16Bytes(text)) {
 				t.Errorf("%s doesn't say %q", p.dir, text)
 			}
+		}
+		if !bytes.Contains(object, []byte{'P', 'N', 'G', '!'}) {
+			t.Errorf("%s does not carry the icon resource", p.dir)
 		}
 	}
 }

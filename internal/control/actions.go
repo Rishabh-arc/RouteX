@@ -28,6 +28,8 @@ func (c *Core) Action(ctx context.Context, method, path string, b map[string]any
 			return c.Verify(ctx)
 		case "/api/installed-apps":
 			return c.InstalledApps(ctx)
+		case "/api/history":
+			return c.HistoryData(), nil
 		}
 	}
 	// Once a command is accepted, Node keeps processing it after the browser

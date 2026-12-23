@@ -105,7 +105,7 @@ func ControlService(serviceCtx context.Context, ready func(), c Config, log func
 	crash := crashnet.New(log, func(context.Context) error { cancel(); return nil })
 	// Updates are disabled in this fork: it must never offer or install the
 	// upstream RouteX app. The engine still supports updates for tests.
-	core, err := control.New(ctx, control.Options{Engine: remote, Platform: desktop, PathRules: &appIdentityRules, Settings: store, Undo: undo, Journal: journal, IO: ioOptions, Mode: c.Mode, Version: assets.AppVersion(), UserDir: c.Data, Log: log, Crash: crash, ServiceMode: true, BootID: boot, AutostartAllowed: true, Checkpoint: func(point string) { faultpoint.Hit(c.Data, point) }, CheckUpdate: func(ctx context.Context) (*updates.Offer, error) {
+	core, err := control.New(ctx, control.Options{Engine: remote, Platform: desktop, PathRules: &appIdentityRules, Settings: store, Undo: undo, Journal: journal, IO: ioOptions, Mode: c.Mode, Version: assets.AppVersion(), UserDir: c.Data, Log: log, Crash: crash, ServiceMode: true, BootID: boot, AutostartAllowed: true, History: true, Checkpoint: func(point string) { faultpoint.Hit(c.Data, point) }, CheckUpdate: func(ctx context.Context) (*updates.Offer, error) {
 		return nil, nil
 	}, Updater: nil})
 	if err != nil {

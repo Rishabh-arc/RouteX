@@ -66,6 +66,10 @@ type Options struct {
 	Tracker                AppTracker
 	PathRules              *apppath.Rules
 	Crash                  *crashnet.Net
+	// History keeps a month of daily adapter and app traffic in
+	// usage-history.json. Replay harnesses leave it off so existing write
+	// ordering stays exact.
+	History bool
 	// ServiceMode changes durability and lifetime, while the old CI launcher
 	// remains a behavior oracle until the engine swap.
 	ServiceMode bool
@@ -192,6 +196,8 @@ type Core struct {
 	totalsBusy    bool
 	// usageWrite serialises every usage.json writer: the snapshot is taken and
 	// written under it, so an older snapshot can never replace a newer one.
+	history              *usage.History
+	historyWrite         sync.Mutex
 	usageWrite           sync.Mutex
 	usageRecovery        *usageRecoveryRecord
 	usageRecoveryBlocked error
@@ -294,6 +300,10 @@ func New(ctx context.Context, o Options) (*Core, error) {
 		c.log("network readings come from native workers (Windows change notifications)")
 	}
 	c.loadUsage()
+	if o.History {
+		c.history = usage.NewHistory(o.Location)
+		c.loadHistory()
+	}
 	if o.Journal != nil {
 		c.revision = uint64(js.Number(o.Journal.Values()["revision"]))
 		var err error
@@ -1433,6 +1443,9 @@ func (c *Core) shutdown(ctx context.Context, reason shutdownReason) error {
 	}
 	if err := c.SaveUsage(); err != nil {
 		c.log("could not save the data use record: %v", err)
+	}
+	if err := c.SaveHistory(); err != nil {
+		c.log("could not save the data use history: %v", err)
 	}
 	if c.op.IO.Files != nil {
 		if err := c.op.IO.Files.Remove(filepath.Join(c.op.UserDir, "server.json")); err != nil && !errors.Is(err, fs.ErrNotExist) {

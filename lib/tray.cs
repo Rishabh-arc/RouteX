@@ -5,7 +5,7 @@
 // at version 5.
 // Once a second it reads the same /api/state the window reads: the icon shows
 // the lines' load, the tooltip their speeds, the flyout the lines and the
-// busiest apps, and a notification says when a line goes down or comes back.
+// line speeds, and a notification says when a line goes down or comes back.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -938,7 +938,6 @@ namespace RouteX
         // Between two line rows, and the "+N more" link under them.
         const int LineGap = 10;
         const int MoreHeight = 16;
-        const int AppsHeadHeight = 18;
         const int RowHeight = 39;
         const int RowGap = 2;
         const int UnavailableHeight = 84;
@@ -1109,7 +1108,7 @@ namespace RouteX
             return 23 + (line.Note != null ? 14 : 6);
         }
 
-        // The body is a vertical stack: header, toggles, lines card, apps head, app rows.
+        // The body is a vertical stack: header, toggles and the lines card.
         int LinesHeight()
         {
             int height = 12;
@@ -1119,22 +1118,11 @@ namespace RouteX
             return height + 12;
         }
 
-        int AppsTop()
-        {
-            return LinesTop + LinesHeight() + Gap;
-        }
-
-        int RowsTop()
-        {
-            return AppsTop() + AppsHeadHeight + Gap;
-        }
-
-        // Where the footer starts.
+        // Where the footer starts. The old busiest-apps section is gone.
         int ContentBottom()
         {
             if (!view.Available) return TilesTop + UnavailableHeight + Pad;
-            int rows = Math.Max(1, view.Apps.Count);
-            return RowsTop() + rows * RowHeight + (rows - 1) * RowGap + Pad;
+            return LinesTop + LinesHeight() + Pad;
         }
 
         string FooterMessage()
@@ -1254,11 +1242,6 @@ namespace RouteX
                     y += LineRowHeight(line) + LineGap;
                 }
                 if (view.MoreLines > 0) MoreLink(g, y);
-                AppsHead(g, AppsTop());
-                int top = RowsTop();
-                if (view.Apps.Count == 0) Caption(g, "No apps using the connection yet", body, Dim, Pad + 2, top + RowHeight / 2f, Inner - 4, StringAlignment.Near);
-                AppLayout layout = LayOutApps(g);
-                for (int i = 0; i < view.Apps.Count; i++) AppRow(g, view.Apps[i], top + i * (RowHeight + RowGap), layout);
             }
             Footer(g, ContentBottom(), height);
             if (!windowEdge)
@@ -1340,16 +1323,6 @@ namespace RouteX
             float width = Measure(g, text, small);
             Button(g, new RectangleF(left - 6, middle - 11, width + 12, 22), new FlyoutAction { Key = "more" }, "See every line in RouteX", !quitting, Card, false, 6);
             Caption(g, text, small, quitting ? Faint : Accent, left, middle, width + 20, StringAlignment.Near);
-        }
-
-        void AppsHead(Graphics g, float y)
-        {
-            float middle = y + 2 + 8;
-            Caption(g, "Busiest apps", strong, Secondary, Pad + 2, middle, 200, StringAlignment.Near);
-            float width = Measure(g, "See all", body);
-            float right = WidthDip - Pad - 2;
-            Button(g, new RectangleF(right - width - 6, middle - 11, width + 12, 22), new FlyoutAction { Key = "all" }, "See all apps in RouteX", !quitting, Background, false, 6);
-            Caption(g, "See all", body, quitting ? Faint : Accent, right - 100, middle, 100, StringAlignment.Far);
         }
 
         // The app rows' columns, the same for every row so they line up.

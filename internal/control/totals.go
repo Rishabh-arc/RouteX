@@ -97,11 +97,18 @@ func (c *Core) readTotals(ctx context.Context, accounting engine.Accounting, gen
 	}
 	changed := false
 	captureFirst := c.usageRecovery != nil && !c.usageRecovery.Full && c.usageRecovery.First == nil
+	appCounters := map[string]usage.RoutedCounter{}
 	for _, page := range pages {
 		if captureFirst {
 			c.observeRecovery(instance, routedCounters(page.Apps), routedCounters(page.Lines))
 		}
+		for id, counter := range routedCounters(page.Apps) {
+			appCounters[id] = counter
+		}
 		changed = c.usage.Routed.Absorb(instance, routedCounters(page.Apps), routedCounters(page.Lines)) || changed
+	}
+	if c.history != nil {
+		c.history.RecordApps(c.now(), instance, appCounters)
 	}
 	// Only identities in the first complete snapshot can overlap original
 	// marks: absent generations have already retired and cannot return. Keep

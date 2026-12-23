@@ -40,6 +40,73 @@ func TestLinkQueue(t *testing.T) {
 	}
 }
 
+func TestPriorityControlPacketsPassBulkBacklog(t *testing.T) {
+	l := NewLink()
+	defer l.Close()
+	for i := range 8 {
+		value := byte(i + 1)
+		if !l.enqueue(1500, packetTCPData, true, func(dst []byte) { dst[0] = value }) {
+			t.Fatal("bulk enqueue failed")
+		}
+	}
+	for i := range 3 {
+		value := byte(100 + i)
+		if !l.enqueue(64, packetUDP, false, func(dst []byte) { dst[0] = value }) {
+			t.Fatal("control enqueue failed")
+		}
+	}
+	var out [16]OutputPacket
+	n := l.ReadOwnedBatch(context.Background(), out[:])
+	if n != 11 {
+		t.Fatalf("batch size %d, want 11", n)
+	}
+	want := []byte{100, 101, 102, 1, 2, 3, 4, 5, 6, 7, 8}
+	for i := range n {
+		if out[i].Bytes[0] != want[i] {
+			t.Fatalf("packet %d = %d, want %d", i, out[i].Bytes[0], want[i])
+		}
+		out[i].Release()
+	}
+
+	// Bulk traffic may use all but the reserved slots for control packets.
+	for i := 0; i < QueuePackets-ReservedControlPackets; i++ {
+		if !l.enqueue(1500, packetTCPData, true, func(dst []byte) { dst[0] = 1 }) {
+			t.Fatal("bulk enqueue stopped before its cap")
+		}
+	}
+	if l.enqueue(1500, packetTCPData, true, func(dst []byte) { dst[0] = 1 }) {
+		t.Fatal("bulk traffic used a reserved control slot")
+	}
+	for i := 0; i < ReservedControlPackets; i++ {
+		if !l.enqueue(64, packetUDP, false, func(dst []byte) { dst[0] = 2 }) {
+			t.Fatal("control packet rejected before the queue was full")
+		}
+	}
+	if l.enqueue(64, packetUDP, false, func(dst []byte) { dst[0] = 2 }) {
+		t.Fatal("queue exceeded its total packet bound")
+	}
+	if l.Queued() != QueuePackets {
+		t.Fatalf("queued %d, want %d", l.Queued(), QueuePackets)
+	}
+	all := make([]OutputPacket, QueuePackets)
+	if got := l.ReadOwnedBatch(context.Background(), all); got != QueuePackets {
+		t.Fatalf("drained %d, want %d", got, QueuePackets)
+	}
+	for i := range ReservedControlPackets {
+		if all[i].Bytes[0] != 2 {
+			t.Fatalf("packet %d was not a control packet", i)
+		}
+	}
+	for i := ReservedControlPackets; i < QueuePackets; i++ {
+		if all[i].Bytes[0] != 1 {
+			t.Fatalf("packet %d was not bulk data", i)
+		}
+	}
+	for i := range all {
+		all[i].Release()
+	}
+}
+
 type orderDispatcher struct {
 	seen map[uint32]uint32
 	t    *testing.T

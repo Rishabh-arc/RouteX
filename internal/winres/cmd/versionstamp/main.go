@@ -52,6 +52,10 @@ func stamp(root, arch, version string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	icon, err := os.ReadFile(filepath.Join(root, "assets", "routex.ico"))
+	if err != nil {
+		return nil, fmt.Errorf("read RouteX icon: %w", err)
+	}
 	var written []string
 	for _, p := range programs {
 		object, err := winres.Object(arch, winres.Info{
@@ -61,6 +65,7 @@ func stamp(root, arch, version string) ([]string, error) {
 			CompanyName:      productName,
 			InternalName:     p.dir,
 			OriginalFilename: p.dir + ".exe",
+			Icon:             icon,
 		})
 		if err != nil {
 			return written, fmt.Errorf("%s: %w", p.dir, err)

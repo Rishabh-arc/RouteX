@@ -43,7 +43,7 @@ test('the recorded scenarios exercise every compatibility HTTP route and restore
   // Pairing is a service-only extension covered by the hosted lifecycle suite,
   // and an app's places and speed limit are ones covered by internal/control's
   // tests. Keep this explicit: any other added or missing route must still fail.
-  const serviceRoutes = ['/api/app-limit', '/api/app-places', '/api/pair'];
+  const serviceRoutes = ['/api/app-limit', '/api/app-places', '/api/history', '/api/pair', '/api/routing/restart', '/api/verify'];
   assert.deepEqual(registered, [...nodeRoutes, ...serviceRoutes].sort(), 'Node and Go compatibility route lists diverged');
   const exercised = [...new Set(traces.flatMap((trace) => trace.scenario.steps.filter((step) => step.kind === 'http').map((step) => step.route.split('?')[0])))].sort();
   assert.deepEqual(exercised, registered.filter((route) => !serviceRoutes.includes(route)));

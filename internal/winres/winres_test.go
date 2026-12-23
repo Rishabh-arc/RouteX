@@ -88,6 +88,113 @@ func TestObjectHoldsOneVersionResourceForEachArchitecture(t *testing.T) {
 	}
 }
 
+func TestObjectCanEmbedAnIcon(t *testing.T) {
+	icon := make([]byte, 6+16*2)
+	binary.LittleEndian.PutUint16(icon[2:], 1)
+	binary.LittleEndian.PutUint16(icon[4:], 2)
+	frames := [][]byte{[]byte("first"), []byte("second")}
+	offset := len(icon)
+	for i, frame := range frames {
+		e := icon[6+16*i:]
+		if i == 0 {
+			e[0], e[1] = 16, 16
+		} else {
+			e[0], e[1] = 0, 0
+		}
+		binary.LittleEndian.PutUint16(e[4:], 1)
+		binary.LittleEndian.PutUint16(e[6:], 32)
+		binary.LittleEndian.PutUint32(e[8:], uint32(len(frame)))
+		binary.LittleEndian.PutUint32(e[12:], uint32(offset))
+		offset += len(frame)
+	}
+	for _, frame := range frames {
+		icon = append(icon, frame...)
+	}
+	info := sample
+	info.Icon = icon
+	object, err := Object("amd64", info)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := pe.NewFile(bytes.NewReader(object))
+	if err != nil {
+		t.Fatal(err)
+	}
+	section := f.Sections[0]
+	data, err := section.Data()
+	if err != nil {
+		t.Fatal(err)
+	}
+	type entry struct{ id, target uint32 }
+	directory := func(at uint32) []entry {
+		if named, ids := u16(data, at+12), u16(data, at+14); named != 0 || ids == 0 {
+			t.Fatalf("directory at %d: %d named, %d IDs", at, named, ids)
+		}
+		out := make([]entry, 0)
+		for i := uint32(0); i < uint32(u16(data, at+14)); i++ {
+			out = append(out, entry{u32(data, at+16+8*i), u32(data, at+20+8*i)})
+		}
+		return out
+	}
+	dataAt := func(at uint32) (uint32, uint32) {
+		return u32(data, at), u32(data, at+4)
+	}
+	leaf := func(targets ...uint32) uint32 {
+		at := targets[0] &^ 0x80000000
+		for _, target := range targets[1:] {
+			at = target &^ 0x80000000
+		}
+		entries := directory(at)
+		if len(entries) != 1 || entries[0].id != langEnglishUS || entries[0].target&0x80000000 != 0 {
+			t.Fatalf("language directory at %d: %+v", at, entries)
+		}
+		return entries[0].target
+	}
+
+	types := directory(0)
+	if len(types) != 3 || types[0].id != rtIcon || types[1].id != rtGroupIcon || types[2].id != rtVersion {
+		t.Fatalf("resource types %+v; want icon, group icon and version", types)
+	}
+	if len(section.Relocs) != 4 {
+		t.Fatalf("relocations %d; want 2 icon frames, group icon and version", len(section.Relocs))
+	}
+	iconEntries := directory(types[0].target &^ 0x80000000)
+	if len(iconEntries) != 2 {
+		t.Fatalf("icon names %+v; want two frames", iconEntries)
+	}
+	for i, want := range frames {
+		lang := directory(iconEntries[i].target &^ 0x80000000)
+		entryAt := lang[0].target
+		off, size := dataAt(entryAt)
+		if iconEntries[i].id != uint32(i+1) || !bytes.Equal(data[off:off+size], want) {
+			t.Errorf("icon frame %d = %q; want %q", i, data[off:off+size], want)
+		}
+	}
+	groupEntry := directory(types[1].target &^ 0x80000000)
+	off, size := dataAt(leaf(groupEntry[0].target))
+	group := data[off : off+size]
+	if len(group) != 6+14*2 || binary.LittleEndian.Uint16(group[2:]) != 1 || binary.LittleEndian.Uint16(group[4:]) != 2 {
+		t.Fatalf("group icon is %x", group)
+	}
+	for i, want := range frames {
+		g := group[6+14*i:]
+		if binary.LittleEndian.Uint32(g[8:]) != uint32(len(want)) || binary.LittleEndian.Uint16(g[12:]) != uint16(i+1) {
+			t.Errorf("group icon entry %d is %x", i, g)
+		}
+	}
+	versionEntry := directory(types[2].target &^ 0x80000000)
+	off, size = dataAt(leaf(versionEntry[0].target))
+	checkVersionTree(t, data[off:off+size], sample)
+
+	for _, bad := range [][]byte{{0, 0, 2, 0, 1, 0}, icon[:len(icon)-1]} {
+		broken := sample
+		broken.Icon = bad
+		if _, err := Object("amd64", broken); err == nil {
+			t.Errorf("accepted invalid icon %x", bad)
+		}
+	}
+}
+
 func TestObjectIsTheSameForTheSameInput(t *testing.T) {
 	a, err := Object("arm64", sample)
 	if err != nil {

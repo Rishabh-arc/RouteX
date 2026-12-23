@@ -206,7 +206,7 @@ function reset(options = {}) {
   updateStartedAt = 0;
   updateOutcome = options.updateOutcome ?? 'complete';
   signedUpdates = !options.legacyUpdates;
-  settings = { autostart: false, checkForUpdates: true, probeTargets: ['1.1.1.1:443', '8.8.8.8:443'] };
+  settings = { autostart: false, startRouting: true, checkForUpdates: true, probeTargets: ['1.1.1.1:443', '8.8.8.8:443'] };
   setup = {
     cableNotDefault: Boolean(options.setup),
     wifiBlocked: false,
@@ -428,6 +428,42 @@ function state() {
 }
 
 // field: the window's box the mistake is in, as the real server says it.
+function demoDateKey(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+// Made-up month of traffic for previewing the History page.
+function demoHistory() {
+  const days = {};
+  const now = new Date();
+  for (let offset = 30; offset >= 0; offset--) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() - offset);
+    const day = { lines: {}, apps: {} };
+    lines.forEach((line, index) => {
+      const scale = line.kind === 'phone' ? 0.4 : 1;
+      const base = (0.8 + ((offset * 7 + index * 11) % 17) / 10) * GB * scale;
+      const down = offset === 0 ? Math.max(line.used, base * 0.15) : base;
+      const up = down * 0.04;
+      day.lines[line.id] = { down: Math.round(down), up: Math.round(up) };
+    });
+    apps.forEach((app, index) => {
+      const factor = index === 0 ? 2.2 : 0.5;
+      const down = (offset === 0 ? 1 : (0.4 + ((offset * 5 + index * 3) % 11) / 10)) * GB * factor;
+      day.apps[app.name.toLowerCase()] = {
+        name: app.name,
+        path: `C:\\Program Files\\${app.name}\\${app.name}.exe`,
+        down: Math.round(down),
+        up: Math.round(down * 0.03),
+      };
+    });
+    days[demoDateKey(date)] = day;
+  }
+  return { days };
+}
+
 function clientError(message, field = null) {
   return Object.assign(new Error(message), { status: 400, field });
 }
@@ -478,6 +514,11 @@ const QUICK_MS = 150;
 
 const actions = {
   'GET /api/state': async () => state(),
+  'GET /api/history': async () => demoHistory(),
+  'GET /api/verify': async () => ({
+    adapters: lines.map((line, index) => ({ alias: line.alias, ipv4s: [`192.168.1.${index + 10}`] })),
+    apps: [],
+  }),
   'POST /api/routing': async ({ on }) => {
     await sleep(RESTART_MS);
     routingOn = Boolean(on);
@@ -627,8 +668,9 @@ const actions = {
     }
     return state();
   },
-  'POST /api/settings': async ({ autostart, checkForUpdates, probeTargets, theme }) => {
+  'POST /api/settings': async ({ autostart, startRouting, checkForUpdates, probeTargets, theme }) => {
     await sleep(QUICK_MS);
+    if (startRouting !== undefined) settings.startRouting = Boolean(startRouting);
     if (theme !== undefined) {
       if (!['dark', 'light', 'system'].includes(theme)) throw clientError('Choose Dark, Light or Like Windows, then try again.');
       // Like Windows is the default, so the service leaves it out of the state.
@@ -681,6 +723,12 @@ const actions = {
     const found = Boolean(startOptions.update) && demoVersion !== demoOffer.version;
     if (found) offerUpdate = true;
     return { ...state(), check: { result: found ? 'available' : 'latest', version: found ? demoOffer.version : null } };
+  },
+  'POST /api/routing/restart': async () => {
+    await sleep(RESTART_MS);
+    routingOn = true;
+    routingError = null;
+    return state();
   },
   'POST /api/setup/cable-default': async () => {
     await sleep(RESTART_MS);

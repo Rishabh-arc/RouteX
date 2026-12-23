@@ -40,6 +40,17 @@ func (c *Core) Poll(ctx context.Context) error {
 		}
 		return &m.rate.Down
 	}, now)
+	if c.history != nil {
+		counters := map[string]usage.Counter{}
+		for _, l := range items {
+			m, ok := c.meters[l.Alias]
+			if !ok || now-m.at > 5000 {
+				continue
+			}
+			counters[l.ID] = m.counter
+		}
+		c.history.RecordLines(now, counters)
+	}
 	next := c.usage.Exhausted(items, now)
 	for _, l := range items {
 		if next[l.ID] && !c.exhausted[l.ID] {
@@ -659,6 +670,7 @@ func (c *Core) Run() {
 		}, func(err error) { c.log("network worker: %v; keeping last good adapter list", err) })
 	})
 	every(time.Minute, func(context.Context) error { return c.SaveUsage() })
+	every(time.Minute, func(context.Context) error { return c.SaveHistory() })
 	every(5*time.Second, c.retryUsage)
 	for _, mode := range []string{"meters", "outside"} {
 		if mode == "outside" && c.op.Mode == "proxy" {

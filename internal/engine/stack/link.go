@@ -41,7 +41,10 @@ func classifyOutput(size int, ip, transport []byte) (packetClass, bool) {
 	case 6:
 		if len(transport) >= 20 {
 			headerBytes := int(transport[12]>>4) * 4
-			if transport[13]&0x07 != 0 || size <= len(ip)+headerBytes {
+			flags := transport[13]
+			// A FIN carries stream order with the data before it: never let
+			// it jump ahead of that data in the priority lane.
+			if flags&0x01 == 0 && (flags&0x06 != 0 || size <= len(ip)+headerBytes) {
 				return packetTCPControl, false
 			}
 		}
@@ -211,15 +214,23 @@ func (pool *outputBuffers) close() {
 // Link owns its output buffers. A slot is reserved before copying a packet;
 // neither stack writers nor the UDP reply path wait for the TUN consumer.
 type Link struct {
-	ingress       sync.Mutex
-	mu            sync.Mutex
-	dispatcher    gv.NetworkDispatcher
-	observer      func(*gv.PacketBuffer)
-	afterInbound  func()
-	delivery      atomic.Pointer[linkDelivery]
-	queue         [QueuePackets]OutputPacket
+	ingress      sync.Mutex
+	mu           sync.Mutex
+	dispatcher   gv.NetworkDispatcher
+	observer     func(*gv.PacketBuffer)
+	afterInbound func()
+	delivery     atomic.Pointer[linkDelivery]
+	// Control packets (TCP ACKs/SYN/FIN/RST, DNS, UDP, ICMP, small
+	// datagrams) use the high lane. Bulk TCP data and large UDP use the low
+	// lane. Each lane keeps FIFO order, and the high lane is always read
+	// first, so a download burst cannot delay a game packet or an ACK.
+	high, low     [QueuePackets]OutputPacket
 	buffers       outputBuffers
-	head, count   int
+	highHead      int
+	highCount     int
+	lowHead       int
+	lowCount      int
+	count         int
 	peak          int
 	mtu           atomic.Uint32
 	closed        bool
@@ -260,6 +271,34 @@ func (l *Link) DropCounts() map[string]uint64 {
 	}
 }
 
+func (l *Link) laneLocked(bulk bool) (*[QueuePackets]OutputPacket, *int, *int) {
+	if bulk {
+		return &l.low, &l.lowHead, &l.lowCount
+	}
+	return &l.high, &l.highHead, &l.highCount
+}
+
+func (l *Link) pushLocked(p OutputPacket, bulk bool) {
+	queue, head, count := l.laneLocked(bulk)
+	queue[(*head+*count)%QueuePackets] = p
+	*count++
+	l.count++
+	l.peak = max(l.peak, l.count)
+}
+
+func (l *Link) popLocked() OutputPacket {
+	queue, head, count := &l.high, &l.highHead, &l.highCount
+	if *count == 0 {
+		queue, head, count = &l.low, &l.lowHead, &l.lowCount
+	}
+	p := queue[*head]
+	queue[*head] = OutputPacket{}
+	*head = (*head + 1) % QueuePackets
+	*count--
+	l.count--
+	return p
+}
+
 func (l *Link) enqueue(size int, kind packetClass, bulk bool, copyInto func([]byte)) bool {
 	l.mu.Lock()
 	if l.closed || size > int(l.mtu.Load()) || size <= 0 || l.count == QueuePackets || (bulk && l.count >= QueuePackets-ReservedControlPackets) {
@@ -269,9 +308,7 @@ func (l *Link) enqueue(size int, kind packetClass, bulk bool, copyInto func([]by
 	}
 	p := l.buffers.packet(size)
 	copyInto(p.Bytes)
-	l.queue[(l.head+l.count)%QueuePackets] = p
-	l.count++
-	l.peak = max(l.peak, l.count)
+	l.pushLocked(p, bulk)
 	if l.burstDepth.Load() == 0 || l.count >= 64 {
 		select {
 		case l.ready <- struct{}{}:
@@ -350,10 +387,8 @@ func (l *Link) SendBatch(packets [][]byte, release func()) bool {
 	}
 	before := l.count
 	for _, p := range packets {
-		l.queue[(l.head+l.count)%QueuePackets] = OutputPacket{Bytes: p, onRelease: done}
-		l.count++
+		l.pushLocked(OutputPacket{Bytes: p, onRelease: done}, bulk)
 	}
-	l.peak = max(l.peak, l.count)
 	depth := l.count
 	select {
 	case l.ready <- struct{}{}:
@@ -393,10 +428,7 @@ func (l *Link) Read(ctx context.Context) []byte {
 	for {
 		l.mu.Lock()
 		if l.count != 0 {
-			p := l.queue[l.head]
-			l.queue[l.head] = OutputPacket{}
-			l.head = (l.head + 1) % QueuePackets
-			l.count--
+			p := l.popLocked()
 			l.mu.Unlock()
 			// This compatibility API gives callers indefinitely owned bytes.
 			// Production uses ReadOwnedBatch to avoid the extra allocation.
@@ -451,11 +483,8 @@ func (l *Link) readBatch(ctx context.Context, capacity int, consume func(int, Ou
 		if l.count != 0 {
 			n := min(capacity, l.count)
 			for i := 0; i < n; i++ {
-				consume(i, l.queue[l.head])
-				l.queue[l.head] = OutputPacket{}
-				l.head = (l.head + 1) % QueuePackets
+				consume(i, l.popLocked())
 			}
-			l.count -= n
 			l.mu.Unlock()
 			return n
 		}
@@ -535,13 +564,11 @@ func (l *Link) Close() {
 	l.closed = true
 	l.dispatcher = nil
 	l.delivery.Store(nil)
-	queued := make([]OutputPacket, l.count)
-	for i := range queued {
-		at := (l.head + i) % QueuePackets
-		queued[i] = l.queue[at]
-		l.queue[at] = OutputPacket{}
+	queued := make([]OutputPacket, 0, l.count)
+	for l.count > 0 {
+		queued = append(queued, l.popLocked())
 	}
-	l.count = 0
+	l.highHead, l.highCount, l.lowHead, l.lowCount = 0, 0, 0, 0
 	close(l.done)
 	f := l.onClose
 	l.mu.Unlock()

@@ -3,26 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0d1014" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#101317" />
     <title>RouteX</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
     <script src="/app.js" defer></script>
   </head>
-  <body>
+  <body data-ready="false">
     <!-- Inside RouteX's own window this bar is the title bar: it drags the
          window, and the window buttons at its end are the window's own. -->
-    <header class="topbar">
+    <header class="titlebar">
       <div class="brand">
         <img class="mark" src="/favicon.svg" alt="" width="22" height="22" />
         <h1>RouteX</h1>
       </div>
-      <p id="status" class="status" role="status">Connecting…</p>
-      <div class="top-actions">
-        <button id="restart" class="btn btn-ghost" type="button" hidden>Restart routing</button>
-        <button id="toggle" class="btn btn-power" type="button" hidden>Turn on</button>
-      </div>
+      <span class="titlebar-note">Connection control for Windows</span>
       <div id="window-buttons" class="window-buttons" hidden>
         <button class="win-btn" type="button" data-window="minimize" aria-label="Minimize" tabindex="-1">
           <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor" /></svg>
@@ -36,87 +32,622 @@
       </div>
     </header>
 
-    <nav class="tabs" role="tablist" aria-label="RouteX sections">
-      <button class="tab" type="button" role="tab" id="tab-btn-connections" data-tab="connections" aria-controls="tab-connections" aria-selected="true">Connections</button>
-      <button class="tab" type="button" role="tab" id="tab-btn-settings" data-tab="settings" aria-controls="tab-settings" aria-selected="false">Settings</button>
-    </nav>
+    <div class="shell">
+      <aside class="sidebar">
+        <nav class="nav" role="tablist" aria-label="RouteX sections" aria-orientation="vertical">
+          <button class="tab" type="button" role="tab" id="tab-btn-overview" data-tab="overview" aria-controls="tab-overview" aria-selected="true">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 12.5h2.6l2-6 2.8 8 2-4.5h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Overview</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-btn-routing" data-tab="routing" aria-controls="tab-routing" aria-selected="false" tabindex="-1">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h3.2c2 0 2.6 3 4.6 3H15M3 13h3.2c2 0 2.6-3 4.6-3M12 5.5L14.5 8 12 10.5M12 10.5L14.5 13H15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Routing</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-btn-apps" data-tab="apps" aria-controls="tab-apps" aria-selected="false" tabindex="-1">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="2.5" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /><rect x="10.5" y="2.5" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /><rect x="2.5" y="10.5" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /><rect x="10.5" y="10.5" width="5" height="5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+            <span>Applications</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-btn-traffic" data-tab="traffic" aria-controls="tab-traffic" aria-selected="false" tabindex="-1">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 15V9M7.5 15V4M12 15V7M16 15V11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+            <span>Traffic</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-btn-diagnostics" data-tab="diagnostics" aria-controls="tab-diagnostics" aria-selected="false" tabindex="-1">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M5.8 9.2l2.1 2.1 4.3-4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span>Diagnostics</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-btn-settings" data-tab="settings" aria-controls="tab-settings" aria-selected="false" tabindex="-1">
+            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /><circle cx="6.5" cy="5" r="1.8" fill="currentColor" /><circle cx="11.5" cy="9" r="1.8" fill="currentColor" /><circle cx="7.5" cy="13" r="1.8" fill="currentColor" /></svg>
+            <span>Settings</span>
+          </button>
+        </nav>
 
-    <main class="page">
-      <div id="notice" class="notice" hidden></div>
+        <div class="side-foot">
+          <div id="routing-box" class="routing-box" data-state="off">
+            <div class="routing-box-head">
+              <span class="state-dot" aria-hidden="true"></span>
+              <div class="routing-box-text">
+                <strong id="routing-state">Connecting…</strong>
+                <span id="routing-detail" class="side-sub">Reading network state</span>
+              </div>
+            </div>
+            <button id="toggle" class="btn btn-primary side-toggle" type="button" hidden>Turn on</button>
+          </div>
+          <p class="side-note">Traffic history is kept for 31 days on this PC.</p>
+        </div>
+      </aside>
 
-      <section id="tab-connections" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-connections">
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Connections</h2>
-            <div id="candidates" class="candidates"></div>
-          </div>
-          <div id="lines" class="cards">
-            <button id="combine" class="combine-btn" type="button" hidden>Combine: Off</button>
-          </div>
+      <main class="main">
+        <div id="notice" class="notice" role="alert" hidden></div>
+        <div id="loading" class="loading-card">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Connecting to RouteX…</span>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <h2>List of Apps</h2>
-            <span id="apps-count" class="count" hidden></span>
-            <span class="hint">Pick Combine for both lines, or Wi-Fi or Phone for one line.</span>
-          </div>
-          <div id="apps-empty" class="empty" hidden>No apps are using the internet right now.</div>
-          <ul id="apps" class="apps" aria-label="Apps using the internet"></ul>
-        </div>
-      </section>
-
-      <section id="tab-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-settings" hidden>
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Startup</h2>
-          </div>
-          <label class="setting-row">
-            <span class="setting-text">
-              <strong>Open RouteX when Windows starts</strong>
-              <span class="hint">RouteX opens by itself after you sign in to Windows.</span>
-            </span>
-            <input id="set-autostart" class="switch" type="checkbox" role="switch" aria-label="Open RouteX when Windows starts" />
-          </label>
-          <label class="setting-row">
-            <span class="setting-text">
-              <strong>Turn routing on when RouteX starts</strong>
-              <span class="hint">RouteX turns routing on as soon as it opens.</span>
-            </span>
-            <input id="set-start-routing" class="switch" type="checkbox" role="switch" aria-label="Turn routing on when RouteX starts" />
-          </label>
-          <p id="settings-note" class="hint" hidden></p>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Test</h2>
-            <span class="hint">Proof from the local address each socket really uses.</span>
-          </div>
-          <div id="verify-empty" class="empty" hidden>Turn routing on to check open connections.</div>
-          <div id="verify" class="verify"></div>
-        </div>
-
-        <div class="panel about-panel">
-          <div class="panel-head">
-            <h2>About</h2>
-          </div>
-          <div class="about-brand">
-            <img class="mark" src="/favicon.svg" alt="" width="38" height="38" />
+        <!-- Overview -->
+        <section id="tab-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-overview" hidden>
+          <div class="page-head">
             <div>
-              <strong>RouteX</strong>
-              <span id="version" class="about-version">—</span>
+              <h1>Overview</h1>
+              <p>Live network status, traffic, and the lines RouteX uses.</p>
+            </div>
+            <div class="head-tools">
+              <button id="restart" class="btn btn-secondary" type="button" hidden>Restart routing</button>
             </div>
           </div>
-          <p class="about-lead">RouteX gives you control over how your apps use your internet connections on Windows.</p>
-          <p class="hint">Send each app through the line you choose, combine multiple connections to share traffic, and keep your connection stable with automatic failover. Works with Ethernet, Wi-Fi, USB adapters, and USB-tethered phones on Windows 10 and Windows 11.</p>
-          <ul class="about-points">
-            <li>Per-app line selection with strict routing</li>
-            <li>Combine mode for shared bandwidth across connections</li>
-            <li>Live connection verification and line health monitoring</li>
-          </ul>
+
+          <div class="overview-grid">
+            <div class="overview-main">
+              <section class="card status-card" aria-labelledby="status-title">
+                <div class="status-card-top">
+                  <div class="status-mark" id="overview-mark" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 22 22"><path d="M3.5 15.5h3.1l2.4-7.2 3.2 9.4 2.4-5.7h3.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </div>
+                  <div class="status-copy">
+                    <h2 id="status-title">Connecting…</h2>
+                    <p id="status-text" class="muted">Reading network state from the RouteX service.</p>
+                  </div>
+                  <span id="status-badge" class="badge">Connecting</span>
+                </div>
+                <dl id="overview-stats" class="status-stats"></dl>
+              </section>
+
+              <section class="card" aria-labelledby="traffic-title">
+                <div class="card-head">
+                  <div>
+                    <h2 id="traffic-title">Live traffic</h2>
+                    <p class="hint">All adapters, last 60 seconds</p>
+                  </div>
+                  <div class="readouts">
+                    <div class="readout down">
+                      <span class="readout-label"><i aria-hidden="true"></i>Download</span>
+                      <strong id="live-down" class="num">0.0 Mbps</strong>
+                    </div>
+                    <div class="readout up">
+                      <span class="readout-label"><i aria-hidden="true"></i>Upload</span>
+                      <strong id="live-up" class="num">0.0 Mbps</strong>
+                    </div>
+                  </div>
+                </div>
+                <div id="speed-chart" class="speed-chart" role="img" aria-label="Live download and upload speed graph in Mbps for the last minute"></div>
+                <div class="chart-foot"><span>60 seconds ago</span><span>Now</span></div>
+              </section>
+
+              <section class="card" aria-labelledby="lines-title">
+                <div class="card-head">
+                  <div>
+                    <h2 id="lines-title">Lines</h2>
+                    <p class="hint">Each line is a connection RouteX can send apps through.</p>
+                  </div>
+                  <button class="btn btn-ghost btn-small" type="button" data-goto="routing">Manage lines</button>
+                </div>
+                <div id="overview-lines" class="overview-lines"></div>
+              </section>
+            </div>
+
+            <aside class="overview-side">
+              <section class="card" aria-labelledby="events-title">
+                <div class="card-head">
+                  <div>
+                    <h2 id="events-title">Recent activity</h2>
+                    <p class="hint">Line and routing changes</p>
+                  </div>
+                </div>
+                <ul id="events" class="events"></ul>
+              </section>
+
+              <section class="card" aria-labelledby="top-apps-title">
+                <div class="card-head">
+                  <div>
+                    <h2 id="top-apps-title">Busiest apps</h2>
+                    <p class="hint">By current speed</p>
+                  </div>
+                  <button class="btn btn-ghost btn-small" type="button" data-goto="apps">All apps</button>
+                </div>
+                <ul id="overview-apps" class="top-apps"></ul>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Routing -->
+        <section id="tab-routing" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-routing" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Routing</h1>
+              <p>Manage your lines, choose the main line, and combine connections.</p>
+            </div>
+          </div>
+
+          <section class="card" aria-labelledby="routing-lines-title">
+            <div class="card-head">
+              <div>
+                <h2 id="routing-lines-title">Lines</h2>
+                <p class="hint">The first line is the main line. Apps without their own line use it.</p>
+              </div>
+              <div id="candidates" class="candidates"></div>
+            </div>
+            <div class="line-table-head" aria-hidden="true">
+              <span>Line</span><span>Status</span><span>Speed</span><span>Usage</span><span></span>
+            </div>
+            <div id="lines" class="lines"></div>
+          </section>
+
+          <section class="card" aria-labelledby="combine-title">
+            <div class="card-head">
+              <div>
+                <h2 id="combine-title">Combine lines</h2>
+                <p id="combine-hint" class="hint">Spread new connections from shared apps across your lines.</p>
+              </div>
+              <div class="head-tools">
+                <div class="segmented" id="combine-mode" role="group" aria-label="Combine mode">
+                  <button type="button" class="seg-btn" data-mode="auto">Auto</button>
+                  <button type="button" class="seg-btn" data-mode="manual">Manual</button>
+                </div>
+                <button id="combine" class="btn btn-secondary" type="button" hidden>Turn on</button>
+              </div>
+            </div>
+            <p id="combine-state" class="combine-state"></p>
+            <div id="share-editor" class="share-editor" hidden></div>
+          </section>
+
+          <section id="setup-card" class="card" aria-labelledby="setup-title" hidden>
+            <div class="card-head">
+              <div>
+                <h2 id="setup-title">Windows connection settings</h2>
+                <p class="hint">Optional changes to how Windows prioritizes your connections.</p>
+              </div>
+            </div>
+            <div id="setup-actions" class="setup-actions"></div>
+          </section>
+        </section>
+
+        <!-- Applications -->
+        <section id="tab-apps" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-apps" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Applications</h1>
+              <p>Choose a line for each app, limit its speed, or cut off its internet access.</p>
+            </div>
+            <div class="head-tools">
+              <span id="apps-count" class="count" hidden></span>
+              <button id="add-app" class="btn btn-primary" type="button">Add app</button>
+            </div>
+          </div>
+
+          <section class="card apps-card" aria-label="Applications using the internet">
+            <div class="list-toolbar">
+              <label class="search-field">
+                <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M10.6 10.6L14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" /></svg>
+                <input id="apps-search" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off" spellcheck="false" />
+              </label>
+              <div class="chips" id="apps-filters" role="group" aria-label="Filter apps">
+                <button type="button" class="chip is-active" data-filter="all">All</button>
+                <button type="button" class="chip" data-filter="routed">On a line</button>
+                <button type="button" class="chip" data-filter="shared">Shared</button>
+                <button type="button" class="chip" data-filter="limited">Limited</button>
+                <button type="button" class="chip" data-filter="blocked">Blocked</button>
+              </div>
+            </div>
+            <div class="app-table-head" aria-hidden="true">
+              <span>App</span><span>Speed</span><span>Usage</span><span>Line</span><span></span>
+            </div>
+            <div id="apps-empty" class="empty" hidden>No apps are using the internet right now. Add an app to choose its line before it opens.</div>
+            <ul id="apps" class="apps" aria-label="Apps using the internet"></ul>
+          </section>
+        </section>
+
+        <!-- Traffic / History -->
+        <section id="tab-traffic" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-traffic" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Traffic</h1>
+              <p>Data used by each line and app, kept for 31 days on this PC.</p>
+            </div>
+            <div class="head-tools">
+              <button id="history-refresh" class="btn btn-secondary" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <div id="history-empty" class="card empty" hidden>Traffic history is collected while RouteX is installed. Leave RouteX running to build the list.</div>
+          <div id="history-body" class="history-body">
+            <div class="summary-grid">
+              <div class="summary-card">
+                <span class="summary-label">Today</span>
+                <strong id="sum-today" class="num">0 B</strong>
+                <span id="sum-today-split" class="summary-split">↓ 0 B · ↑ 0 B</span>
+              </div>
+              <div class="summary-card">
+                <span class="summary-label">Last 31 days</span>
+                <strong id="sum-month" class="num">0 B</strong>
+                <span id="sum-month-split" class="summary-split">↓ 0 B · ↑ 0 B</span>
+              </div>
+              <div class="summary-card">
+                <span class="summary-label">Lines</span>
+                <strong id="sum-lines" class="num">0</strong>
+                <span class="summary-split">listed in history</span>
+              </div>
+            </div>
+            <div class="traffic-grid">
+              <section class="card" aria-labelledby="daily-title">
+                <div class="card-head">
+                  <div>
+                    <h2 id="daily-title">Daily line usage</h2>
+                    <p class="hint">Download and upload for each day and line.</p>
+                  </div>
+                </div>
+                <div id="history-days" class="history-days"></div>
+              </section>
+              <section class="card" aria-labelledby="app-usage-title">
+                <div class="card-head">
+                  <div>
+                    <h2 id="app-usage-title">App usage</h2>
+                    <p class="hint">Today and the last 31 days for each app.</p>
+                  </div>
+                </div>
+                <div id="history-apps" class="history-apps"></div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- Diagnostics -->
+        <section id="tab-diagnostics" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-diagnostics" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Diagnostics</h1>
+              <p>Check where open connections really go, and review line health and routing activity.</p>
+            </div>
+            <div class="head-tools">
+              <button id="verify-refresh" class="btn btn-secondary" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <section class="card" aria-labelledby="verify-title">
+            <div class="card-head">
+              <div>
+                <h2 id="verify-title">Connection test</h2>
+                <p class="hint">Proof from the local address each socket really uses. It updates while routing is on.</p>
+              </div>
+              <span id="verify-badge" class="badge" hidden></span>
+            </div>
+            <div id="verify-empty" class="empty" hidden>Turn routing on to check open connections.</div>
+            <div id="verify" class="verify"></div>
+          </section>
+
+          <div class="diag-grid">
+            <section class="card" aria-labelledby="adapters-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="adapters-title">Line details</h2>
+                  <p class="hint">Adapters, addresses, and health reported by Windows.</p>
+                </div>
+              </div>
+              <div id="adapter-details" class="adapter-details"></div>
+            </section>
+
+            <section class="card" aria-labelledby="diag-events-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="diag-events-title">Routing activity</h2>
+                  <p class="hint">The latest line and routing changes.</p>
+                </div>
+              </div>
+              <ul id="diag-events" class="events events-full"></ul>
+            </section>
+          </div>
+
+          <section class="card" aria-labelledby="engine-title">
+            <div class="card-head">
+              <div>
+                <h2 id="engine-title">Routing engine</h2>
+                <p class="hint">Current state reported by the local RouteX service.</p>
+              </div>
+            </div>
+            <dl id="diag-state" class="kv-grid"></dl>
+          </section>
+        </section>
+
+        <!-- Settings -->
+        <section id="tab-settings" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-settings" hidden>
+          <div class="page-head">
+            <div>
+              <h1>Settings</h1>
+              <p>Appearance, startup, updates, and connection checks.</p>
+            </div>
+          </div>
+
+          <div class="settings-stack">
+            <section class="card" aria-labelledby="appearance-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="appearance-title">Appearance</h2>
+                  <p class="hint">Choose how RouteX looks. Like Windows follows your Windows theme.</p>
+                </div>
+              </div>
+              <div class="setting-row">
+                <span class="setting-text">
+                  <strong>Theme</strong>
+                  <span class="hint">Applies to the RouteX window and the tray panel.</span>
+                </span>
+                <div id="theme-options" class="segmented" role="group" aria-label="Theme">
+                  <button type="button" class="seg-btn" data-theme-option="system">Like Windows</button>
+                  <button type="button" class="seg-btn" data-theme-option="light">Light</button>
+                  <button type="button" class="seg-btn" data-theme-option="dark">Dark</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="startup-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="startup-title">Startup and background</h2>
+                  <p class="hint">Start RouteX with Windows and choose what happens when routing starts.</p>
+                </div>
+              </div>
+              <label class="setting-row">
+                <span class="setting-text">
+                  <strong>Open RouteX when Windows starts</strong>
+                  <span id="autostart-hint" class="hint">RouteX opens by itself after you sign in to Windows.</span>
+                </span>
+                <input id="set-autostart" class="switch" type="checkbox" role="switch" aria-label="Open RouteX when Windows starts" />
+              </label>
+              <label class="setting-row">
+                <span class="setting-text">
+                  <strong>Turn routing on when RouteX starts</strong>
+                  <span class="hint">Routing turns on as soon as RouteX opens.</span>
+                </span>
+                <input id="set-start-routing" class="switch" type="checkbox" role="switch" aria-label="Turn routing on when RouteX starts" />
+              </label>
+              <label class="setting-row">
+                <span class="setting-text">
+                  <strong>Minimize after routing starts</strong>
+                  <span class="hint">The window goes to the taskbar once routing turns on. Works inside the RouteX window.</span>
+                </span>
+                <input id="set-minimize" class="switch" type="checkbox" role="switch" aria-label="Minimize after routing starts" />
+              </label>
+              <p id="settings-note" class="inline-note" role="status" hidden></p>
+            </section>
+
+            <section class="card" aria-labelledby="updates-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="updates-title">Updates</h2>
+                  <p class="hint">RouteX installs an update only when you choose Update now.</p>
+                </div>
+                <div class="head-tools">
+                  <button id="update-check" class="btn btn-secondary btn-small" type="button">Check now</button>
+                </div>
+              </div>
+              <label class="setting-row">
+                <span class="setting-text">
+                  <strong>Check for updates automatically</strong>
+                  <span class="hint">Look for a newer signed RouteX release when RouteX starts.</span>
+                </span>
+                <input id="set-updates" class="switch" type="checkbox" role="switch" aria-label="Check for updates automatically" />
+              </label>
+              <div id="update-offer" class="update-panel" hidden></div>
+              <div id="update-status" class="update-status" hidden></div>
+              <p id="update-note" class="inline-note" role="status" hidden></p>
+            </section>
+
+            <section class="card" aria-labelledby="checks-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="checks-title">Connection checks</h2>
+                  <p class="hint">RouteX checks each line's internet with these test sites while routing is on.</p>
+                </div>
+              </div>
+              <label class="field">
+                <span>Test sites</span>
+                <input id="probe-targets" type="text" placeholder="1.1.1.1:443, 8.8.8.8:443" autocomplete="off" spellcheck="false" />
+              </label>
+              <p class="hint">Up to four addresses as address:port. Change these if the default test addresses are blocked on your network.</p>
+              <div class="form-actions">
+                <button id="probe-save" class="btn btn-secondary" type="button">Save test sites</button>
+              </div>
+              <p id="probe-note" class="inline-note" role="status" hidden></p>
+            </section>
+
+            <section class="card about-panel" aria-labelledby="about-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="about-title">About</h2>
+                </div>
+              </div>
+              <div class="about-brand">
+                <img class="mark" src="/favicon.svg" alt="" width="44" height="44" />
+                <div>
+                  <strong>RouteX</strong>
+                  <span id="version" class="about-version">—</span>
+                </div>
+              </div>
+              <p class="about-lead">RouteX gives you control over how your apps use your internet connections on Windows.</p>
+              <ul class="about-points">
+                <li>Per-app line selection with strict routing</li>
+                <li>Combine lines for shared bandwidth across connections</li>
+                <li>Live connection verification and line health monitoring</li>
+                <li>Works with Ethernet, Wi-Fi, USB adapters, and USB-tethered phones on Windows 10 and Windows 11</li>
+              </ul>
+            </section>
+
+            <section class="card danger-zone" aria-labelledby="quit-title">
+              <div class="card-head">
+                <div>
+                  <h2 id="quit-title">Quit RouteX</h2>
+                  <p class="hint">Turns routing off, lets every app use Windows' normal connection, and closes RouteX.</p>
+                </div>
+                <button id="quit" class="btn btn-danger" type="button">Quit RouteX</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Add app dialog -->
+    <dialog id="add-app-dialog" class="dialog" aria-labelledby="add-app-title">
+      <div class="dialog-head">
+        <div>
+          <h3 id="add-app-title">Add an app</h3>
+          <p class="hint">Pick an installed app or enter its path, then choose its line.</p>
         </div>
-      </section>
-    </main>
+        <button id="add-app-close" class="btn btn-ghost btn-small" type="button" aria-label="Close">Close</button>
+      </div>
+      <div class="dialog-body">
+        <label class="field">
+          <span>Search installed apps</span>
+          <input id="add-app-search" type="search" placeholder="Type a name" autocomplete="off" spellcheck="false" />
+        </label>
+        <div id="add-app-list" class="installed-list" role="listbox" aria-label="Installed apps"></div>
+        <label class="field">
+          <span>Or enter an app path</span>
+          <input id="add-app-path" type="text" placeholder="C:\Program Files\App\App.exe" autocomplete="off" spellcheck="false" />
+        </label>
+        <label class="field">
+          <span>Use this line</span>
+          <select id="add-app-line"></select>
+        </label>
+        <label class="check-row">
+          <input id="add-app-block" type="checkbox" />
+          <span>Cut off internet access</span>
+        </label>
+        <p id="add-app-error" class="form-error" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions">
+        <button id="add-app-cancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="add-app-submit" class="btn btn-primary" type="button">Add app</button>
+      </div>
+    </dialog>
+
+    <!-- App settings dialog -->
+    <dialog id="app-dialog" class="dialog dialog-wide" aria-labelledby="app-dialog-title">
+      <div class="dialog-head">
+        <div class="dialog-title-wrap">
+          <span id="app-dialog-avatar" class="app-avatar" aria-hidden="true"></span>
+          <div>
+            <h3 id="app-dialog-title">App</h3>
+            <p id="app-dialog-path" class="hint mono"></p>
+          </div>
+        </div>
+        <button id="app-dialog-close" class="btn btn-ghost btn-small" type="button" aria-label="Close">Close</button>
+      </div>
+      <div class="dialog-body">
+        <div id="app-dialog-badges" class="dialog-badges"></div>
+        <p id="app-dialog-summary" class="dialog-summary"></p>
+        <p id="app-dialog-usage" class="hint"></p>
+
+        <section class="dialog-section">
+          <h4>Line</h4>
+          <label class="field">
+            <span>Send this app through</span>
+            <select id="app-line-select"></select>
+          </label>
+          <p id="app-line-hint" class="hint">Changing the line restarts this app's open connections.</p>
+        </section>
+
+        <section class="dialog-section">
+          <h4>Internet access</h4>
+          <div class="inline-action">
+            <button id="app-block-btn" class="btn btn-secondary" type="button">Cut off internet</button>
+            <p id="app-block-hint" class="hint"></p>
+          </div>
+        </section>
+
+        <section class="dialog-section">
+          <h4>Speed limit</h4>
+          <div class="limit-grid">
+            <label class="field">
+              <span>Download (KB/s)</span>
+              <input id="app-limit-down" type="number" min="10" step="10" inputmode="decimal" placeholder="No limit" />
+            </label>
+            <label class="field">
+              <span>Upload (KB/s)</span>
+              <input id="app-limit-up" type="number" min="10" step="10" inputmode="decimal" placeholder="No limit" />
+            </label>
+          </div>
+          <div class="inline-action">
+            <button id="app-limit-save" class="btn btn-secondary btn-small" type="button">Save limit</button>
+            <button id="app-limit-remove" class="btn btn-ghost btn-small" type="button" hidden>Remove limit</button>
+            <label id="app-limit-toggle-row" class="check-row check-row-inline" hidden>
+              <input id="app-limit-toggle" type="checkbox" />
+              <span>Limit is on</span>
+            </label>
+          </div>
+          <p class="hint">Leave both boxes empty for no limit. The lowest limit is 10 KB/s. To stop an app completely, cut its internet access.</p>
+          <p id="app-limit-error" class="form-error" role="alert" hidden></p>
+        </section>
+
+        <section class="dialog-section">
+          <h4>Places on another line</h4>
+          <p class="hint">Send a site, address, range, or port over another line while the rest of the app stays on its own line.</p>
+          <div id="app-places" class="places"></div>
+          <div class="place-form">
+            <label class="field">
+              <span>Site, address, or range</span>
+              <input id="place-site" type="text" placeholder="callofduty.com or 1.1.1.1" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="field field-port">
+              <span>Port</span>
+              <input id="place-port" type="text" placeholder="443" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="field field-line">
+              <span>Use line</span>
+              <select id="place-line"></select>
+            </label>
+            <button id="place-add" class="btn btn-secondary place-add-btn" type="button">Add place</button>
+          </div>
+          <p id="place-error" class="form-error" role="alert" hidden></p>
+        </section>
+
+        <section class="dialog-section">
+          <h4>Connections</h4>
+          <div class="inline-action">
+            <button id="app-reconnect" class="btn btn-secondary btn-small" type="button">Reconnect app</button>
+            <p id="app-reconnect-hint" class="hint"></p>
+          </div>
+          <p id="app-dialog-error" class="form-error" role="alert" hidden></p>
+        </section>
+      </div>
+    </dialog>
+
+    <!-- Line settings dialog (built from the selected line) -->
+    <dialog id="line-dialog" class="dialog" aria-labelledby="line-dialog-title"></dialog>
+
+    <!-- Confirm dialog -->
+    <dialog id="confirm-dialog" class="dialog dialog-small" aria-labelledby="confirm-title">
+      <div class="dialog-head">
+        <h3 id="confirm-title">Confirm</h3>
+        <button id="confirm-close" class="btn btn-ghost btn-small" type="button" aria-label="Close">Close</button>
+      </div>
+      <div class="dialog-body">
+        <p id="confirm-text" class="confirm-text"></p>
+      </div>
+      <div class="dialog-actions">
+        <button id="confirm-cancel" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirm-ok" class="btn btn-danger" type="button">Confirm</button>
+      </div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" hidden></div>
   </body>
 </html>

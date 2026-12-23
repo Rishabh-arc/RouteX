@@ -5,7 +5,6 @@ package winui
 import (
 	"fmt"
 	"image"
-	"image/color"
 	"image/png"
 	"math"
 	"os"
@@ -131,23 +130,24 @@ func TestFlyoutMatchesTheBoards(t *testing.T) {
 		look   flyoutLook
 		height int // the board's, or 0 where there is none
 	}{
-		{"every-day", everyDay, flyoutLook{}, 502},
+		// The old busiest-apps section is gone, so app rows no longer add height.
+		{"every-day", everyDay, flyoutLook{}, 308},
 		{"fast", fast, flyoutLook{}, 0},
 		{"cable-down", boardWith(func(_ map[string]any, lines, _ []any) {
 			cable := lines[0].(map[string]any)
 			cable["connected"], cable["ping"], cable["target"], cable["rate"] = false, nil, "wifi", map[string]any{"down": 0.0}
-		}), flyoutLook{}, 519},
+		}), flyoutLook{}, 325},
 		{"routing-off", boardWith(func(state map[string]any, _, _ []any) {
 			state["routing"] = map[string]any{"status": "off", "wanted": false}
-		}), flyoutLook{}, 377},
+		}), flyoutLook{}, 308},
 		{"not-responding", desktop.UnavailableFlyout("RouteX isn’t responding."), flyoutLook{}, 147},
 		{"cut-off", boardWith(func(_ map[string]any, _, apps []any) {
 			apps[1].(map[string]any)["blocked"], apps[1].(map[string]any)["limit"] = true, limit(1153434, 0)
-		}), flyoutLook{}, 502},
-		{"limited", boardWith(func(_ map[string]any, _, apps []any) { apps[0].(map[string]any)["limit"] = limit(1153434, 0) }), flyoutLook{}, 518},
+		}), flyoutLook{}, 308},
+		{"limited", boardWith(func(_ map[string]any, _, apps []any) { apps[0].(map[string]any)["limit"] = limit(1153434, 0) }), flyoutLook{}, 308},
 		{"limited-both-ways", boardWith(func(_ map[string]any, _, apps []any) {
 			apps[0].(map[string]any)["limit"], apps[1].(map[string]any)["limit"] = limit(1153434, 51200), limit(0, 204800)
-		}), flyoutLook{}, 534},
+		}), flyoutLook{}, 308},
 		{"failed-click", everyDay, flyoutLook{errMsg: "RouteX isn’t responding.", hover: "routing", keyboard: "combine"}, 0},
 		{"many-lines", many, flyoutLook{hover: "more"}, 0},
 		{"worst", worst, flyoutLook{}, 0},
@@ -169,9 +169,8 @@ func TestFlyoutMatchesTheBoards(t *testing.T) {
 					if b := hit.bounds; b.x < 0 || b.x+b.w > flyoutWidthDip || b.w <= 0 || float64(b.y+b.h)*scale > float64(img.Rect.Dy()) {
 						t.Errorf("%s: %s is outside the panel: %+v", name, hit.action.Key, b)
 					}
-					// Only a line name that doesn't fit its choice gets a tooltip.
-					if c.name == "every-day" && strings.HasPrefix(hit.action.Key, "app:") && hit.tip != "" {
-						t.Errorf("%s: %q is cut", name, hit.tip)
+					if strings.HasPrefix(hit.action.Key, "app:") {
+						t.Errorf("%s: the removed apps section still has a control: %s", name, hit.action.Key)
 					}
 				}
 				if dir := os.Getenv("ROUTEX_FLYOUT_SNAPSHOT_DIR"); dir != "" {
@@ -202,18 +201,12 @@ func keys(hits []flyoutHit) []string {
 	return out
 }
 
-// What can be clicked, in the order Tab walks it.
+// What can be clicked, in the order Tab walks it. The apps section is gone,
+// so only the header, combine toggle, line rows and footer are controls.
 func TestFlyoutActions(t *testing.T) {
 	startGdip(t)
-	steam, firefox := `C:\Steam\steam.exe`, `C:\Firefox\firefox.exe`
 	_, r := drawFlyout(t, desktop.FlyoutFromState(boardState()), flyoutLook{}, true, 1)
-	want := []string{"open", "combine"}
-	for _, path := range []string{steam, firefox} {
-		for _, line := range []string{"", "cable", "wifi", "phone"} {
-			want = append(want, "app:"+path+":"+line)
-		}
-	}
-	want = append(want, "routing", "quit")
+	want := []string{"open", "combine", "routing", "quit"}
 	if got := keys(r.hits); !reflect.DeepEqual(got, want) {
 		t.Fatalf("keys = %q, want %q", got, want)
 	}
@@ -222,15 +215,6 @@ func TestFlyoutActions(t *testing.T) {
 		switch hit.action.Key {
 		case "combine", "routing":
 			body = map[string]any{"on": false}
-		case "app:" + steam + ":cable":
-			body = map[string]any{"path": steam, "line": "cable"}
-		case "app:" + firefox + ":":
-			body = map[string]any{"path": firefox, "line": nil}
-		case "app:" + steam + ":", "app:" + firefox + ":wifi":
-			if hit.action.Endpoint != "" {
-				t.Errorf("the choice %s is already on would be sent again", hit.action.Key)
-			}
-			continue
 		default:
 			continue
 		}
@@ -247,51 +231,6 @@ func TestFlyoutActions(t *testing.T) {
 	if len(r.hits) != 0 {
 		t.Errorf("quitting: keys = %q, want none", keys(r.hits))
 	}
-
-	// An app RouteX can't move keeps its track, without a click on it.
-	fixed := boardWith(func(_ map[string]any, _, apps []any) { apps[0].(map[string]any)["switchable"] = false })
-	_, r = drawFlyout(t, fixed, flyoutLook{}, true, 1)
-	for _, key := range keys(r.hits) {
-		if strings.HasPrefix(key, "app:"+steam) {
-			t.Errorf("an app that can't be moved can be clicked: %s", key)
-		}
-	}
-	if !noteSays(r, "Steam can’t be moved") {
-		t.Errorf("no tooltip says the app can't be moved: %+v", r.notes)
-	}
-}
-
-// With more lines than fit side by side, the one an app is on takes the room
-// up to Change, and a name that still doesn't fit is whole in its tooltip.
-func TestFlyoutChosenLine(t *testing.T) {
-	startGdip(t)
-	for _, c := range []struct {
-		name string
-		cut  bool
-	}{
-		{"Weekend phone on 4G", false},
-		{"Wi-Fi stick on the upstairs network behind the old printer", true},
-	} {
-		view := boardWith(func(state map[string]any, lines, _ []any) {
-			lines[1].(map[string]any)["label"] = c.name
-			state["lines"] = append(lines, map[string]any{"id": "spare", "label": "Spare", "kind": "other", "connected": true, "target": "spare"})
-		})
-		for _, scale := range []float64{1, 1.5, 2} {
-			_, r := drawFlyout(t, view, flyoutLook{}, true, scale)
-			if got := noteSays(r, c.name); got != c.cut {
-				t.Errorf("%q at %gx: cut = %v, want %v", c.name, scale, got, c.cut)
-			}
-		}
-	}
-}
-
-func noteSays(r *flyoutRenderer, text string) bool {
-	for _, note := range r.notes {
-		if note.tip == text {
-			return true
-		}
-	}
-	return false
 }
 
 // Windows took the panel as something to show hover texts for, and keeps the
@@ -508,35 +447,5 @@ func TestFlyoutGlyphs(t *testing.T) {
 				}
 			}
 		}
-	}
-}
-
-func TestFlyoutPicture(t *testing.T) {
-	startGdip(t)
-	icon := image.NewNRGBA(image.Rect(0, 0, 32, 32))
-	red := color.NRGBA{R: 200, G: 40, B: 40, A: 255}
-	for i := 0; i < len(icon.Pix); i += 4 {
-		copy(icon.Pix[i:], []byte{red.R, red.G, red.B, red.A})
-	}
-	view := desktop.FlyoutFromState(boardState())
-	view.Apps[0].Icon = icon
-	plain, r := drawFlyout(t, desktop.FlyoutFromState(boardState()), flyoutLook{}, true, 1)
-	img, _ := drawFlyout(t, view, flyoutLook{}, true, 1)
-	// The app's icon sits 8 above its track of choices.
-	top := 0
-	for _, hit := range r.hits {
-		if strings.HasPrefix(hit.action.Key, "app:") {
-			top = int(hit.bounds.y) - 3 - 8 - 20
-			break
-		}
-	}
-	if got := img.NRGBAAt(flyoutPad+10, top+10); got != red {
-		t.Errorf("middle of the icon = %v, want %v", got, red)
-	}
-	if got, want := img.NRGBAAt(flyoutPad, top), plain.NRGBAAt(flyoutPad, top); got != want {
-		t.Errorf("the icon's corner isn't cut: %v, want %v", got, want)
-	}
-	if got := averageColor(image.NewNRGBA(image.Rect(0, 0, 4, 4)), 0, 0, 4, 4); got != (color.NRGBA{}) {
-		t.Errorf("an empty picture averages to %v", got)
 	}
 }
