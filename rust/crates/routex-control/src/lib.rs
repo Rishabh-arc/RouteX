@@ -5,9 +5,11 @@ pub mod error;
 pub mod health;
 pub mod history;
 pub mod http;
+pub mod remote;
 pub mod state;
 
 pub use auth::Auth;
 pub use core::{Core, Engine, EngineRevision, Options, Snapshot};
 pub use error::{ActionError, ClientError, ControlError};
 pub use http::{router, Assets};
+pub use remote::RemoteEngine;

@@ -452,6 +452,7 @@ dependencies = [
  "axum",
  "http-body-util",
  "routex-domain",
+ "routex-protocol",
  "routex-store",
  "routex-types",
  "serde",
@@ -471,6 +472,16 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "routex-protocol"
+version = "0.1.0"
+dependencies = [
+ "routex-domain",
+ "routex-types",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

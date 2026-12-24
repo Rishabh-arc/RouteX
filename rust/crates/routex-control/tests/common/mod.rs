@@ -164,6 +164,13 @@ pub fn core_with(engine: Arc<FakeEngine>, store: Store) -> Core {
     Core::new(options).unwrap()
 }
 
+pub fn core_with_remote(engine: Arc<dyn Engine>, store: Store) -> Core {
+    let mut options = Options::new(engine, store);
+    options.version = "1.3.0".to_string();
+    options.mode = "standalone".to_string();
+    Core::new(options).unwrap()
+}
+
 pub fn body(value: Value) -> Map<String, Value> {
     value.as_object().cloned().unwrap_or_default()
 }
