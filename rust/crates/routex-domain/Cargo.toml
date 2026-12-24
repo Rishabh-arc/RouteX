@@ -1,0 +1,13 @@
+[package]
+name = "routex-domain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+routex-types = { path = "../routex-types" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chrono-tz = "0.10"

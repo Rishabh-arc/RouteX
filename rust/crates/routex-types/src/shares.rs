@@ -1,7 +1,9 @@
 use std::cmp::Ordering;
+use std::fmt;
 
+use serde::de::{self, MapAccess, Visitor};
 use serde::ser::SerializeMap;
-use serde::{Serialize, Serializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use serde_json::{Map, Value};
 
 use crate::apps::object_keys;
@@ -33,6 +35,41 @@ impl Serialize for Shares {
 impl From<Vec<Share>> for Shares {
     fn from(shares: Vec<Share>) -> Self {
         Self(shares)
+    }
+}
+
+impl<'de> Deserialize<'de> for Shares {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        struct SharesVisitor;
+        impl<'de> Visitor<'de> for SharesVisitor {
+            type Value = Shares;
+
+            fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+                formatter.write_str("an ordered object of line ID to share value")
+            }
+
+            fn visit_unit<E: de::Error>(self) -> Result<Self::Value, E> {
+                Ok(Shares::default())
+            }
+
+            fn visit_map<A>(self, mut map: A) -> Result<Self::Value, A::Error>
+            where
+                A: MapAccess<'de>,
+            {
+                let mut shares = Shares::default();
+                while let Some((id, value)) = map.next_entry::<String, f64>()? {
+                    if shares.0.iter().any(|share| share.id == id) {
+                        return Err(de::Error::custom("invalid or duplicate share"));
+                    }
+                    shares.0.push(Share { id, value });
+                }
+                Ok(shares)
+            }
+        }
+        deserializer.deserialize_any(SharesVisitor)
     }
 }
 
