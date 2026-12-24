@@ -99,3 +99,16 @@ test('measures the chart and matches browser theme colors', () => {
   assert.match(app, /#111315/);
   assert.match(app, /#f7f6f3/);
 });
+
+test('uses flat hairline cards and the shared radius system', () => {
+  const light = block(css, ':root');
+  assert.equal(token(light, '--shadow'), 'none');
+  assert.doesNotMatch(css, /\.card\s*\{[^}]*box-shadow/s);
+  assert.match(css, /\.tab-panel\s*\{[^}]*max-width:\s*1200px/s);
+  assert.match(css, /\.settings-stack\s*\{[^}]*max-width:\s*820px/s);
+});
+
+test('uses the shared dialog radius and scrim', () => {
+  assert.match(css, /\.dialog\s*\{[^}]*border-radius:\s*var\(--radius-lg\)/s);
+  assert.match(css, /\.dialog::backdrop\s*\{[^}]*background:\s*var\(--scrim\)/s);
+});
