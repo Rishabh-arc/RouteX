@@ -102,21 +102,21 @@ func TestLogoIconMatchesTheShortcuts(t *testing.T) {
 		if dir := os.Getenv("ROUTEX_FLYOUT_SNAPSHOT_DIR"); dir != "" {
 			writePNG(t, filepath.Join(dir, fmt.Sprintf("logo-%d.png", size)), logo)
 		}
-		// The green peak and the blue peak both show, in colors of their own.
-		green, blue := 0, 0
+		// The blue tile and white mark both show.
+		blue, white := 0, 0
 		for y := range size {
 			for x := range size {
 				c := logo.NRGBAAt(x, y)
-				if c.A > 200 && c.G > 170 && c.R < 120 && c.B < 190 {
-					green++
-				}
-				if c.A > 200 && c.B > 200 && c.R < 120 {
+				if c.A > 200 && c.B > 180 && c.R < 120 && c.G < 140 {
 					blue++
+				}
+				if c.A > 200 && c.R > 180 && c.G > 180 && c.B > 180 {
+					white++
 				}
 			}
 		}
-		if green == 0 || blue == 0 {
-			t.Errorf("logo at %d has green=%d blue=%d pixels", size, green, blue)
+		if blue == 0 || white == 0 {
+			t.Errorf("logo at %d has blue=%d white=%d pixels", size, blue, white)
 		}
 		icon, err := createLogoIcon(size)
 		if err != nil {

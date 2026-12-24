@@ -52,37 +52,13 @@ func createLogoIcon(size int) (uintptr, error) {
 	return iconFromImage(logoImage(size))
 }
 
-// logoImage draws two crossing routes and a hub on a rounded dark tile: the
-// RouteX mark, matching assets/routex.ico and ui/favicon.svg.
+// logoImage draws a white X on a rounded blue tile: the RouteX mark,
+// matching assets/routex.ico and ui/favicon.svg.
 func logoImage(size int) *image.NRGBA {
 	img := image.NewNRGBA(image.Rect(0, 0, size, size))
 	type rgbF struct{ r, g, b float64 }
-	type point struct{ x, y float64 }
-	panel := rgbF{0x0c, 0x1b, 0x22}
-	border := rgbF{0x1d, 0x46, 0x52}
-	mint := rgbF{0x4f, 0xe3, 0xb0}
-	cyan := rgbF{0x63, 0xd8, 0xea}
-	amber := rgbF{0xff, 0xc5, 0x5c}
-
-	cubic := func(p0, p1, p2, p3 point, t float64) point {
-		u := 1 - t
-		return point{
-			x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
-			y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y,
-		}
-	}
-	curve := func(a, b, c, d, e, f, g, h point) []point {
-		pts := make([]point, 0, 129)
-		for i := 0; i <= 64; i++ {
-			pts = append(pts, cubic(a, b, c, d, float64(i)/64))
-		}
-		for i := 1; i <= 64; i++ {
-			pts = append(pts, cubic(e, f, g, h, float64(i)/64))
-		}
-		return pts
-	}
-	mintPath := curve(point{7, 8.5}, point{11.5, 8.5}, point{11.5, 16}, point{16, 16}, point{16, 16}, point{20.5, 16}, point{20.5, 23.5}, point{25, 23.5})
-	cyanPath := curve(point{7, 23.5}, point{11.5, 23.5}, point{11.5, 16}, point{16, 16}, point{16, 16}, point{20.5, 16}, point{20.5, 8.5}, point{25, 8.5})
+	tile := rgbF{0x35, 0x5b, 0xd9}
+	mark := rgbF{0xff, 0xff, 0xff}
 	segment := func(px, py, ax, ay, bx, by float64) float64 {
 		dx, dy := bx-ax, by-ay
 		length := dx*dx + dy*dy
@@ -93,13 +69,10 @@ func logoImage(size int) *image.NRGBA {
 		ex, ey := px-(ax+t*dx), py-(ay+t*dy)
 		return math.Sqrt(ex*ex + ey*ey)
 	}
-	near := func(x, y float64, pts []point) bool {
-		for i := 1; i < len(pts); i++ {
-			if segment(x, y, pts[i-1].x, pts[i-1].y, pts[i].x, pts[i].y) <= 2.2 {
-				return true
-			}
-		}
-		return false
+	nearMark := func(x, y float64) bool {
+		const half = 2.2
+		return segment(x, y, 9.5, 9.5, 22.5, 22.5) <= half ||
+			segment(x, y, 22.5, 9.5, 9.5, 22.5) <= half
 	}
 	rounded := func(x, y, half, radius float64) bool {
 		dx := math.Max(0, math.Abs(x-16)-(half-radius))
@@ -115,24 +88,12 @@ func logoImage(size int) *image.NRGBA {
 				for sx := 0; sx < ss; sx++ {
 					x := (float64(px) + (float64(sx)+0.5)/ss) * 32 / float64(size)
 					y := (float64(py) + (float64(sy)+0.5)/ss) * 32 / float64(size)
-					if !rounded(x, y, 15.5, 8) {
+					if !rounded(x, y, 15.5, 8.5) {
 						continue
 					}
-					c := panel
-					if !rounded(x, y, 14.7, 7.2) {
-						c = border
-					}
-					if near(x, y, cyanPath) {
-						c = cyan
-					}
-					if near(x, y, mintPath) {
-						c = mint
-					}
-					if dx, dy := x-16, y-16; dx*dx+dy*dy <= 4*4 {
-						c = panel
-						if dx*dx+dy*dy <= 2.5*2.5 {
-							c = amber
-						}
+					c := tile
+					if nearMark(x, y) {
+						c = mark
 					}
 					r += c.r
 					g += c.g
