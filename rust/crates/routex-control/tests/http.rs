@@ -2,15 +2,17 @@ mod common;
 
 use std::sync::Arc;
 
-use axum::body::Body;
-use axum::http::header::{CACHE_CONTROL, CONTENT_SECURITY_POLICY, CONTENT_TYPE, ORIGIN, X_CONTENT_TYPE_OPTIONS};
-use axum::http::{HeaderMap, Request, StatusCode};
 use axum::Router;
-use common::{core_with, one_line_store, FakeEngine};
+use axum::body::Body;
+use axum::http::header::{
+    CACHE_CONTROL, CONTENT_SECURITY_POLICY, CONTENT_TYPE, ORIGIN, X_CONTENT_TYPE_OPTIONS,
+};
+use axum::http::{HeaderMap, Request, StatusCode};
+use common::{FakeEngine, core_with, one_line_store};
 use http_body_util::BodyExt;
 use routex_control::auth::Auth;
-use routex_control::http::{router, Assets, CSP};
-use serde_json::{json, Value};
+use routex_control::http::{Assets, CSP, router};
+use serde_json::{Value, json};
 use tower::ServiceExt;
 
 const TOKEN: &str = "test-secret-token";
@@ -44,7 +46,13 @@ async fn send(app: &Router, request: Request<Body>) -> (StatusCode, HeaderMap, V
     let response = app.clone().oneshot(request).await.unwrap();
     let status = response.status();
     let headers = response.headers().clone();
-    let bytes = response.into_body().collect().await.unwrap().to_bytes().to_vec();
+    let bytes = response
+        .into_body()
+        .collect()
+        .await
+        .unwrap()
+        .to_bytes()
+        .to_vec();
     (status, headers, bytes)
 }
 
@@ -72,9 +80,21 @@ async fn root_serves_embedded_ui_with_security_headers() {
 async fn other_embedded_assets_have_types_csp_and_unchanged_bytes() {
     let app = app();
     for (path, content_type, expected) in [
-        ("/app.js", "text/javascript; charset=utf-8", include_bytes!("../../../../ui/app.js").as_slice()),
-        ("/styles.css", "text/css; charset=utf-8", include_bytes!("../../../../ui/styles.css").as_slice()),
-        ("/favicon.svg", "image/svg+xml", include_bytes!("../../../../ui/favicon.svg").as_slice()),
+        (
+            "/app.js",
+            "text/javascript; charset=utf-8",
+            include_bytes!("../../../../ui/app.js").as_slice(),
+        ),
+        (
+            "/styles.css",
+            "text/css; charset=utf-8",
+            include_bytes!("../../../../ui/styles.css").as_slice(),
+        ),
+        (
+            "/favicon.svg",
+            "image/svg+xml",
+            include_bytes!("../../../../ui/favicon.svg").as_slice(),
+        ),
     ] {
         let (status, headers, body) = send(&app, get(path, None)).await;
         assert_eq!(status, StatusCode::OK, "{path}");
@@ -95,11 +115,17 @@ async fn ping_needs_no_token_but_state_does() {
 
     let (status, _, body) = send(&app, get("/api/state", None)).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
-    assert_eq!(json_body(&body), json!({ "error": "Open RouteX from its shortcut." }));
+    assert_eq!(
+        json_body(&body),
+        json!({ "error": "Open RouteX from its shortcut." })
+    );
 
     let (status, _, body) = send(&app, get("/api/state", Some("wrong"))).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
-    assert_eq!(json_body(&body), json!({ "error": "Open RouteX from its shortcut." }));
+    assert_eq!(
+        json_body(&body),
+        json!({ "error": "Open RouteX from its shortcut." })
+    );
 
     let (status, headers, body) = send(&app, get("/api/state", Some(TOKEN))).await;
     assert_eq!(status, StatusCode::OK);
@@ -179,12 +205,18 @@ async fn action_client_error_returns_400_with_field() {
 async fn routing_post_changes_state_and_bad_origin_is_forbidden() {
     let app = app();
     let mut request = post_json("/api/routing", Some(TOKEN), json!({ "on": true }));
-    request.headers_mut().insert(ORIGIN, "http://evil.example".parse().unwrap());
+    request
+        .headers_mut()
+        .insert(ORIGIN, "http://evil.example".parse().unwrap());
     let (status, _, body) = send(&app, request).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(json_body(&body), json!({ "error": "Forbidden" }));
 
-    let (status, _, body) = send(&app, post_json("/api/routing", Some(TOKEN), json!({ "on": true }))).await;
+    let (status, _, body) = send(
+        &app,
+        post_json("/api/routing", Some(TOKEN), json!({ "on": true })),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(json_body(&body)["routing"]["status"], "on");
 
@@ -200,12 +232,18 @@ async fn routing_post_changes_state_and_bad_origin_is_forbidden() {
 #[tokio::test]
 async fn bad_and_oversized_post_bodies_return_400() {
     let app = app();
-    let mut builder = Request::builder().method("POST").uri("/api/settings").header("X-Token", TOKEN);
+    let mut builder = Request::builder()
+        .method("POST")
+        .uri("/api/settings")
+        .header("X-Token", TOKEN);
     builder = builder.header("Content-Type", "application/json");
     let request = builder.body(Body::from("{not json")).unwrap();
     let (status, _, body) = send(&app, request).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert_eq!(json_body(&body), json!({ "error": "The request could not be read." }));
+    assert_eq!(
+        json_body(&body),
+        json!({ "error": "The request could not be read." })
+    );
 
     let big = vec![b' '; 70000];
     let request = Request::builder()
@@ -222,7 +260,13 @@ async fn bad_and_oversized_post_bodies_return_400() {
 #[tokio::test]
 async fn path_traversal_and_unknown_static_paths_return_404() {
     let app = app();
-    for path in ["/../Cargo.toml", "/%2e%2e/Cargo.toml", "/Cargo.toml", "/ui/app.js", "/nope"] {
+    for path in [
+        "/../Cargo.toml",
+        "/%2e%2e/Cargo.toml",
+        "/Cargo.toml",
+        "/ui/app.js",
+        "/nope",
+    ] {
         let (status, _, body) = send(&app, get(path, None)).await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
         assert_eq!(json_body(&body), json!({ "error": "Not found" }), "{path}");
@@ -253,19 +297,49 @@ async fn pair_endpoint_uses_handler_and_is_auth_exempt() {
     }));
     let app = router(core, Assets::embedded(), auth);
 
-    let (status, _, body) = send(&app, post_json("/api/pair", None, json!({ "code": "123456" }))).await;
+    let (status, _, body) = send(
+        &app,
+        post_json("/api/pair", None, json!({ "code": "123456" })),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(json_body(&body), json!({ "token": "paired-token" }));
 
-    let (status, _, body) = send(&app, post_json("/api/pair", None, json!({ "code": "000000" }))).await;
+    let (status, _, body) = send(
+        &app,
+        post_json("/api/pair", None, json!({ "code": "000000" })),
+    )
+    .await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
-    assert!(json_body(&body)["error"].as_str().unwrap().contains("code is invalid or expired"));
+    assert!(
+        json_body(&body)["error"]
+            .as_str()
+            .unwrap()
+            .contains("code is invalid or expired")
+    );
 
-    let (status, _, body) = send(&app, post_json("/api/pair", None, json!({ "code": 123456 }))).await;
+    let (status, _, body) = send(
+        &app,
+        post_json("/api/pair", None, json!({ "code": 123456 })),
+    )
+    .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
-    assert!(json_body(&body)["error"].as_str().unwrap().contains("six-digit code"));
+    assert!(
+        json_body(&body)["error"]
+            .as_str()
+            .unwrap()
+            .contains("six-digit code")
+    );
 
-    let (status, _, _) = send(&app, post_json("/api/pair", None, json!({ "code": "123456", "pad": "x".repeat(200) }))).await;
+    let (status, _, _) = send(
+        &app,
+        post_json(
+            "/api/pair",
+            None,
+            json!({ "code": "123456", "pad": "x".repeat(200) }),
+        ),
+    )
+    .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }
 

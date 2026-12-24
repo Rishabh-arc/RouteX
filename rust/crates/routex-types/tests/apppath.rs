@@ -1,4 +1,4 @@
-use routex_types::apppath::{app_key, normalize, same_app_path, Rules};
+use routex_types::apppath::{Rules, app_key, normalize, same_app_path};
 use routex_types::same_app_path as reexported_same_app_path;
 
 #[test]
@@ -40,7 +40,10 @@ fn long_paths_over_260_characters_are_not_truncated() {
     let folder = "VeryLongFolderName\\".repeat(20);
     let input = format!(r"C:\Users\Ayoub\{folder}Discord\app-1.0.9164\Discord.exe");
     assert!(input.len() > 260);
-    let expected = format!(r"c:\users\ayoub\{}discord\app-*\discord.exe", "verylongfoldername\\".repeat(20));
+    let expected = format!(
+        r"c:\users\ayoub\{}discord\app-*\discord.exe",
+        "verylongfoldername\\".repeat(20)
+    );
     assert_eq!(app_key(&input), expected);
     assert!(normalize(&input, Rules::Windows).len() > 260);
 }
@@ -51,8 +54,14 @@ fn same_app_path_is_case_insensitive_and_normalizes_versions() {
     let upper = r"C:\USERS\AYOUB\APPDATA\LOCAL\DISCORD\APP-1.0.9165\DISCORD.EXE";
     assert!(same_app_path(lower, upper));
     assert!(reexported_same_app_path(lower, upper));
-    assert!(!same_app_path(lower, r"D:\Users\Ayoub\AppData\Local\Discord\app-1.0.9164\Discord.exe"));
-    assert!(!same_app_path(lower, r"C:\Users\Ayoub\AppData\Local\Discord\app-1.0.9164\Update.exe"));
+    assert!(!same_app_path(
+        lower,
+        r"D:\Users\Ayoub\AppData\Local\Discord\app-1.0.9164\Discord.exe"
+    ));
+    assert!(!same_app_path(
+        lower,
+        r"C:\Users\Ayoub\AppData\Local\Discord\app-1.0.9164\Update.exe"
+    ));
 }
 
 #[test]
@@ -62,7 +71,16 @@ fn same_app_path_treats_case_only_difference_as_equal() {
 
 #[test]
 fn linux_paths_are_case_sensitive() {
-    assert_eq!(normalize("/opt/Example/1.2.3/App", Rules::Linux), "/opt/Example/*/App");
-    assert_ne!(normalize("/opt/Example/App", Rules::Linux), normalize("/opt/example/app", Rules::Linux));
-    assert_eq!(normalize("/opt/App/1.2.3/App", Rules::Linux), "/opt/App/*/App");
+    assert_eq!(
+        normalize("/opt/Example/1.2.3/App", Rules::Linux),
+        "/opt/Example/*/App"
+    );
+    assert_ne!(
+        normalize("/opt/Example/App", Rules::Linux),
+        normalize("/opt/example/app", Rules::Linux)
+    );
+    assert_eq!(
+        normalize("/opt/App/1.2.3/App", Rules::Linux),
+        "/opt/App/*/App"
+    );
 }

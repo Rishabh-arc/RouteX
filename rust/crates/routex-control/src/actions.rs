@@ -2,16 +2,16 @@ use std::collections::HashSet;
 use std::net::{IpAddr, SocketAddrV4};
 
 use routex_domain::limits::{MAX_APP_LIMIT, MIN_APP_LIMIT};
-use routex_domain::places::{clean_name, IpPrefix, Place, MAX_PLACES, MAX_PLACES_PER_APP};
+use routex_domain::places::{IpPrefix, MAX_PLACES, MAX_PLACES_PER_APP, Place, clean_name};
 use routex_domain::policy::AppPlaces;
 use routex_store::Settings;
 use routex_types::apps::Pin;
-use routex_types::lines::{valid_cap, valid_host_port, valid_server_name, Line, Proxy};
-use serde_json::{json, Map, Value};
+use routex_types::lines::{Line, Proxy, valid_cap, valid_host_port, valid_server_name};
+use serde_json::{Map, Value, json};
 
 use crate::core::{
-    app_key, apply_policy_locked, clean_line_label, restart_routing_locked,
-    sharing_lines, start_routing_locked, stop_routing_locked, Core, Inner, RawLimit,
+    Core, Inner, RawLimit, app_key, apply_policy_locked, clean_line_label, restart_routing_locked,
+    sharing_lines, start_routing_locked, stop_routing_locked,
 };
 use crate::error::ActionError;
 use crate::state::state_value;
@@ -38,7 +38,10 @@ pub(crate) fn action(
             "/api/ping" => return Ok(json!({ "ok": true })),
             "/api/state" => return Ok(core.state()),
             "/api/history" => {
-                let mut inner = core.inner.lock().map_err(|_| ActionError::internal("control state lock"))?;
+                let mut inner = core
+                    .inner
+                    .lock()
+                    .map_err(|_| ActionError::internal("control state lock"))?;
                 let now = core.now();
                 return Ok(inner.history.view_json(now));
             }
@@ -49,14 +52,23 @@ pub(crate) fn action(
                     "checks": [],
                 }));
             }
-            _ => return Err(ActionError::internal(format!("unregistered action {method} {path}"))),
+            _ => {
+                return Err(ActionError::internal(format!(
+                    "unregistered action {method} {path}"
+                )));
+            }
         }
     }
     if method != "POST" {
-        return Err(ActionError::internal(format!("unregistered action {method} {path}")));
+        return Err(ActionError::internal(format!(
+            "unregistered action {method} {path}"
+        )));
     }
 
-    let mut guard = core.inner.lock().map_err(|_| ActionError::internal("control state lock"))?;
+    let mut guard = core
+        .inner
+        .lock()
+        .map_err(|_| ActionError::internal("control state lock"))?;
     let inner = &mut *guard;
     let now = core.now();
 
@@ -122,23 +134,28 @@ pub(crate) fn action(
             change_settings(core, inner, &body)?;
             Ok(state_value(core, inner))
         }
-        "/api/setup/cable-default" | "/api/setup/keep-both" | "/api/setup/undo" => {
-            Err(ActionError::client("This feature is not available on this platform."))
-        }
+        "/api/setup/cable-default" | "/api/setup/keep-both" | "/api/setup/undo" => Err(
+            ActionError::client("This feature is not available on this platform."),
+        ),
         "/api/update/check" => {
             if core.mode == "proxy" {
                 return Err(ActionError::client("Test mode doesn’t check for updates."));
             }
             let mut state = state_value(core, inner);
             if let Some(map) = state.as_object_mut() {
-                map.insert("check".to_string(), json!({ "result": "not available", "version": null }));
+                map.insert(
+                    "check".to_string(),
+                    json!({ "result": "not available", "version": null }),
+                );
             }
             Ok(state)
         }
         "/api/update/dismiss" => {
             let version = body.get("version").cloned().unwrap_or(Value::Null);
             if text(Some(&version)).is_empty() {
-                return Err(ActionError::client("Choose which update to skip, then try again."));
+                return Err(ActionError::client(
+                    "Choose which update to skip, then try again.",
+                ));
             }
             let mut changes = Map::new();
             changes.insert("skippedUpdate".to_string(), version);
@@ -148,12 +165,18 @@ pub(crate) fn action(
         "/api/update/apply" => {
             let version = text(body.get("version"));
             if inner.update_offer.is_none() {
-                return Err(ActionError::client("Check for updates again, then try again."));
+                return Err(ActionError::client(
+                    "Check for updates again, then try again.",
+                ));
             }
             if version.is_empty() {
-                return Err(ActionError::client("Check for updates again, then try again."));
+                return Err(ActionError::client(
+                    "Check for updates again, then try again.",
+                ));
             }
-            Err(ActionError::client("Install RouteX before updating it here."))
+            Err(ActionError::client(
+                "Install RouteX before updating it here.",
+            ))
         }
         "/api/update/status-dismiss" => Err(ActionError::client("There is no update to dismiss.")),
         "/api/quit" => {
@@ -161,28 +184,41 @@ pub(crate) fn action(
             core.trigger_quit();
             Ok(json!({ "ok": true }))
         }
-        _ => Err(ActionError::internal(format!("unregistered action {method} {path}"))),
+        _ => Err(ActionError::internal(format!(
+            "unregistered action {method} {path}"
+        ))),
     }
 }
 
 fn set_combine(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), ActionError> {
-    if let Some(value) = body.get("on") {
-        if !value.is_boolean() {
-            return Err(ActionError::client("Choose whether to combine the lines, then try again."));
-        }
+    if let Some(value) = body.get("on")
+        && !value.is_boolean()
+    {
+        return Err(ActionError::client(
+            "Choose whether to combine the lines, then try again.",
+        ));
     }
-    if let Some(value) = body.get("mode") {
-        if value.as_str() != Some("auto") && value.as_str() != Some("manual") {
-            return Err(ActionError::client("Choose Auto or Manual, then try again."));
-        }
+    if let Some(value) = body.get("mode")
+        && value.as_str() != Some("auto")
+        && value.as_str() != Some("manual")
+    {
+        return Err(ActionError::client(
+            "Choose Auto or Manual, then try again.",
+        ));
     }
-    if let Some(value) = body.get("weights") {
-        if !value.is_object() {
-            return Err(ActionError::client("Set how much each line takes, then try again."));
-        }
+    if let Some(value) = body.get("weights")
+        && !value.is_object()
+    {
+        return Err(ActionError::client(
+            "Set how much each line takes, then try again.",
+        ));
     }
     let mut items = inner.lines();
-    let mut on = inner.values().get("combine").and_then(Value::as_bool).unwrap_or(false);
+    let mut on = inner
+        .values()
+        .get("combine")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     let mut mode = inner.combine_mode();
     if let Some(value) = body.get("on").and_then(Value::as_bool) {
         on = value;
@@ -193,9 +229,13 @@ fn set_combine(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), Actio
     if let Some(weights) = body.get("weights").and_then(Value::as_object) {
         for line in &mut items {
             if let Some(value) = weights.get(&line.id) {
-                let number = value.as_f64().filter(|n| n.is_finite() && (0.0..=1000.0).contains(n));
+                let number = value
+                    .as_f64()
+                    .filter(|n| n.is_finite() && (0.0..=1000.0).contains(n));
                 let Some(number) = number else {
-                    return Err(ActionError::client("Set how much each line takes, then try again."));
+                    return Err(ActionError::client(
+                        "Set how much each line takes, then try again.",
+                    ));
                 };
                 line.weight = number;
             }
@@ -216,10 +256,14 @@ fn set_combine(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), Actio
 }
 
 fn parse_proxy_input(raw: &Value, items: &[Line]) -> Result<Proxy, ActionError> {
-    let map = raw.as_object().ok_or_else(|| ActionError::client("Enter the proxy details, then try again."))?;
+    let map = raw
+        .as_object()
+        .ok_or_else(|| ActionError::client("Enter the proxy details, then try again."))?;
     let protocol = text(map.get("protocol")).trim().to_lowercase();
     if !matches!(protocol.as_str(), "socks5" | "http" | "https") {
-        return Err(ActionError::client("Choose SOCKS5, HTTP CONNECT, or HTTPS CONNECT."));
+        return Err(ActionError::client(
+            "Choose SOCKS5, HTTP CONNECT, or HTTPS CONNECT.",
+        ));
     }
     let server = valid_host_port(&text(map.get("server"))).ok_or_else(|| {
         ActionError::client("Enter the proxy server as host:port, like 127.0.0.1:1080.")
@@ -230,14 +274,22 @@ fn parse_proxy_input(raw: &Value, items: &[Line]) -> Result<Proxy, ActionError> 
             .ok_or_else(|| ActionError::client("Enter a valid TLS server name."))?;
     }
     let raw_carrier = text(map.get("carrier")).trim().to_string();
-    let carrier = if raw_carrier.is_empty() { "main".to_string() } else { raw_carrier };
+    let carrier = if raw_carrier.is_empty() {
+        "main".to_string()
+    } else {
+        raw_carrier
+    };
     if carrier != "local" && carrier != "main" && !items.iter().any(|line| line.id == carrier) {
-        return Err(ActionError::client("Choose where the proxy connects from, then try again."));
+        return Err(ActionError::client(
+            "Choose where the proxy connects from, then try again.",
+        ));
     }
     let username = text(map.get("username")).trim().to_string();
     let password = text(map.get("password"));
     if username.encode_utf16().count() > 255 || password.encode_utf16().count() > 255 {
-        return Err(ActionError::client("Keep the proxy username and password under 255 characters."));
+        return Err(ActionError::client(
+            "Keep the proxy username and password under 255 characters.",
+        ));
     }
     if !username.is_empty() || !password.is_empty() {
         return Err(ActionError::client(
@@ -275,7 +327,11 @@ fn change_lines(
     if action_path != "/api/lines/add" && action_path != "/api/lines/order" && index.is_none() {
         return Err(ActionError::client("That line isn’t there any more."));
     }
-    let combining = inner.values().get("combine").and_then(Value::as_bool).unwrap_or(false);
+    let combining = inner
+        .values()
+        .get("combine")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     let mut combine_next = combining;
     let mut added_id = String::new();
     let mut extra_changes = Map::new();
@@ -291,7 +347,10 @@ fn change_lines(
                 let new_id = inner.next_line_id(&items, &core.line_id);
                 let spec = parse_proxy_input(proxy_value, &items)?;
                 let label = clean_line_label(body.get("label"), &spec.server, &items)?;
-                let fallback = body.get("fallback").and_then(Value::as_bool).unwrap_or(false);
+                let fallback = body
+                    .get("fallback")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(false);
                 let cap = if let Some(value) = body.get("cap") {
                     if value.is_null() {
                         None
@@ -326,7 +385,9 @@ fn change_lines(
                 note = format!("added {label} ({new_id})");
                 added_id = new_id.clone();
                 items.push(line);
-                inner.line_health.insert(new_id, crate::health::LineHealth::default());
+                inner
+                    .line_health
+                    .insert(new_id, crate::health::LineHealth::default());
             } else {
                 let alias = text(body.get("alias")).trim().to_string();
                 if alias.is_empty() {
@@ -352,19 +413,30 @@ fn change_lines(
                     None
                 };
                 let only_chosen = if vpn {
-                    Some(body.get("onlyChosen").and_then(Value::as_bool).unwrap_or(true))
+                    Some(
+                        body.get("onlyChosen")
+                            .and_then(Value::as_bool)
+                            .unwrap_or(true),
+                    )
                 } else {
                     None
                 };
                 let fallback = if vpn {
-                    Some(body.get("fallback").and_then(Value::as_bool).unwrap_or(false))
+                    Some(
+                        body.get("fallback")
+                            .and_then(Value::as_bool)
+                            .unwrap_or(false),
+                    )
                 } else {
                     body.get("fallback").and_then(Value::as_bool)
                 };
                 let kind = if vpn {
                     "vpn".to_string()
                 } else {
-                    body.get("kind").and_then(Value::as_str).unwrap_or("ethernet").to_string()
+                    body.get("kind")
+                        .and_then(Value::as_str)
+                        .unwrap_or("ethernet")
+                        .to_string()
                 };
                 let line = Line {
                     id: new_id.clone(),
@@ -412,10 +484,13 @@ fn change_lines(
                 ));
             }
             for line in &mut items {
-                if line.proxy.as_ref().is_some_and(|proxy| proxy.carrier == removed.id) {
-                    if let Some(proxy) = line.proxy.as_mut() {
-                        proxy.carrier = "main".to_string();
-                    }
+                if line
+                    .proxy
+                    .as_ref()
+                    .is_some_and(|proxy| proxy.carrier == removed.id)
+                    && let Some(proxy) = line.proxy.as_mut()
+                {
+                    proxy.carrier = "main".to_string();
                 }
             }
             pins.0.retain(|pin| pin.line_id != removed.id);
@@ -442,22 +517,28 @@ fn change_lines(
                 .and_then(Value::as_array)
                 .ok_or_else(|| ActionError::client("The lines changed meanwhile. Try again."))?;
             if ids.len() != items.len() {
-                return Err(ActionError::client("The lines changed meanwhile. Try again."));
+                return Err(ActionError::client(
+                    "The lines changed meanwhile. Try again.",
+                ));
             }
             let mut seen = HashSet::new();
             let mut next = Vec::with_capacity(items.len());
             for value in ids {
-                let key = value
-                    .as_str()
-                    .ok_or_else(|| ActionError::client("The lines changed meanwhile. Try again."))?;
+                let key = value.as_str().ok_or_else(|| {
+                    ActionError::client("The lines changed meanwhile. Try again.")
+                })?;
                 if !seen.insert(key.to_string()) {
-                    return Err(ActionError::client("The lines changed meanwhile. Try again."));
+                    return Err(ActionError::client(
+                        "The lines changed meanwhile. Try again.",
+                    ));
                 }
                 let found = items
                     .iter()
                     .find(|line| line.id == key)
                     .cloned()
-                    .ok_or_else(|| ActionError::client("The lines changed meanwhile. Try again."))?;
+                    .ok_or_else(|| {
+                        ActionError::client("The lines changed meanwhile. Try again.")
+                    })?;
                 next.push(found);
             }
             let names: Vec<String> = next.iter().map(|line| line.label.clone()).collect();
@@ -470,22 +551,26 @@ fn change_lines(
             if let Some(value) = body.get("label") {
                 let label = text(Some(value)).trim().to_string();
                 if label.is_empty() || label.encode_utf16().count() > 40 {
-                    return Err(ActionError::client("Give the line a name of up to 40 characters."));
+                    return Err(ActionError::client(
+                        "Give the line a name of up to 40 characters.",
+                    ));
                 }
                 next.label = label;
             }
             if let Some(value) = body.get("metered") {
-                let metered = value
-                    .as_bool()
-                    .ok_or_else(|| ActionError::client("Choose whether this line costs data, then try again."))?;
+                let metered = value.as_bool().ok_or_else(|| {
+                    ActionError::client("Choose whether this line costs data, then try again.")
+                })?;
                 next.metered = metered;
             }
             if let Some(value) = body.get("strict") {
-                let strict = value
-                    .as_bool()
-                    .ok_or_else(|| ActionError::client("Choose which apps may use this line, then try again."))?;
+                let strict = value.as_bool().ok_or_else(|| {
+                    ActionError::client("Choose which apps may use this line, then try again.")
+                })?;
                 if next.is_virtual() {
-                    return Err(ActionError::client("Use Only chosen apps on VPN or proxy lines."));
+                    return Err(ActionError::client(
+                        "Use Only chosen apps on VPN or proxy lines.",
+                    ));
                 }
                 let primary = items.iter().position(|line| !line.is_virtual());
                 if strict && primary == Some(index) {
@@ -496,11 +581,13 @@ fn change_lines(
                 next.strict = strict;
             }
             if let Some(value) = body.get("onlyChosen") {
-                let only = value
-                    .as_bool()
-                    .ok_or_else(|| ActionError::client("Choose which apps may use this line, then try again."))?;
+                let only = value.as_bool().ok_or_else(|| {
+                    ActionError::client("Choose which apps may use this line, then try again.")
+                })?;
                 if !next.is_virtual() {
-                    return Err(ActionError::client("Only VPN and proxy lines use Only apps I choose."));
+                    return Err(ActionError::client(
+                        "Only VPN and proxy lines use Only apps I choose.",
+                    ));
                 }
                 next.only_chosen = Some(only);
                 if !only {
@@ -513,13 +600,17 @@ fn change_lines(
             }
             if let Some(value) = body.get("fallback") {
                 let fallback = value.as_bool().ok_or_else(|| {
-                    ActionError::client("Choose whether apps may fall back to other lines, then try again.")
+                    ActionError::client(
+                        "Choose whether apps may fall back to other lines, then try again.",
+                    )
                 })?;
                 next.fallback = Some(fallback);
             }
             if let Some(value) = body.get("proxy") {
                 if next.proxy.is_none() {
-                    return Err(ActionError::client("Only proxy lines have proxy server settings."));
+                    return Err(ActionError::client(
+                        "Only proxy lines have proxy server settings.",
+                    ));
                 }
                 next.proxy = Some(parse_proxy_input(value, &items)?);
             }
@@ -557,7 +648,10 @@ fn change_lines(
     if !note.is_empty() {
         inner.push_event(now, "line", "", &note);
     }
-    if !core.service_mode && action_path != "/api/lines/update" && inner.engine.snapshot().state() != "off" {
+    if !core.service_mode
+        && action_path != "/api/lines/update"
+        && inner.engine.snapshot().state() != "off"
+    {
         restart_after = true;
     }
     if restart_after {
@@ -579,27 +673,38 @@ fn set_app_line(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), Acti
     }
     let line_value = body.get("line").cloned().unwrap_or(Value::Null);
     if path.is_empty() || !(line_value.is_null() || line_value.is_string()) {
-        return Err(ActionError::client("Choose an app and a line, then try again."));
+        return Err(ActionError::client(
+            "Choose an app and a line, then try again.",
+        ));
     }
     let line_id = if line_value.is_null() {
         None
     } else {
         Some(line_value.as_str().unwrap_or("").to_string())
     };
-    if let Some(id) = &line_id {
-        if id.is_empty() || !inner.lines().iter().any(|line| &line.id == id) {
-            return Err(ActionError::field("line", "That line isn’t there any more."));
-        }
+    if let Some(id) = &line_id
+        && (id.is_empty() || !inner.lines().iter().any(|line| &line.id == id))
+    {
+        return Err(ActionError::field(
+            "line",
+            "That line isn’t there any more.",
+        ));
     }
     let key = app_key(&path);
     let mut pins = inner.pins();
     pins.0.retain(|pin| app_key(&pin.path) != key);
     if let Some(id) = &line_id {
-        pins.0.push(Pin { path: path.clone(), line_id: id.clone() });
+        pins.0.push(Pin {
+            path: path.clone(),
+            line_id: id.clone(),
+        });
     }
     let mut changes = Map::new();
     changes.insert("appLines".to_string(), serde_json::to_value(&pins)?);
-    let was_blocked = inner.blocked_apps().iter().any(|saved| app_key(saved) == key);
+    let was_blocked = inner
+        .blocked_apps()
+        .iter()
+        .any(|saved| app_key(saved) == key);
     if was_blocked {
         let blocked: Vec<String> = inner
             .blocked_apps()
@@ -708,7 +813,8 @@ fn parse_place(site_raw: &str, port_raw: &str) -> Result<Place, ActionError> {
     let (port_from, port_to) = if port.is_empty() {
         (0, 0)
     } else {
-        let (from, to) = parse_ports(&port).ok_or_else(|| ActionError::field("port", PLACE_PORT_ERROR))?;
+        let (from, to) =
+            parse_ports(&port).ok_or_else(|| ActionError::field("port", PLACE_PORT_ERROR))?;
         (from, to)
     };
     let mut place = Place {
@@ -723,18 +829,23 @@ fn parse_place(site_raw: &str, port_raw: &str) -> Result<Place, ActionError> {
             return Err(ActionError::field("site", PLACE_WHERE_ERROR));
         }
     } else if site.contains('/') {
-        let prefix = IpPrefix::parse(&site).map_err(|_| ActionError::field("site", PLACE_WHERE_ERROR))?;
+        let prefix =
+            IpPrefix::parse(&site).map_err(|_| ActionError::field("site", PLACE_WHERE_ERROR))?;
         place.prefix = Some(prefix.masked());
     } else if let Ok(addr) = site.parse::<IpAddr>() {
         let addr = match addr {
-            IpAddr::V6(v6) => v6.to_ipv4_mapped().map(IpAddr::V4).unwrap_or(IpAddr::V6(v6)),
+            IpAddr::V6(v6) => v6
+                .to_ipv4_mapped()
+                .map(IpAddr::V4)
+                .unwrap_or(IpAddr::V6(v6)),
             other => other,
         };
         let bits = if addr.is_ipv4() { 32 } else { 128 };
         place.prefix = Some(IpPrefix { addr, bits });
     } else {
         let candidate = site.strip_prefix("*.").unwrap_or(&site);
-        let name = clean_name(candidate).ok_or_else(|| ActionError::field("site", PLACE_WHERE_ERROR))?;
+        let name =
+            clean_name(candidate).ok_or_else(|| ActionError::field("site", PLACE_WHERE_ERROR))?;
         if !name.contains('.') {
             return Err(ActionError::field("site", PLACE_WHERE_ERROR));
         }
@@ -748,7 +859,9 @@ fn change_places(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), Act
     let remove = body.get("remove").and_then(Value::as_bool) == Some(true);
     let line_id = text(body.get("line"));
     if path.is_empty() || (!remove && line_id.is_empty()) {
-        return Err(ActionError::client("Choose an app and a line, then try again."));
+        return Err(ActionError::client(
+            "Choose an app and a line, then try again.",
+        ));
     }
     let mut place = parse_place(&text(body.get("site")), &text(body.get("port")))?;
     place.line = line_id.clone();
@@ -810,7 +923,13 @@ fn change_places(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), Act
     let mut next = others;
     if !mine.is_empty() {
         let index = at.unwrap_or(next.len()).min(next.len());
-        next.insert(index, AppPlaces { path: path.clone(), places: mine });
+        next.insert(
+            index,
+            AppPlaces {
+                path: path.clone(),
+                places: mine,
+            },
+        );
     }
     let value = if next.is_empty() {
         Settings::delete()
@@ -853,9 +972,19 @@ fn set_app_limit(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), Act
         let Some(was) = was else {
             return Err(ActionError::client("Enter a speed first, then try again."));
         };
-        RawLimit { path: path.clone(), down: was.down, up: was.up, off: !on }
+        RawLimit {
+            path: path.clone(),
+            down: was.down,
+            up: was.up,
+            off: !on,
+        }
     } else {
-        let mut next = RawLimit { path: path.clone(), down: 0, up: 0, off: false };
+        let mut next = RawLimit {
+            path: path.clone(),
+            down: 0,
+            up: 0,
+            off: false,
+        };
         for (name, target) in [("down", &mut next.down), ("up", &mut next.up)] {
             match body.get(name) {
                 None | Some(Value::Null) => {}
@@ -863,7 +992,7 @@ fn set_app_limit(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), Act
                     let Some(rate) = value.as_f64() else {
                         return Err(ActionError::field(name, "Enter only a number, like 500."));
                     };
-                    if !(rate >= MIN_APP_LIMIT as f64) {
+                    if rate.is_nan() || rate < MIN_APP_LIMIT as f64 {
                         return Err(ActionError::field(
                             name,
                             "Use 10 KB/s or more. To stop the app completely, cut its internet access above.",
@@ -902,23 +1031,27 @@ fn set_app_limit(inner: &mut Inner, body: &Map<String, Value>) -> Result<(), Act
     Ok(())
 }
 
-fn change_settings(core: &Core, inner: &mut Inner, body: &Map<String, Value>) -> Result<(), ActionError> {
+fn change_settings(
+    core: &Core,
+    inner: &mut Inner,
+    body: &Map<String, Value>,
+) -> Result<(), ActionError> {
     for key in ["checkForUpdates", "autostart", "startRouting"] {
-        if let Some(value) = body.get(key) {
-            if !value.is_boolean() {
-                return Err(ActionError::client(match key {
-                    "autostart" => "Choose whether RouteX opens when Windows starts, then try again.",
-                    "startRouting" => "Choose whether routing starts with RouteX, then try again.",
-                    _ => "Choose whether to check for updates, then try again.",
-                }));
-            }
+        if let Some(value) = body.get(key)
+            && !value.is_boolean()
+        {
+            return Err(ActionError::client(match key {
+                "autostart" => "Choose whether RouteX opens when Windows starts, then try again.",
+                "startRouting" => "Choose whether routing starts with RouteX, then try again.",
+                _ => "Choose whether to check for updates, then try again.",
+            }));
         }
     }
     let mut changes = Map::new();
     if let Some(value) = body.get("probeTargets") {
-        let list = value
-            .as_array()
-            .ok_or_else(|| ActionError::client("Enter one to 4 test addresses as address:port, like 1.1.1.1:443."))?;
+        let list = value.as_array().ok_or_else(|| {
+            ActionError::client("Enter one to 4 test addresses as address:port, like 1.1.1.1:443.")
+        })?;
         let mut valid = !list.is_empty() && list.len() <= 4;
         let mut seen = HashSet::new();
         let mut targets = Vec::new();
@@ -934,7 +1067,9 @@ fn change_settings(core: &Core, inner: &mut Inner, body: &Map<String, Value>) ->
             }
         }
         if !valid {
-            return Err(ActionError::client("Enter one to 4 test addresses as address:port, like 1.1.1.1:443."));
+            return Err(ActionError::client(
+                "Enter one to 4 test addresses as address:port, like 1.1.1.1:443.",
+            ));
         }
         changes.insert("probeTargets".to_string(), json!(targets));
         changes.insert("probeTargetsCustom".to_string(), json!(true));
@@ -947,7 +1082,11 @@ fn change_settings(core: &Core, inner: &mut Inner, body: &Map<String, Value>) ->
             Some("system") => {
                 changes.insert("theme".to_string(), Settings::delete());
             }
-            _ => return Err(ActionError::client("Choose Dark, Light or Like Windows, then try again.")),
+            _ => {
+                return Err(ActionError::client(
+                    "Choose Dark, Light or Like Windows, then try again.",
+                ));
+            }
         }
     }
     if let Some(on) = body.get("autostart").and_then(Value::as_bool) {

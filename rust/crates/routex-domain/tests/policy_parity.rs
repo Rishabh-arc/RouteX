@@ -4,10 +4,12 @@ use std::str::FromStr;
 
 use routex_domain::limits::AppLimit;
 use routex_domain::places::Destination;
-use routex_domain::policy::{compile, Compiled, Decision, Owner, Prediction, Revision, ShareTarget};
+use routex_domain::policy::{
+    Compiled, Decision, Owner, Prediction, Revision, ShareTarget, compile,
+};
 use routex_types::fixture::fixture;
 use serde::Serialize;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -73,7 +75,8 @@ fn empty_summary(ok: bool, error: Option<String>) -> Summary {
 
 fn run_fixture(name: &str) -> (Summary, Value) {
     let doc = fixture("policy", name);
-    let revision: Revision = serde_json::from_value(doc["input"]["revision"].clone()).expect("revision");
+    let revision: Revision =
+        serde_json::from_value(doc["input"]["revision"].clone()).expect("revision");
     let expected = doc["expected"].clone();
     let summary = match compile(&revision) {
         Err(err) => empty_summary(false, Some(err.to_string())),
@@ -90,11 +93,17 @@ fn run_fixture(name: &str) -> (Summary, Value) {
             summary.share_targets = policy
                 .share_targets()
                 .into_iter()
-                .map(|target: ShareTarget| ShareTargetView { lane: target.lane, line: target.line, weight: target.weight })
+                .map(|target: ShareTarget| ShareTargetView {
+                    lane: target.lane,
+                    line: target.line,
+                    weight: target.weight,
+                })
                 .collect();
             for app in doc["input"]["predictApps"].as_array().into_iter().flatten() {
                 let app = app.as_str().unwrap().to_string();
-                summary.predictions.insert(app.clone(), policy.predict(&app));
+                summary
+                    .predictions
+                    .insert(app.clone(), policy.predict(&app));
             }
             for flow in doc["input"]["flows"].as_array().into_iter().flatten() {
                 summary.decisions.push(run_flow(&policy, flow));
@@ -110,20 +119,42 @@ fn run_flow(policy: &Compiled, flow: &Value) -> FlowView {
     let source_port = flow["sourcePort"].as_u64().unwrap() as u16;
     let ipv6 = flow["ipv6"].as_bool().unwrap_or(false);
     let destination = flow["destination"].as_str().map(str::to_string);
-    let name = flow["name"].as_str().filter(|name| !name.is_empty()).map(str::to_string);
+    let name = flow["name"]
+        .as_str()
+        .filter(|name| !name.is_empty())
+        .map(str::to_string);
     let k = flow["k"].as_u64().unwrap_or(0);
     let parsed_destination = destination.as_deref().map(|text| {
         let addr = SocketAddr::from_str(text).expect("destination socket address");
-        Destination { addr_port: Some((addr.ip(), addr.port())), name: name.clone().unwrap_or_default() }
+        Destination {
+            addr_port: Some((addr.ip(), addr.port())),
+            name: name.clone().unwrap_or_default(),
+        }
     });
-    let to = parsed_destination.unwrap_or_else(|| Destination { addr_port: None, name: name.clone().unwrap_or_default() });
-    let owner = Owner { app_id: app.clone(), ambiguous: false };
+    let to = parsed_destination.unwrap_or_else(|| Destination {
+        addr_port: None,
+        name: name.clone().unwrap_or_default(),
+    });
+    let owner = Owner {
+        app_id: app.clone(),
+        ambiguous: false,
+    };
     let result = policy.decide_with(&owner, source_port, ipv6, &to, k, None);
     let (decision, combined, error) = match result {
         Ok((decision, combined)) => (Some(decision), combined, None),
         Err(err) => (None, false, Some(err.to_string())),
     };
-    FlowView { app_id: app, source_port, ipv6, destination, name, k, decision, combined, error }
+    FlowView {
+        app_id: app,
+        source_port,
+        ipv6,
+        destination,
+        name,
+        k,
+        decision,
+        combined,
+        error,
+    }
 }
 
 #[test]
@@ -136,7 +167,11 @@ fn policy_fixtures_match_go() {
         "invalid_app_limit",
     ] {
         let (summary, expected) = run_fixture(name);
-        assert_eq!(serde_json::to_value(&summary).unwrap(), expected, "fixture {name}");
+        assert_eq!(
+            serde_json::to_value(&summary).unwrap(),
+            expected,
+            "fixture {name}"
+        );
     }
 }
 
@@ -152,16 +187,28 @@ fn invalid_revision_number_and_hash_are_rejected() {
     let doc = fixture("policy", "single_line");
     let mut revision: Revision = serde_json::from_value(doc["input"]["revision"].clone()).unwrap();
     revision.number = 0;
-    assert_eq!(compile(&revision).err().unwrap().to_string(), "invalid revision number or hash");
+    assert_eq!(
+        compile(&revision).err().unwrap().to_string(),
+        "invalid revision number or hash"
+    );
     revision.number = 1;
     revision.hash = "bad".to_string();
-    assert_eq!(compile(&revision).err().unwrap().to_string(), "invalid revision number or hash");
+    assert_eq!(
+        compile(&revision).err().unwrap().to_string(),
+        "invalid revision number or hash"
+    );
 }
 
 #[test]
 fn blocked_and_ipv6_errors_match_go_messages() {
-    assert_eq!(routex_domain::policy::ERR_BLOCKED, "app is pinned to a blocked line");
-    assert_eq!(routex_domain::policy::ERR_APP_BLOCKED, "app is cut off from the internet");
+    assert_eq!(
+        routex_domain::policy::ERR_BLOCKED,
+        "app is pinned to a blocked line"
+    );
+    assert_eq!(
+        routex_domain::policy::ERR_APP_BLOCKED,
+        "app is cut off from the internet"
+    );
     assert_eq!(routex_domain::policy::ERR_IPV6, "IPv6 is disabled");
     let _ = json!({});
 }

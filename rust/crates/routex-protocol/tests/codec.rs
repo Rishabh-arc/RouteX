@@ -4,10 +4,10 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use routex_protocol::{
-    decode_reply, decode_request, encode_reply, encode_request, ProtocolError, Reply, Request,
-    RpcClient, Selector, MESSAGE_LIMIT,
+    MESSAGE_LIMIT, ProtocolError, Reply, Request, RpcClient, Selector, decode_reply,
+    decode_request, encode_reply, encode_request,
 };
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn fixtures() -> Vec<Value> {
     let manifest: Value =
@@ -29,7 +29,10 @@ fn fixture_frame(name: &str) -> Vec<u8> {
 #[test]
 fn every_request_fixture_decodes_with_method_and_params() {
     let all = fixtures();
-    let requests: Vec<&Value> = all.iter().filter(|item| item["kind"] == "request").collect();
+    let requests: Vec<&Value> = all
+        .iter()
+        .filter(|item| item["kind"] == "request")
+        .collect();
     assert!(requests.len() >= 18);
     for item in &requests {
         let name = item["name"].as_str().unwrap();
@@ -57,7 +60,14 @@ fn every_request_fixture_decodes_with_method_and_params() {
     assert_eq!(revision.config.lines.len(), 2);
     assert_eq!(revision.config.lines[0].id, "A");
     assert_eq!(revision.config.lines[0].interface, "Ethernet");
-    assert_eq!(revision.config.app_lines.get("c:\\apps\\game.exe").map(String::as_str), Some("A"));
+    assert_eq!(
+        revision
+            .config
+            .app_lines
+            .get("c:\\apps\\game.exe")
+            .map(String::as_str),
+        Some("A")
+    );
     assert_eq!(revision.config.shares.get("A"), Some(&500000));
     assert!(revision.config.combine);
     assert!(revision.config.auto_balance);
@@ -76,15 +86,18 @@ fn every_request_fixture_decodes_with_method_and_params() {
     let close = decode_request(&fixture_frame("closeFlows_request")).unwrap();
     assert_eq!(close.op_id, "closure-1");
     assert_eq!(close.started_before, 42);
-    assert_eq!(close.selector, Selector {
-        ids: vec![7, 8],
-        line: "A".to_string(),
-        app: "c:\\apps\\game.exe".to_string(),
-        not_line: String::new(),
-        source: "198.18.0.2".to_string(),
-        ipv6: false,
-        outside_only: false,
-    });
+    assert_eq!(
+        close.selector,
+        Selector {
+            ids: vec![7, 8],
+            line: "A".to_string(),
+            app: "c:\\apps\\game.exe".to_string(),
+            not_line: String::new(),
+            source: "198.18.0.2".to_string(),
+            ipv6: false,
+            outside_only: false,
+        }
+    );
 
     let ack = decode_request(&fixture_frame("ackTotals_request")).unwrap();
     assert_eq!(ack.op_id, "ack-op-1");
@@ -188,21 +201,31 @@ fn every_reply_fixture_decodes_and_encodes_canonically() {
 #[test]
 fn oversized_frames_are_rejected() {
     let huge = vec![b' '; MESSAGE_LIMIT + 1];
-    assert!(matches!(decode_request(&huge), Err(ProtocolError(message)) if message.contains("1 MiB")));
-    assert!(matches!(decode_reply(&huge), Err(ProtocolError(message)) if message.contains("1 MiB")));
+    assert!(
+        matches!(decode_request(&huge), Err(ProtocolError(message)) if message.contains("1 MiB"))
+    );
+    assert!(
+        matches!(decode_reply(&huge), Err(ProtocolError(message)) if message.contains("1 MiB"))
+    );
 
-    let mut request = Request::default();
-    request.id = "big".to_string();
-    request.method = "flows".to_string();
-    request.app = "x".repeat(600);
-    assert!(matches!(encode_request(&request), Err(ProtocolError(message)) if message.contains("invalid request fields")));
+    let request = Request {
+        id: "big".to_string(),
+        method: "flows".to_string(),
+        app: "x".repeat(600),
+        ..Default::default()
+    };
+    assert!(
+        matches!(encode_request(&request), Err(ProtocolError(message)) if message.contains("invalid request fields"))
+    );
 
     let large_reply = Reply {
         id: "big".to_string(),
         result: json!({ "data": "x".repeat(MESSAGE_LIMIT) }),
         error: String::new(),
     };
-    assert!(matches!(encode_reply(&large_reply), Err(ProtocolError(message)) if message.contains("reply exceeds 1 MiB")));
+    assert!(
+        matches!(encode_reply(&large_reply), Err(ProtocolError(message)) if message.contains("reply exceeds 1 MiB"))
+    );
 }
 
 #[test]
@@ -212,8 +235,13 @@ fn malformed_and_invalid_requests_are_rejected() {
     assert!(decode_request(b"{\"id\":\"1\",\"method\":\"renew\",\"unknown\":1}\n").is_err());
     assert!(decode_request(b"{\"method\":\"renew\"}\n").is_err());
     let long_id = format!("{{\"id\":\"{}\",\"method\":\"renew\"}}\n", "a".repeat(129));
-    assert!(matches!(decode_request(long_id.as_bytes()), Err(ProtocolError(message)) if message == "invalid request fields"));
-    let long_cursor = format!("{{\"id\":\"1\",\"method\":\"flows\",\"cursor\":\"{}\"}}\n", "a".repeat(129));
+    assert!(
+        matches!(decode_request(long_id.as_bytes()), Err(ProtocolError(message)) if message == "invalid request fields")
+    );
+    let long_cursor = format!(
+        "{{\"id\":\"1\",\"method\":\"flows\",\"cursor\":\"{}\"}}\n",
+        "a".repeat(129)
+    );
     assert!(decode_request(long_cursor.as_bytes()).is_err());
     assert!(decode_request(b"{\"id\":\"1\",\"method\":\"setProxyCredentials\",\"credentials\":{\"\":{\"username\":\"u\"}}}\n").is_err());
     assert!(decode_request(b"{\"id\":\"1\",\"method\":\"setProxyCredentials\",\"credentials\":{\"ref\":{\"username\":\"u\",\"password\":\"p\"}}}\n").is_ok());
@@ -244,13 +272,17 @@ fn large_reply_reassembles_when_delivered_in_chunks() {
         }
     });
     let stream = TcpStream::connect(address).unwrap();
-    stream.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
     let client = RpcClient::from_tcp(stream, None).unwrap();
-    let mut request = Request::default();
-    request.method = "flows".to_string();
-    request.engine_instance_id = "inst-1".to_string();
-    request.epoch = 1;
-    request.cursor = "cursor-1".to_string();
+    let mut request = Request {
+        method: "flows".to_string(),
+        engine_instance_id: "inst-1".to_string(),
+        epoch: 1,
+        cursor: "cursor-1".to_string(),
+        ..Default::default()
+    };
     let reply = client.call(&mut request).unwrap();
     assert_eq!(reply.result["flows"].as_array().unwrap().len(), 250);
     assert_eq!(reply.result["cursor"], "next-large");
@@ -271,7 +303,9 @@ fn server_error_reply_becomes_ipc_error_and_id_less_events_are_skipped() {
         reader.read_until(b'\n', &mut line).unwrap();
         let request = decode_request(&line).unwrap();
         // An id-less event record comes first and must not resolve the call.
-        writer.write_all(b"{\"at\":1,\"kind\":\"log\",\"text\":\"hello\"}\n").unwrap();
+        writer
+            .write_all(b"{\"at\":1,\"kind\":\"log\",\"text\":\"hello\"}\n")
+            .unwrap();
         let mut error = json!({ "id": request.id, "error": "opId required" });
         let mut bytes = serde_json::to_vec(&error).unwrap();
         bytes.push(b'\n');
@@ -287,9 +321,11 @@ fn server_error_reply_becomes_ipc_error_and_id_less_events_are_skipped() {
         })),
     )
     .unwrap();
-    let mut request = Request::default();
-    request.method = "closeFlows".to_string();
-    request.op_id = "closure-1".to_string();
+    let mut request = Request {
+        method: "closeFlows".to_string(),
+        op_id: "closure-1".to_string(),
+        ..Default::default()
+    };
     let err = client.call(&mut request).unwrap_err();
     assert!(err.to_string().starts_with("IPC: "));
     assert!(err.to_string().contains("opId required"));

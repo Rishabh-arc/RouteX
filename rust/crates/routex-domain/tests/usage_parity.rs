@@ -1,10 +1,10 @@
 use std::collections::BTreeMap;
 
 use chrono::DateTime;
-use routex_domain::usage::{period_start, Counter, History, Usage, Zone};
+use routex_domain::usage::{Counter, History, Usage, Zone, period_start};
 use routex_types::fixture::fixture;
 use routex_types::lines::{Cap, Line};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 fn bare_line(id: &str) -> Line {
     Line {

@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::atomic::atomic_write;
 
@@ -39,7 +39,7 @@ impl From<std::io::Error> for StoreError {
 /// Delete marker accepted by `update`; it is removed before writing.
 #[allow(non_snake_case)]
 pub mod Settings {
-    use serde_json::{json, Value};
+    use serde_json::{Value, json};
 
     pub const DELETE_KEY: &str = "$delete";
 
@@ -180,7 +180,11 @@ impl Store {
             None => (default_values(), default_keys()),
         };
         let mut seen: std::collections::HashSet<String> = keys.iter().cloned().collect();
-        let mut remaining: Vec<String> = defaults.keys().filter(|key| !seen.contains(*key)).cloned().collect();
+        let mut remaining: Vec<String> = defaults
+            .keys()
+            .filter(|key| !seen.contains(*key))
+            .cloned()
+            .collect();
         remaining.sort();
         keys.extend(remaining);
         let _ = &mut seen;
@@ -190,7 +194,10 @@ impl Store {
             .unwrap_or_default();
         let mut default_raw = BTreeMap::new();
         for (key, value) in &defaults {
-            default_raw.insert(key.clone(), serde_json::to_string(value).unwrap_or_else(|_| "null".to_string()));
+            default_raw.insert(
+                key.clone(),
+                serde_json::to_string(value).unwrap_or_else(|_| "null".to_string()),
+            );
         }
         let mut store = Self {
             file: path.as_ref().to_path_buf(),
@@ -276,7 +283,10 @@ impl Store {
             let fallback = self.defaults.get(key).cloned().unwrap_or(Value::Null);
             let decoded = serde_json::from_str::<Value>(encoded).unwrap_or(Value::Null);
             if !valid_value(&decoded, &fallback) {
-                raw.insert(key.clone(), serde_json::to_string(&fallback).unwrap_or_else(|_| "null".to_string()));
+                raw.insert(
+                    key.clone(),
+                    serde_json::to_string(&fallback).unwrap_or_else(|_| "null".to_string()),
+                );
                 invalid_keys.push(key.clone());
             }
         }
@@ -289,7 +299,9 @@ impl Store {
             if !recovery.reason.is_empty() {
                 recovery.reason.push(' ');
             }
-            recovery.reason.push_str("Invalid types reset to defaults: ");
+            recovery
+                .reason
+                .push_str("Invalid types reset to defaults: ");
             recovery.reason.push_str(&invalid_keys.join(", "));
             recovery.reason.push('.');
         }
@@ -300,7 +312,10 @@ impl Store {
         Ok(self.values.clone())
     }
 
-    pub fn update(&mut self, changes: &Map<String, Value>) -> Result<Map<String, Value>, StoreError> {
+    pub fn update(
+        &mut self,
+        changes: &Map<String, Value>,
+    ) -> Result<Map<String, Value>, StoreError> {
         self.change(|_| changes.clone())
     }
 
@@ -317,10 +332,13 @@ impl Store {
                 continue;
             }
             if key == "appLines" && !value.is_object() {
-                return Err(StoreError::new("appLines updates require an ordered object"));
+                return Err(StoreError::new(
+                    "appLines updates require an ordered object",
+                ));
             }
             let normalized = normalize_value(&value);
-            let encoded = serde_json::to_string(&normalized).map_err(|err| StoreError::new(err.to_string()))?;
+            let encoded = serde_json::to_string(&normalized)
+                .map_err(|err| StoreError::new(err.to_string()))?;
             next.insert(key, encoded);
         }
         let text = encode_file(&next);
@@ -328,10 +346,10 @@ impl Store {
         self.raw = next;
         self.values = decode_raw(&self.raw)?;
         let backup_path = append_suffix(&self.file, ".bak");
-        if let Err(err) = atomic_write(&backup_path, text.as_bytes(), &self.options) {
-            if let Some(hook) = self.options.on_backup_error.clone() {
-                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hook(&err)));
-            }
+        if let Err(err) = atomic_write(&backup_path, text.as_bytes(), &self.options)
+            && let Some(hook) = self.options.on_backup_error.clone()
+        {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| hook(&err)));
         }
         Ok(self.values.clone())
     }

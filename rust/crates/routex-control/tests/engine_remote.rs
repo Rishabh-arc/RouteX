@@ -8,15 +8,15 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use common::{core_with_remote, line, seeded_store};
+use routex_control::ControlError;
 use routex_control::core::Engine;
 use routex_control::remote::{Dialer, RemoteEngine};
-use routex_control::ControlError;
 use routex_protocol::{
-    decode_request, encode_reply, ProxyCredential, ProxyTestLine, ProxyTestSpec, Reply, Request,
-    Selector,
+    ProxyCredential, ProxyTestLine, ProxyTestSpec, Reply, Request, Selector, decode_request,
+    encode_reply,
 };
-use routex_types::apppath::{normalize, Rules};
-use serde_json::{json, Value};
+use routex_types::apppath::{Rules, normalize};
+use serde_json::{Value, json};
 
 struct FakeServer {
     address: String,
@@ -32,7 +32,9 @@ impl FakeServer {
         let recorded = requests.clone();
         let handle = std::thread::spawn(move || {
             let (stream, _) = listener.accept().unwrap();
-            stream.set_read_timeout(Some(Duration::from_millis(500))).unwrap();
+            stream
+                .set_read_timeout(Some(Duration::from_millis(500)))
+                .unwrap();
             let mut reader = BufReader::new(stream.try_clone().unwrap());
             let mut writer = stream;
             let mut status = "off";
@@ -136,10 +138,16 @@ impl FakeServer {
                         });
                     }
                     "stats" => result = json!({ "engine": { "flows": 1 }, "eventsDropped": 0 }),
-                    "predict" => result = json!({ "line": "A", "distribution": { "A": 0.5, "B": 0.5 } }),
+                    "predict" => {
+                        result = json!({ "line": "A", "distribution": { "A": 0.5, "B": 0.5 } })
+                    }
                     _ => error = format!("unknown method {:?}", request.method),
                 }
-                let reply = Reply { id: request.id.clone(), result, error };
+                let reply = Reply {
+                    id: request.id.clone(),
+                    result,
+                    error,
+                };
                 let frame = encode_reply(&reply).unwrap();
                 if writer.write_all(&frame).is_err() {
                     break;
@@ -150,7 +158,11 @@ impl FakeServer {
                 }
             }
         });
-        Self { address, requests, handle: Some(handle) }
+        Self {
+            address,
+            requests,
+            handle: Some(handle),
+        }
     }
 
     fn dialer(&self) -> Dialer {
@@ -192,7 +204,11 @@ impl FakeServer {
 }
 
 fn expected_key(path: &str) -> String {
-    let rules = if cfg!(windows) { Rules::Windows } else { Rules::Linux };
+    let rules = if cfg!(windows) {
+        Rules::Windows
+    } else {
+        Rules::Linux
+    };
     normalize(path, rules)
 }
 
@@ -204,7 +220,10 @@ async fn control_vertical_slice_uses_remote_engine_calls() {
     let store = seeded_store(vec![line("a1", "Ethernet", "Main line")]);
     let core = core_with_remote(engine, store);
 
-    let state = core.action("GET", "/api/state", Default::default()).await.unwrap();
+    let state = core
+        .action("GET", "/api/state", Default::default())
+        .await
+        .unwrap();
     assert_eq!(state["routing"]["status"], "off");
     assert!(server.requests.lock().unwrap().is_empty());
 
@@ -223,7 +242,10 @@ async fn control_vertical_slice_uses_remote_engine_calls() {
     assert_eq!(revision.config.lines.len(), 1);
     assert_eq!(revision.config.lines[0].id, "a1");
     assert_eq!(revision.config.lines[0].interface, "Ethernet");
-    assert_eq!(revision.config.lanes.get("a1").map(String::as_str), Some("a1"));
+    assert_eq!(
+        revision.config.lanes.get("a1").map(String::as_str),
+        Some("a1")
+    );
     assert!(!revision.config.combine);
     let snapshot = remote.snapshot();
     assert_eq!(snapshot.state(), "on");
@@ -232,7 +254,11 @@ async fn control_vertical_slice_uses_remote_engine_calls() {
 
     let target = "C:\\Apps\\Game.exe";
     let state = core
-        .action("POST", "/api/app-line", common::body(json!({ "path": target, "line": "a1" })))
+        .action(
+            "POST",
+            "/api/app-line",
+            common::body(json!({ "path": target, "line": "a1" })),
+        )
         .await
         .unwrap();
     assert_eq!(state["routing"]["status"], "on");
@@ -243,7 +269,11 @@ async fn control_vertical_slice_uses_remote_engine_calls() {
     let revision = apply.revision.as_ref().unwrap();
     assert_eq!(revision.number, 2);
     assert_eq!(
-        revision.config.app_lines.get(&expected_key(target)).map(String::as_str),
+        revision
+            .config
+            .app_lines
+            .get(&expected_key(target))
+            .map(String::as_str),
         Some("a1")
     );
 
@@ -252,7 +282,10 @@ async fn control_vertical_slice_uses_remote_engine_calls() {
         .await
         .unwrap();
     assert_eq!(state["routing"]["status"], "off");
-    assert_eq!(server.methods(), vec!["hello", "attach", "start", "apply", "stop"]);
+    assert_eq!(
+        server.methods(),
+        vec!["hello", "attach", "start", "apply", "stop"]
+    );
     let stop = server.request("stop");
     assert_eq!(stop.engine_instance_id, "inst-1");
     assert_eq!(stop.epoch, 5);
@@ -265,7 +298,10 @@ async fn policy_edit_while_off_sends_nothing_until_routing_starts() {
     let mut server = FakeServer::start(false);
     let remote = RemoteEngine::new_with_version(server.dialer(), Some("1.3.0".to_string()));
     let engine: Arc<dyn Engine> = remote.clone();
-    let core = core_with_remote(engine, seeded_store(vec![line("a1", "Ethernet", "Main line")]));
+    let core = core_with_remote(
+        engine,
+        seeded_store(vec![line("a1", "Ethernet", "Main line")]),
+    );
 
     let state = core
         .action(
@@ -302,7 +338,11 @@ trait LineInterface {
 
 impl LineInterface for routex_domain::policy::PolicyLine {
     fn alias_interface(&self) -> Option<&str> {
-        if self.interface.is_empty() { None } else { Some(self.interface.as_str()) }
+        if self.interface.is_empty() {
+            None
+        } else {
+            Some(self.interface.as_str())
+        }
     }
 }
 
@@ -359,16 +399,33 @@ fn remote_methods_send_expected_parameters_and_return_results() {
     let closed = remote.close_flows("op-1", selector.clone(), 9).unwrap();
     assert_eq!(closed, json!({ "closed": 2, "failed": 1, "gone": 3 }));
 
-    assert_eq!(remote.ack_totals("ack-1", "receipt-1").unwrap(), json!({ "apps": 1, "lines": 2 }));
+    assert_eq!(
+        remote.ack_totals("ack-1", "receipt-1").unwrap(),
+        json!({ "apps": 1, "lines": 2 })
+    );
 
     let mut credentials = BTreeMap::new();
     credentials.insert(
         "proxy-A".to_string(),
-        ProxyCredential { username: "user".to_string(), password: "pass".to_string() },
+        ProxyCredential {
+            username: "user".to_string(),
+            password: "pass".to_string(),
+        },
     );
-    assert_eq!(remote.set_proxy_credentials(credentials).unwrap(), json!(true));
-    assert_eq!(remote.test_proxy("tp-1", "127.0.0.1:0").unwrap(), json!({ "ok": true }));
-    assert_eq!(remote.test_fault("tf-1", json!({ "kind": "crash" })).unwrap(), json!({ "fault": "accepted" }));
+    assert_eq!(
+        remote.set_proxy_credentials(credentials).unwrap(),
+        json!(true)
+    );
+    assert_eq!(
+        remote.test_proxy("tp-1", "127.0.0.1:0").unwrap(),
+        json!({ "ok": true })
+    );
+    assert_eq!(
+        remote
+            .test_fault("tf-1", json!({ "kind": "crash" }))
+            .unwrap(),
+        json!({ "fault": "accepted" })
+    );
 
     let proxy_test = ProxyTestSpec {
         line: ProxyTestLine {
@@ -381,7 +438,10 @@ fn remote_methods_send_expected_parameters_and_return_results() {
         password: "pass".to_string(),
         target: "example.com:443".to_string(),
     };
-    assert_eq!(remote.test_proxy_line(proxy_test.clone()).unwrap()["ok"], true);
+    assert_eq!(
+        remote.test_proxy_line(proxy_test.clone()).unwrap()["ok"],
+        true
+    );
 
     assert_eq!(remote.stop().unwrap(), ());
     let stop_methods = server.methods();
@@ -393,7 +453,7 @@ fn remote_methods_send_expected_parameters_and_return_results() {
         assert!(!request.id.is_empty());
     }
     assert_eq!(server.request("flows").cursor, "");
-    assert_eq!(server.request("flows").all, false);
+    assert!(!server.request("flows").all);
     let flows_requests: Vec<Request> = server
         .requests
         .lock()

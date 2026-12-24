@@ -2,10 +2,10 @@ mod common;
 
 use std::sync::Arc;
 
-use common::{body, core_with, json_body, one_line_store, two_line_store, Call, FakeEngine};
+use common::{Call, FakeEngine, body, core_with, json_body, one_line_store, two_line_store};
 use routex_control::ActionError;
+use routex_store::Options as StoreOptions;
 use routex_store::Store;
-use routex_store::{Options as StoreOptions};
 use serde_json::json;
 
 fn expect_client(err: ActionError) -> routex_control::ClientError {
@@ -19,7 +19,10 @@ fn expect_client(err: ActionError) -> routex_control::ClientError {
 async fn ping_returns_ok_without_engine_calls() {
     let engine = FakeEngine::new();
     let core = core_with(engine.clone(), one_line_store());
-    let reply = core.action("GET", "/api/ping", Default::default()).await.unwrap();
+    let reply = core
+        .action("GET", "/api/ping", Default::default())
+        .await
+        .unwrap();
     assert_eq!(reply, json!({ "ok": true }));
     assert!(engine.calls().is_empty());
 }
@@ -28,11 +31,26 @@ async fn ping_returns_ok_without_engine_calls() {
 async fn state_has_legacy_top_level_shape() {
     let engine = FakeEngine::new();
     let core = core_with(engine, one_line_store());
-    let state = core.action("GET", "/api/state", Default::default()).await.unwrap();
+    let state = core
+        .action("GET", "/api/state", Default::default())
+        .await
+        .unwrap();
     let map = state.as_object().unwrap();
     for key in [
-        "mode", "elevated", "version", "update", "updateChecks", "features", "combine", "routing",
-        "lines", "candidates", "apps", "events", "settings", "setup",
+        "mode",
+        "elevated",
+        "version",
+        "update",
+        "updateChecks",
+        "features",
+        "combine",
+        "routing",
+        "lines",
+        "candidates",
+        "apps",
+        "events",
+        "settings",
+        "setup",
     ] {
         assert!(map.contains_key(key), "missing state key {key}");
     }
@@ -40,8 +58,14 @@ async fn state_has_legacy_top_level_shape() {
     assert_eq!(state["version"], "1.3.0");
     assert_eq!(state["routing"]["status"], "off");
     assert_eq!(state["routing"]["wanted"], false);
-    assert_eq!(state["combine"], json!({ "on": false, "active": false, "mode": "auto" }));
-    assert_eq!(state["features"], json!({ "reconnect": true, "combine": true, "lines": true, "installedApps": true }));
+    assert_eq!(
+        state["combine"],
+        json!({ "on": false, "active": false, "mode": "auto" })
+    );
+    assert_eq!(
+        state["features"],
+        json!({ "reconnect": true, "combine": true, "lines": true, "installedApps": true })
+    );
     let lines = state["lines"].as_array().unwrap();
     assert_eq!(lines.len(), 1);
     assert_eq!(lines[0]["id"], "a1");
@@ -58,7 +82,10 @@ async fn routing_on_starts_engine_once_and_off_stops_it() {
     let engine = FakeEngine::new();
     let core = core_with(engine.clone(), one_line_store());
 
-    let state = core.action("POST", "/api/routing", json_body(&[("on", json!(true))])).await.unwrap();
+    let state = core
+        .action("POST", "/api/routing", json_body(&[("on", json!(true))]))
+        .await
+        .unwrap();
     assert_eq!(state["routing"]["status"], "on");
     assert_eq!(state["routing"]["wanted"], true);
     let starts = engine.starts();
@@ -68,16 +95,23 @@ async fn routing_on_starts_engine_once_and_off_stops_it() {
     assert!(engine.applies().is_empty());
 
     // Asking for routing on while it is already on does not start it again.
-    core.action("POST", "/api/routing", json_body(&[("on", json!(true))])).await.unwrap();
+    core.action("POST", "/api/routing", json_body(&[("on", json!(true))]))
+        .await
+        .unwrap();
     assert_eq!(engine.starts().len(), 1);
 
-    let state = core.action("POST", "/api/routing", json_body(&[("on", json!(false))])).await.unwrap();
+    let state = core
+        .action("POST", "/api/routing", json_body(&[("on", json!(false))]))
+        .await
+        .unwrap();
     assert_eq!(state["routing"]["status"], "off");
     assert_eq!(state["routing"]["wanted"], false);
     assert_eq!(engine.stops(), 1);
 
     // Asking for off while it is already off does not stop it again.
-    core.action("POST", "/api/routing", json_body(&[("on", json!(false))])).await.unwrap();
+    core.action("POST", "/api/routing", json_body(&[("on", json!(false))]))
+        .await
+        .unwrap();
     assert_eq!(engine.stops(), 1);
 }
 
@@ -85,8 +119,13 @@ async fn routing_on_starts_engine_once_and_off_stops_it() {
 async fn routing_restart_stops_then_starts_with_current_policy() {
     let engine = FakeEngine::new();
     let core = core_with(engine.clone(), two_line_store());
-    core.action("POST", "/api/routing", json_body(&[("on", json!(true))])).await.unwrap();
-    let state = core.action("POST", "/api/routing/restart", Default::default()).await.unwrap();
+    core.action("POST", "/api/routing", json_body(&[("on", json!(true))]))
+        .await
+        .unwrap();
+    let state = core
+        .action("POST", "/api/routing/restart", Default::default())
+        .await
+        .unwrap();
     assert_eq!(state["routing"]["status"], "on");
     assert_eq!(engine.stops(), 1);
     assert_eq!(engine.starts().len(), 2);
@@ -132,7 +171,11 @@ async fn line_add_then_remove_persists_and_updates_policy() {
     assert_eq!(applies[0].policy.lines[1].id, added);
 
     let state = core
-        .action("POST", "/api/lines/remove", json_body(&[("id", json!(added))]))
+        .action(
+            "POST",
+            "/api/lines/remove",
+            json_body(&[("id", json!(added))]),
+        )
         .await
         .unwrap();
     assert_eq!(state["lines"].as_array().unwrap().len(), 1);
@@ -173,14 +216,22 @@ async fn line_update_and_order_work_and_persist() {
     let core = core_with(engine.clone(), store);
 
     let state = core
-        .action("POST", "/api/lines/update", body(json!({ "id": "b2", "label": "Wi-Fi 6", "metered": true })))
+        .action(
+            "POST",
+            "/api/lines/update",
+            body(json!({ "id": "b2", "label": "Wi-Fi 6", "metered": true })),
+        )
         .await
         .unwrap();
     assert_eq!(state["lines"][1]["label"], "Wi-Fi 6");
     assert_eq!(state["lines"][1]["metered"], true);
 
     let state = core
-        .action("POST", "/api/lines/order", body(json!({ "ids": ["b2", "a1"] })))
+        .action(
+            "POST",
+            "/api/lines/order",
+            body(json!({ "ids": ["b2", "a1"] })),
+        )
         .await
         .unwrap();
     assert_eq!(state["lines"][0]["id"], "b2");
@@ -189,7 +240,11 @@ async fn line_update_and_order_work_and_persist() {
     assert_eq!(engine.applies().last().unwrap().policy.lines[0].id, "b2");
 
     let err = core
-        .action("POST", "/api/lines/order", body(json!({ "ids": ["a1", "zz"] })))
+        .action(
+            "POST",
+            "/api/lines/order",
+            body(json!({ "ids": ["a1", "zz"] })),
+        )
         .await
         .unwrap_err();
     assert!(expect_client(err).message.contains("changed meanwhile"));
@@ -203,9 +258,15 @@ async fn line_update_and_order_work_and_persist() {
 async fn line_add_while_routing_on_restarts_with_new_policy() {
     let engine = FakeEngine::new();
     let core = core_with(engine.clone(), one_line_store());
-    core.action("POST", "/api/routing", json_body(&[("on", json!(true))])).await.unwrap();
+    core.action("POST", "/api/routing", json_body(&[("on", json!(true))]))
+        .await
+        .unwrap();
     let state = core
-        .action("POST", "/api/lines/add", json_body(&[("alias", json!("Wi-Fi")), ("label", json!("Wi-Fi"))]))
+        .action(
+            "POST",
+            "/api/lines/add",
+            json_body(&[("alias", json!("Wi-Fi")), ("label", json!("Wi-Fi"))]),
+        )
         .await
         .unwrap();
     assert_eq!(state["lines"].as_array().unwrap().len(), 2);
@@ -225,7 +286,11 @@ async fn app_line_unknown_line_returns_field_error_and_leaves_state() {
     let core = core_with(engine.clone(), store);
     let target = "C:\\Apps\\game.exe";
     let err = core
-        .action("POST", "/api/app-line", body(json!({ "path": target, "line": "nope" })))
+        .action(
+            "POST",
+            "/api/app-line",
+            body(json!({ "path": target, "line": "nope" })),
+        )
         .await
         .unwrap_err();
     let err = expect_client(err);
@@ -233,7 +298,12 @@ async fn app_line_unknown_line_returns_field_error_and_leaves_state() {
     assert_eq!(err.message, "That line isn’t there any more.");
     assert!(engine.calls().is_empty());
     let reloaded = Store::open(&path, StoreOptions::default()).unwrap();
-    assert!(reloaded.values()["appLines"].as_object().unwrap().is_empty());
+    assert!(
+        reloaded.values()["appLines"]
+            .as_object()
+            .unwrap()
+            .is_empty()
+    );
 }
 
 #[tokio::test]
@@ -245,7 +315,11 @@ async fn app_line_pins_blocks_and_unpins() {
     let target = "C:\\Apps\\game.exe";
 
     let state = core
-        .action("POST", "/api/app-line", body(json!({ "path": target, "line": "a1" })))
+        .action(
+            "POST",
+            "/api/app-line",
+            body(json!({ "path": target, "line": "a1" })),
+        )
         .await
         .unwrap();
     let _ = state;
@@ -253,30 +327,61 @@ async fn app_line_pins_blocks_and_unpins() {
     assert_eq!(policy.app_lines.iter().next().unwrap().path, target);
     assert_eq!(policy.app_lines.iter().next().unwrap().line_id, "a1");
 
-    core.action("POST", "/api/app-line", body(json!({ "path": target, "line": null })))
-        .await
-        .unwrap();
+    core.action(
+        "POST",
+        "/api/app-line",
+        body(json!({ "path": target, "line": null })),
+    )
+    .await
+    .unwrap();
     assert!(engine.applies().last().unwrap().policy.app_lines.is_empty());
 
-    core.action("POST", "/api/app-line", body(json!({ "path": target, "block": true })))
-        .await
-        .unwrap();
-    assert_eq!(engine.applies().last().unwrap().policy.blocked_apps, vec![target.to_string()]);
+    core.action(
+        "POST",
+        "/api/app-line",
+        body(json!({ "path": target, "block": true })),
+    )
+    .await
+    .unwrap();
+    assert_eq!(
+        engine.applies().last().unwrap().policy.blocked_apps,
+        vec![target.to_string()]
+    );
     let reloaded = Store::open(&path, StoreOptions::default()).unwrap();
     assert_eq!(reloaded.values()["blockedApps"], json!([target]));
 
-    core.action("POST", "/api/app-line", body(json!({ "path": target, "block": false })))
-        .await
-        .unwrap();
-    assert!(engine.applies().last().unwrap().policy.blocked_apps.is_empty());
+    core.action(
+        "POST",
+        "/api/app-line",
+        body(json!({ "path": target, "block": false })),
+    )
+    .await
+    .unwrap();
+    assert!(
+        engine
+            .applies()
+            .last()
+            .unwrap()
+            .policy
+            .blocked_apps
+            .is_empty()
+    );
     let reloaded = Store::open(&path, StoreOptions::default()).unwrap();
     assert!(reloaded.values().get("blockedApps").is_none());
 
     let err = core
-        .action("POST", "/api/app-line", body(json!({ "path": target, "line": 42 })))
+        .action(
+            "POST",
+            "/api/app-line",
+            body(json!({ "path": target, "line": 42 })),
+        )
         .await
         .unwrap_err();
-    assert!(expect_client(err).message.contains("Choose an app and a line"));
+    assert!(
+        expect_client(err)
+            .message
+            .contains("Choose an app and a line")
+    );
 }
 
 #[tokio::test]
@@ -304,20 +409,44 @@ async fn combine_manual_weights_validate_and_set_shares() {
     assert!((b - 0.3).abs() < 1e-9, "b share was {b}");
 
     let err = core
-        .action("POST", "/api/combine", body(json!({ "weights": { "a1": 1001 } })))
+        .action(
+            "POST",
+            "/api/combine",
+            body(json!({ "weights": { "a1": 1001 } })),
+        )
         .await
         .unwrap_err();
-    assert!(expect_client(err).message.contains("how much each line takes"));
+    assert!(
+        expect_client(err)
+            .message
+            .contains("how much each line takes")
+    );
     let err = core
-        .action("POST", "/api/combine", body(json!({ "weights": { "a1": "all" } })))
+        .action(
+            "POST",
+            "/api/combine",
+            body(json!({ "weights": { "a1": "all" } })),
+        )
         .await
         .unwrap_err();
-    assert!(expect_client(err).message.contains("how much each line takes"));
+    assert!(
+        expect_client(err)
+            .message
+            .contains("how much each line takes")
+    );
 
-    core.action("POST", "/api/combine", body(json!({ "mode": "auto" }))).await.unwrap();
+    core.action("POST", "/api/combine", body(json!({ "mode": "auto" })))
+        .await
+        .unwrap();
     let policy = engine.applies().last().unwrap().policy.clone();
     assert!(policy.auto_balance);
-    let a = policy.shares.0.iter().find(|share| share.id == "a1").unwrap().value;
+    let a = policy
+        .shares
+        .0
+        .iter()
+        .find(|share| share.id == "a1")
+        .unwrap()
+        .value;
     assert!((a - 0.5).abs() < 1e-9);
 
     let err = core
@@ -358,14 +487,26 @@ async fn app_limit_zero_and_off_semantics() {
     assert_eq!(policy.limits[0].down, 50000);
     assert_eq!(policy.limits[0].up, 0);
 
-    core.action("POST", "/api/app-limit", body(json!({ "path": target, "on": false }))).await.unwrap();
+    core.action(
+        "POST",
+        "/api/app-limit",
+        body(json!({ "path": target, "on": false })),
+    )
+    .await
+    .unwrap();
     let policy = engine.applies().last().unwrap().policy.clone();
     assert!(policy.limits.is_empty());
     let reloaded = Store::open(&path, StoreOptions::default()).unwrap();
     assert_eq!(reloaded.values()["appLimits"][0]["off"], true);
     assert_eq!(reloaded.values()["appLimits"][0]["down"], 50000);
 
-    core.action("POST", "/api/app-limit", body(json!({ "path": target, "on": true }))).await.unwrap();
+    core.action(
+        "POST",
+        "/api/app-limit",
+        body(json!({ "path": target, "on": true })),
+    )
+    .await
+    .unwrap();
     let policy = engine.applies().last().unwrap().policy.clone();
     assert_eq!(policy.limits.len(), 1);
     assert_eq!(policy.limits[0].down, 50000);
@@ -384,7 +525,11 @@ async fn app_limit_zero_and_off_semantics() {
     assert!(reloaded.values().get("appLimits").is_none());
 
     let err = core
-        .action("POST", "/api/app-limit", body(json!({ "path": target, "down": 5 })))
+        .action(
+            "POST",
+            "/api/app-limit",
+            body(json!({ "path": target, "down": 5 })),
+        )
         .await
         .unwrap_err();
     let err = expect_client(err);
@@ -392,7 +537,11 @@ async fn app_limit_zero_and_off_semantics() {
     assert!(err.message.contains("10 KB/s"));
 
     let err = core
-        .action("POST", "/api/app-limit", body(json!({ "path": target, "down": "fast" })))
+        .action(
+            "POST",
+            "/api/app-limit",
+            body(json!({ "path": target, "down": "fast" })),
+        )
         .await
         .unwrap_err();
     let err = expect_client(err);
@@ -427,17 +576,30 @@ async fn app_places_add_validate_and_remove() {
     )
     .await
     .unwrap();
-    assert_eq!(engine.applies().last().unwrap().policy.places[0].places.len(), 2);
+    assert_eq!(
+        engine.applies().last().unwrap().policy.places[0]
+            .places
+            .len(),
+        2
+    );
 
     let err = core
-        .action("POST", "/api/app-places", body(json!({ "path": target, "site": "bad", "line": "a1" })))
+        .action(
+            "POST",
+            "/api/app-places",
+            body(json!({ "path": target, "site": "bad", "line": "a1" })),
+        )
         .await
         .unwrap_err();
     let err = expect_client(err);
     assert_eq!(err.field.as_deref(), Some("site"));
 
     let err = core
-        .action("POST", "/api/app-places", body(json!({ "path": target, "site": "1.1.1.1", "port": "0", "line": "a1" })))
+        .action(
+            "POST",
+            "/api/app-places",
+            body(json!({ "path": target, "site": "1.1.1.1", "port": "0", "line": "a1" })),
+        )
         .await
         .unwrap_err();
     let err = expect_client(err);
@@ -450,7 +612,12 @@ async fn app_places_add_validate_and_remove() {
     )
     .await
     .unwrap();
-    assert_eq!(engine.applies().last().unwrap().policy.places[0].places.len(), 1);
+    assert_eq!(
+        engine.applies().last().unwrap().policy.places[0]
+            .places
+            .len(),
+        1
+    );
 
     core.action(
         "POST",
@@ -479,11 +646,18 @@ async fn settings_validate_and_persist() {
         )
         .await
         .unwrap();
-    assert_eq!(state["settings"]["probeTargets"], json!(["1.1.1.1:443", "9.9.9.9:53"]));
+    assert_eq!(
+        state["settings"]["probeTargets"],
+        json!(["1.1.1.1:443", "9.9.9.9:53"])
+    );
     assert_eq!(state["settings"]["theme"], "dark");
 
     let state = core
-        .action("POST", "/api/settings", body(json!({ "theme": "system", "startRouting": false })))
+        .action(
+            "POST",
+            "/api/settings",
+            body(json!({ "theme": "system", "startRouting": false })),
+        )
         .await
         .unwrap();
     assert!(state["settings"].get("theme").is_none());
@@ -494,34 +668,62 @@ async fn settings_validate_and_persist() {
     assert_eq!(reloaded.values()["probeTargetsCustom"], true);
 
     let err = core
-        .action("POST", "/api/settings", body(json!({ "probeTargets": ["999.1.1.1:443"] })))
+        .action(
+            "POST",
+            "/api/settings",
+            body(json!({ "probeTargets": ["999.1.1.1:443"] })),
+        )
         .await
         .unwrap_err();
-    assert!(expect_client(err).message.contains("one to 4 test addresses"));
+    assert!(
+        expect_client(err)
+            .message
+            .contains("one to 4 test addresses")
+    );
 
     let err = core
         .action("POST", "/api/settings", body(json!({ "probeTargets": [] })))
         .await
         .unwrap_err();
-    assert!(expect_client(err).message.contains("one to 4 test addresses"));
+    assert!(
+        expect_client(err)
+            .message
+            .contains("one to 4 test addresses")
+    );
 
     let err = core
         .action("POST", "/api/settings", body(json!({ "theme": "blue" })))
         .await
         .unwrap_err();
-    assert!(expect_client(err).message.contains("Dark, Light or Like Windows"));
+    assert!(
+        expect_client(err)
+            .message
+            .contains("Dark, Light or Like Windows")
+    );
 
     let err = core
-        .action("POST", "/api/settings", json_body(&[("autostart", json!(true))]))
+        .action(
+            "POST",
+            "/api/settings",
+            json_body(&[("autostart", json!(true))]),
+        )
         .await
         .unwrap_err();
     assert!(expect_client(err).message.contains("installer"));
 
     let err = core
-        .action("POST", "/api/settings", json_body(&[("startRouting", json!("yes"))]))
+        .action(
+            "POST",
+            "/api/settings",
+            json_body(&[("startRouting", json!("yes"))]),
+        )
         .await
         .unwrap_err();
-    assert!(expect_client(err).message.contains("routing starts with RouteX"));
+    assert!(
+        expect_client(err)
+            .message
+            .contains("routing starts with RouteX")
+    );
 
     assert!(engine.calls().is_empty());
 }
@@ -531,14 +733,24 @@ async fn reconnect_requires_routing_and_returns_state() {
     let engine = FakeEngine::new();
     let core = core_with(engine.clone(), one_line_store());
     let err = core
-        .action("POST", "/api/reconnect", json_body(&[("key", json!("c:\\apps\\game.exe"))]))
+        .action(
+            "POST",
+            "/api/reconnect",
+            json_body(&[("key", json!("c:\\apps\\game.exe"))]),
+        )
         .await
         .unwrap_err();
     assert_eq!(expect_client(err).message, "Turn routing on first.");
 
-    core.action("POST", "/api/routing", json_body(&[("on", json!(true))])).await.unwrap();
+    core.action("POST", "/api/routing", json_body(&[("on", json!(true))]))
+        .await
+        .unwrap();
     let reply = core
-        .action("POST", "/api/reconnect", json_body(&[("key", json!("c:\\apps\\game.exe"))]))
+        .action(
+            "POST",
+            "/api/reconnect",
+            json_body(&[("key", json!("c:\\apps\\game.exe"))]),
+        )
         .await
         .unwrap();
     assert_eq!(reply["closed"], 0);
@@ -553,27 +765,52 @@ async fn update_actions_and_platform_setup_report_unavailable() {
     let path = store.file.clone();
     let core = core_with(engine.clone(), store);
 
-    let err = core.action("POST", "/api/update/dismiss", Default::default()).await.unwrap_err();
+    let err = core
+        .action("POST", "/api/update/dismiss", Default::default())
+        .await
+        .unwrap_err();
     assert!(expect_client(err).message.contains("which update to skip"));
 
-    core.action("POST", "/api/update/dismiss", json_body(&[("version", json!("1.4.0"))]))
-        .await
-        .unwrap();
+    core.action(
+        "POST",
+        "/api/update/dismiss",
+        json_body(&[("version", json!("1.4.0"))]),
+    )
+    .await
+    .unwrap();
     let reloaded = Store::open(&path, StoreOptions::default()).unwrap();
     assert_eq!(reloaded.values()["skippedUpdate"], "1.4.0");
 
-    let reply = core.action("POST", "/api/update/check", Default::default()).await.unwrap();
+    let reply = core
+        .action("POST", "/api/update/check", Default::default())
+        .await
+        .unwrap();
     assert_eq!(reply["check"]["result"], "not available");
 
-    let err = core.action("POST", "/api/update/apply", json_body(&[("version", json!("1.4.0"))]))
+    let err = core
+        .action(
+            "POST",
+            "/api/update/apply",
+            json_body(&[("version", json!("1.4.0"))]),
+        )
         .await
         .unwrap_err();
-    assert!(expect_client(err).message.contains("Check for updates again"));
+    assert!(
+        expect_client(err)
+            .message
+            .contains("Check for updates again")
+    );
 
-    let err = core.action("POST", "/api/setup/cable-default", Default::default()).await.unwrap_err();
+    let err = core
+        .action("POST", "/api/setup/cable-default", Default::default())
+        .await
+        .unwrap_err();
     assert!(expect_client(err).message.contains("not available"));
 
-    let err = core.action("POST", "/api/nope", Default::default()).await.unwrap_err();
+    let err = core
+        .action("POST", "/api/nope", Default::default())
+        .await
+        .unwrap_err();
     assert!(matches!(err, ActionError::Internal(_)));
 }
 
@@ -589,7 +826,10 @@ async fn quit_returns_ok_and_runs_hook() {
     let hook_flag = flag.clone();
     options.on_quit = Some(Arc::new(move || hook_flag.store(true, Ordering::SeqCst)));
     let core = routex_control::Core::new(options).unwrap();
-    let reply = core.action("POST", "/api/quit", Default::default()).await.unwrap();
+    let reply = core
+        .action("POST", "/api/quit", Default::default())
+        .await
+        .unwrap();
     assert_eq!(reply, json!({ "ok": true }));
     assert!(flag.load(Ordering::SeqCst));
 }

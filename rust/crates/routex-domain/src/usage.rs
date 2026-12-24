@@ -37,7 +37,10 @@ impl Zone {
         match self {
             Zone::Utc => 0,
             Zone::Named(tz) => {
-                let instant = Utc.timestamp_opt(utc_seconds, 0).single().expect("valid timestamp");
+                let instant = Utc
+                    .timestamp_opt(utc_seconds, 0)
+                    .single()
+                    .expect("valid timestamp");
                 instant.with_timezone(tz).offset().fix().local_minus_utc()
             }
             Zone::Local => Local
@@ -65,7 +68,12 @@ impl Zone {
                 .timestamp_opt(utc_seconds, 0)
                 .single()
                 .map(|instant| instant.naive_local())
-                .unwrap_or_else(|| Utc.timestamp_opt(utc_seconds, 0).single().expect("valid timestamp").naive_utc()),
+                .unwrap_or_else(|| {
+                    Utc.timestamp_opt(utc_seconds, 0)
+                        .single()
+                        .expect("valid timestamp")
+                        .naive_utc()
+                }),
         }
     }
 
@@ -74,12 +82,18 @@ impl Zone {
     }
 
     pub fn date_key(&self, now_ms: i64) -> String {
-        self.local_date_at(now_ms.div_euclid(1000)).format("%Y-%m-%d").to_string()
+        self.local_date_at(now_ms.div_euclid(1000))
+            .format("%Y-%m-%d")
+            .to_string()
     }
 
     fn midnight_seconds(&self, year: i32, month: u32, day: u32) -> i64 {
         let wall_date = NaiveDate::from_ymd_opt(year, month, day).expect("valid date");
-        let wall = wall_date.and_hms_opt(0, 0, 0).expect("valid midnight").and_utc().timestamp();
+        let wall = wall_date
+            .and_hms_opt(0, 0, 0)
+            .expect("valid midnight")
+            .and_utc()
+            .timestamp();
         let mut exact: Option<i64> = None;
         let mut after: Option<(i64, i64)> = None;
         for hours in (-48..=48).step_by(6) {
@@ -94,7 +108,9 @@ impl Zone {
                 after = Some((candidate, w));
             }
         }
-        exact.or(after.map(|(candidate, _)| candidate)).unwrap_or(wall)
+        exact
+            .or(after.map(|(candidate, _)| candidate))
+            .unwrap_or(wall)
     }
 }
 
@@ -110,7 +126,11 @@ pub fn period_start(cap: Option<&Cap>, now_ms: i64, zone: &Zone) -> i64 {
     };
     let mut start = zone.midnight_seconds(year, month, reset);
     if start * 1000 > now_ms {
-        let (prev_year, prev_month) = if month == 1 { (year - 1, 12) } else { (year, month - 1) };
+        let (prev_year, prev_month) = if month == 1 {
+            (year - 1, 12)
+        } else {
+            (year, month - 1)
+        };
         start = zone.midnight_seconds(prev_year, prev_month, reset);
     }
     start * 1000
@@ -125,9 +145,14 @@ fn high(x: f64) -> f64 {
 }
 
 fn shift_u32(value: u32, shift: i32) -> u32 {
-    if shift < 0 || shift >= 32 { 0 } else { value >> shift as u32 }
+    if !(0..32).contains(&shift) {
+        0
+    } else {
+        value >> shift as u32
+    }
 }
 
+#[allow(clippy::excessive_precision, clippy::approx_constant)]
 fn fade(y: f64) -> f64 {
     if y == 0.0 {
         return 1.0;
@@ -263,7 +288,10 @@ impl Usage {
             let start = period_start(line.cap.as_ref(), now, &self.location) as f64;
             let mut entry = match self.lines.get(&line.id) {
                 Some(entry) if entry.period_start == start => *entry,
-                _ => Entry { bytes: 0.0, period_start: start },
+                _ => Entry {
+                    bytes: 0.0,
+                    period_start: start,
+                },
             };
             if let Some(counter) = counter_of(line) {
                 if let Some(before) = self.counters.get(&line.id) {
@@ -294,7 +322,8 @@ impl Usage {
             step = (now - before).min(5000);
         }
         self.peak_at.insert(id.to_string(), now);
-        let previous = self.peaks.get(id).copied().unwrap_or(0.0) * fade(step as f64 / PEAK_HALF_LIFE_MS as f64);
+        let previous = self.peaks.get(id).copied().unwrap_or(0.0)
+            * fade(step as f64 / PEAK_HALF_LIFE_MS as f64);
         self.peaks.insert(id.to_string(), rate.max(previous));
     }
 
@@ -308,12 +337,11 @@ impl Usage {
             let Some(cap) = line.cap.as_ref() else {
                 continue;
             };
-            if let Some(entry) = self.lines.get(&line.id) {
-                if entry.period_start == period_start(Some(cap), now, &self.location) as f64
-                    && entry.bytes >= cap.bytes
-                {
-                    result.insert(line.id.clone());
-                }
+            if let Some(entry) = self.lines.get(&line.id)
+                && entry.period_start == period_start(Some(cap), now, &self.location) as f64
+                && entry.bytes >= cap.bytes
+            {
+                result.insert(line.id.clone());
             }
         }
         result
@@ -400,9 +428,13 @@ impl History {
 
     fn prune(&mut self, now_ms: i64) {
         let date = self.zone.local_date_at(now_ms.div_euclid(1000));
-        let cutoff_date = date.checked_sub_days(Days::new((HISTORY_RETENTION_DAYS - 1) as u64)).unwrap_or(date);
+        let cutoff_date = date
+            .checked_sub_days(Days::new((HISTORY_RETENTION_DAYS - 1) as u64))
+            .unwrap_or(date);
         let cutoff = cutoff_date.format("%Y-%m-%d").to_string();
-        self.days.retain(|key, _| NaiveDate::parse_from_str(key, "%Y-%m-%d").is_ok() && key.as_str() >= cutoff.as_str());
+        self.days.retain(|key, _| {
+            NaiveDate::parse_from_str(key, "%Y-%m-%d").is_ok() && key.as_str() >= cutoff.as_str()
+        });
     }
 
     fn day_mut(&mut self, now_ms: i64) -> &mut HistoryDay {
@@ -448,7 +480,12 @@ impl History {
         }
     }
 
-    pub fn record_apps(&mut self, now_ms: i64, instance: &str, counters: &BTreeMap<String, RoutedCounter>) {
+    pub fn record_apps(
+        &mut self,
+        now_ms: i64,
+        instance: &str,
+        counters: &BTreeMap<String, RoutedCounter>,
+    ) {
         if self.app_instance != instance {
             self.app_instance = instance.to_string();
             self.app_marks.clear();
@@ -458,8 +495,14 @@ impl History {
         for (id, counter) in counters {
             let before = self.app_marks.get(id);
             let (up, down) = match before {
-                Some(before) if before.generation == counter.generation && !counter.generation.is_empty() => {
-                    (counter.up - counter.up.min(before.up), counter.down - counter.down.min(before.down))
+                Some(before)
+                    if before.generation == counter.generation
+                        && !counter.generation.is_empty() =>
+                {
+                    (
+                        counter.up - counter.up.min(before.up),
+                        counter.down - counter.down.min(before.down),
+                    )
                 }
                 _ => (counter.up, counter.down),
             };
@@ -520,7 +563,9 @@ impl History {
 
     pub fn view(&mut self, now_ms: i64) -> HistoryView {
         self.prune(now_ms);
-        HistoryView { days: self.days.clone() }
+        HistoryView {
+            days: self.days.clone(),
+        }
     }
 }
 

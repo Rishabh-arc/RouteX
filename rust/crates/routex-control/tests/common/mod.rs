@@ -8,7 +8,7 @@ use routex_control::core::{Engine, EngineRevision, Snapshot};
 use routex_control::{ControlError, Core, Options};
 use routex_store::{Options as StoreOptions, Store};
 use routex_types::lines::Line;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Call {
@@ -31,7 +31,9 @@ pub struct FakeEngine {
 
 impl FakeEngine {
     pub fn new() -> Arc<Self> {
-        Arc::new(Self { state: Mutex::new(FakeState::default()) })
+        Arc::new(Self {
+            state: Mutex::new(FakeState::default()),
+        })
     }
 
     pub fn calls(&self) -> Vec<Call> {
@@ -59,7 +61,10 @@ impl FakeEngine {
     }
 
     pub fn stops(&self) -> usize {
-        self.calls().into_iter().filter(|call| matches!(call, Call::Stop)).count()
+        self.calls()
+            .into_iter()
+            .filter(|call| matches!(call, Call::Stop))
+            .count()
     }
 
     pub fn snapshot_now(&self) -> Snapshot {

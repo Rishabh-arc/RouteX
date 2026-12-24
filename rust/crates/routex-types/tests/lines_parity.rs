@@ -1,10 +1,10 @@
 use std::collections::HashSet;
 
-use routex_types::apps::{normalize_pins, Pins};
+use routex_types::apps::{Pins, normalize_pins};
 use routex_types::fixture::fixture;
-use routex_types::lines::{migrate_settings, normalize_lines, Line, LEGACY_KEYS};
+use routex_types::lines::{LEGACY_KEYS, Line, migrate_settings, normalize_lines};
 use routex_types::shares::shares_from_weights;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 fn from_fixture(dir: &str, name: &str) -> Value {
     fixture(dir, name)
@@ -41,11 +41,21 @@ fn legacy_keys_match_go() {
         id
     })
     .expect("legacy fixture migrates");
-    assert_eq!(serde_json::to_value(&migration).unwrap(), doc["expected"]["migration"]);
+    assert_eq!(
+        serde_json::to_value(&migration).unwrap(),
+        doc["expected"]["migration"]
+    );
     let migrated_lines = serde_json::to_value(&migration.lines).unwrap();
     let lines = normalize_lines(Some(&migrated_lines));
-    assert_eq!(serde_json::to_value(lines).unwrap(), doc["expected"]["lines"]);
-    assert!(values.keys().all(|key| !LEGACY_KEYS.contains(&key.as_str())));
+    assert_eq!(
+        serde_json::to_value(lines).unwrap(),
+        doc["expected"]["lines"]
+    );
+    assert!(
+        values
+            .keys()
+            .all(|key| !LEGACY_KEYS.contains(&key.as_str()))
+    );
 }
 
 #[test]
@@ -117,7 +127,10 @@ fn pins_are_ordered_and_filtered_by_known_lines() {
     let doc = json!({"z": "a", "2": "b", "10": "missing", "": "a", "bad": "missing"});
     let ids: HashSet<String> = ["a", "b"].into_iter().map(str::to_string).collect();
     let pins = normalize_pins(Some(&doc), &ids);
-    let got: Vec<(&str, &str)> = pins.iter().map(|p| (p.path.as_str(), p.line_id.as_str())).collect();
+    let got: Vec<(&str, &str)> = pins
+        .iter()
+        .map(|p| (p.path.as_str(), p.line_id.as_str()))
+        .collect();
     assert_eq!(got, vec![("2", "b"), ("z", "a")]);
 }
 
@@ -137,4 +150,3 @@ fn invalid_pin_objects_are_dropped() {
     let ids: HashSet<String> = ["a1".to_string()].into_iter().collect();
     assert!(normalize_pins(Some(&doc), &ids).is_empty());
 }
-

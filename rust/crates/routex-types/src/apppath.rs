@@ -27,12 +27,17 @@ fn is_version(text: &str) -> bool {
 }
 
 fn version_folder(segment: &str, rules: Rules) -> Option<(String, String)> {
-    if let Some(prefix) = segment.get(0..4).filter(|prefix| prefix.eq_ignore_ascii_case("app-")) {
-        if is_version(&segment[4..]) {
-            return Some((prefix.to_string(), String::new()));
-        }
+    if let Some(prefix) = segment
+        .get(0..4)
+        .filter(|prefix| prefix.eq_ignore_ascii_case("app-"))
+        && is_version(&segment[4..])
+    {
+        return Some((prefix.to_string(), String::new()));
     }
-    if segment.len() >= 2 && matches!(segment.as_bytes()[0], b'v' | b'V') && is_version(&segment[1..]) {
+    if segment.len() >= 2
+        && matches!(segment.as_bytes()[0], b'v' | b'V')
+        && is_version(&segment[1..])
+    {
         return Some((segment[..1].to_string(), String::new()));
     }
     if is_version(segment) {
@@ -67,7 +72,10 @@ fn version_folder(segment: &str, rules: Rules) -> Option<(String, String)> {
     if publisher.is_empty() || publisher.contains('_') {
         return None;
     }
-    if !["x64", "x86", "arm64", "arm", "neutral"].iter().any(|a| arch.eq_ignore_ascii_case(a)) {
+    if !["x64", "x86", "arm64", "arm", "neutral"]
+        .iter()
+        .any(|a| arch.eq_ignore_ascii_case(a))
+    {
         return None;
     }
     Some((format!("{name}_"), suffix.to_string()))
@@ -82,11 +90,9 @@ pub fn normalize(path: &str, rules: Rules) -> String {
     let mut out = Vec::with_capacity(segments.len());
     for (i, segment) in segments.iter().enumerate() {
         let variable = i + 1 < segments.len();
-        if variable {
-            if let Some((before, after)) = version_folder(segment, rules) {
-                out.push(format!("{before}*{after}"));
-                continue;
-            }
+        if variable && let Some((before, after)) = version_folder(segment, rules) {
+            out.push(format!("{before}*{after}"));
+            continue;
         }
         out.push((*segment).to_string());
     }

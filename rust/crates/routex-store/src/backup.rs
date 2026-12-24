@@ -2,8 +2,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 
-use serde::de::{self, MapAccess, Visitor};
 use serde::Deserialize;
+use serde::de::{self, MapAccess, Visitor};
 use serde_json::value::RawValue;
 
 use crate::atomic::{now_ms_or_default, write_private_file};
@@ -98,11 +98,22 @@ pub fn parse_object(data: &[u8]) -> Result<BTreeMap<String, String>, String> {
 pub fn corrupt_name(path: &Path, options: &Options) -> PathBuf {
     let now = now_ms_or_default(options);
     let stamp = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(now)
-        .unwrap_or_else(|| chrono::DateTime::<chrono::Utc>::from_timestamp_millis(0).expect("epoch"))
+        .unwrap_or_else(|| {
+            chrono::DateTime::<chrono::Utc>::from_timestamp_millis(0).expect("epoch")
+        })
         .format("%Y-%m-%dT%H-%M-%S-%3fZ")
         .to_string();
-    let id = options.id.as_ref().map(|source| source()).unwrap_or_else(crate::default_id);
-    PathBuf::from(format!("{}.corrupt-{}-{}", path.to_string_lossy(), stamp, id))
+    let id = options
+        .id
+        .as_ref()
+        .map(|source| source())
+        .unwrap_or_else(crate::default_id);
+    PathBuf::from(format!(
+        "{}.corrupt-{}-{}",
+        path.to_string_lossy(),
+        stamp,
+        id
+    ))
 }
 
 /// Saves the exact corrupt bytes and returns the chosen copy path.

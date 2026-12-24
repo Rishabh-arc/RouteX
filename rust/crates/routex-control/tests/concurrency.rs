@@ -2,10 +2,10 @@ mod common;
 
 use std::sync::Arc;
 
-use common::{body, core_with, seeded_store, FakeEngine};
+use common::{FakeEngine, body, core_with, seeded_store};
 use routex_control::Core;
 use routex_store::Store;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[test]
 fn concurrent_line_order_and_settings_calls_all_survive() {
@@ -22,7 +22,9 @@ fn concurrent_line_order_and_settings_calls_all_survive() {
     for index in 0..8 {
         let core: Arc<Core> = core.clone();
         handles.push(std::thread::spawn(move || {
-            let runtime = tokio::runtime::Builder::new_current_thread().build().unwrap();
+            let runtime = tokio::runtime::Builder::new_current_thread()
+                .build()
+                .unwrap();
             if index % 2 == 0 {
                 let ids = if index % 4 == 0 {
                     json!(["c3", "b2", "a1"])
@@ -46,11 +48,16 @@ fn concurrent_line_order_and_settings_calls_all_survive() {
     for handle in handles {
         handle.join().unwrap();
     }
-    let _: Value = core.action_sync("GET", "/api/state", Default::default()).unwrap();
+    let _: Value = core
+        .action_sync("GET", "/api/state", Default::default())
+        .unwrap();
     let reloaded = Store::open(&path, Default::default()).unwrap();
     let lines = reloaded.values()["lines"].as_array().unwrap();
     assert_eq!(lines.len(), 3);
-    let ids: Vec<&str> = lines.iter().map(|line| line["id"].as_str().unwrap()).collect();
+    let ids: Vec<&str> = lines
+        .iter()
+        .map(|line| line["id"].as_str().unwrap())
+        .collect();
     let ids_set: std::collections::HashSet<&str> = ids.iter().copied().collect();
     assert_eq!(ids_set, ["a1", "b2", "c3"].into_iter().collect());
     assert_eq!(reloaded.values()["theme"], "dark");

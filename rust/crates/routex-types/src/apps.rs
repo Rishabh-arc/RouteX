@@ -124,7 +124,11 @@ pub fn object_keys(order: &[String]) -> Vec<String> {
         }
     }
     indexed.sort_by_key(|(index, _)| *index);
-    indexed.into_iter().map(|(_, key)| key).chain(other).collect()
+    indexed
+        .into_iter()
+        .map(|(_, key)| key)
+        .chain(other)
+        .collect()
 }
 
 /// Parses an ordered appLines object and drops pins for unknown line IDs.
@@ -165,7 +169,10 @@ pub fn normalized_pin_order(pins: &[Pin]) -> Vec<Pin> {
         }
         result.insert(key, pin.clone());
     }
-    order.iter().filter_map(|key| result.get(key).cloned()).collect()
+    order
+        .iter()
+        .filter_map(|key| result.get(key).cloned())
+        .collect()
 }
 
 pub fn order_keys_by_index(order: &[String]) -> Vec<String> {

@@ -27,8 +27,16 @@ fn every_fixture_has_input_and_expected() {
         let value: Value = serde_json::from_str(&text)
             .unwrap_or_else(|err| panic!("{} is not JSON: {err}", path.display()));
         assert!(value.is_object(), "{} is not a JSON object", path.display());
-        assert!(value.get("input").is_some(), "{} has no input", path.display());
-        assert!(value.get("expected").is_some(), "{} has no expected", path.display());
+        assert!(
+            value.get("input").is_some(),
+            "{} has no input",
+            path.display()
+        );
+        assert!(
+            value.get("expected").is_some(),
+            "{} has no expected",
+            path.display()
+        );
     }
 }
 

@@ -11,5 +11,5 @@ pub mod state;
 pub use auth::Auth;
 pub use core::{Core, Engine, EngineRevision, Options, Snapshot};
 pub use error::{ActionError, ClientError, ControlError};
-pub use http::{router, Assets};
+pub use http::{Assets, router};
 pub use remote::RemoteEngine;

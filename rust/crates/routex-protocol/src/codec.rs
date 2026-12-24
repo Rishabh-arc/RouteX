@@ -190,17 +190,16 @@ fn validate_request(request: &Request) -> Result<(), ProtocolError> {
             return Err(ProtocolError::new("invalid request fields"));
         }
     }
-    if let Some(proxy_test) = &request.proxy_test {
-        if proxy_test.line.protocol.len() > 16
+    if let Some(proxy_test) = &request.proxy_test
+        && (proxy_test.line.protocol.len() > 16
             || proxy_test.line.server.len() > 256
             || proxy_test.line.server_name.len() > 256
             || proxy_test.line.carrier.len() > 64
             || proxy_test.username.len() > 255
             || proxy_test.password.len() > 255
-            || proxy_test.target.len() > 256
-        {
-            return Err(ProtocolError::new("invalid request fields"));
-        }
+            || proxy_test.target.len() > 256)
+    {
+        return Err(ProtocolError::new("invalid request fields"));
     }
     Ok(())
 }
@@ -240,7 +239,9 @@ pub fn encode_reply(reply: &Reply) -> Result<Vec<u8>, ProtocolError> {
     let mut bytes = serde_json::to_vec(reply)?;
     bytes.push(b'\n');
     if bytes.len() > MESSAGE_LIMIT {
-        return Err(ProtocolError::new("reply exceeds 1 MiB; narrow the request"));
+        return Err(ProtocolError::new(
+            "reply exceeds 1 MiB; narrow the request",
+        ));
     }
     Ok(bytes)
 }

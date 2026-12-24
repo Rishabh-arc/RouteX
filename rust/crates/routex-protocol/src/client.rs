@@ -8,7 +8,7 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use crate::codec::{
-    decode_reply, encode_request, ProtocolError, Reply, Request, MESSAGE_LIMIT, OUTSTANDING,
+    MESSAGE_LIMIT, OUTSTANDING, ProtocolError, Reply, Request, decode_reply, encode_request,
 };
 
 pub type EventHandler = Arc<dyn Fn(&[u8]) + Send + Sync>;
@@ -76,10 +76,10 @@ impl RpcClient {
                             }
                         }
                         Ok(None) => {
-                            if let Ok(mut slot) = reader_error.lock() {
-                                if slot.is_none() {
-                                    *slot = Some("IPC: engine connection closed".to_string());
-                                }
+                            if let Ok(mut slot) = reader_error.lock()
+                                && slot.is_none()
+                            {
+                                *slot = Some("IPC: engine connection closed".to_string());
                             }
                             break;
                         }
@@ -108,7 +108,10 @@ impl RpcClient {
         })
     }
 
-    pub fn from_tcp(stream: TcpStream, on_event: Option<EventHandler>) -> Result<Arc<Self>, ProtocolError> {
+    pub fn from_tcp(
+        stream: TcpStream,
+        on_event: Option<EventHandler>,
+    ) -> Result<Arc<Self>, ProtocolError> {
         let reader = stream.try_clone()?;
         Ok(Self::new(Box::new(reader), Box::new(stream), on_event))
     }
@@ -134,14 +137,20 @@ impl RpcClient {
         }
         let (sender, receiver) = mpsc::sync_channel(1);
         {
-            let mut map = self.pending.lock().map_err(|_| ProtocolError::new("IPC: pending lock"))?;
+            let mut map = self
+                .pending
+                .lock()
+                .map_err(|_| ProtocolError::new("IPC: pending lock"))?;
             if map.len() >= OUTSTANDING {
                 return Err(ProtocolError::new("IPC: too many outstanding requests"));
             }
             map.insert(id.clone(), sender);
         }
         let write_result = {
-            let mut writer = self.writer.lock().map_err(|_| ProtocolError::new("IPC: writer lock"))?;
+            let mut writer = self
+                .writer
+                .lock()
+                .map_err(|_| ProtocolError::new("IPC: writer lock"))?;
             writer.write_all(&frame).and_then(|_| writer.flush())
         };
         if let Err(err) = write_result {
@@ -193,10 +202,10 @@ impl RpcClient {
 impl Drop for RpcClient {
     fn drop(&mut self) {
         self.closed.store(true, Ordering::SeqCst);
-        if let Ok(mut handle) = self.reader.lock() {
-            if let Some(handle) = handle.take() {
-                drop(handle);
-            }
+        if let Ok(mut handle) = self.reader.lock()
+            && let Some(handle) = handle.take()
+        {
+            drop(handle);
         }
     }
 }
@@ -223,4 +232,3 @@ fn read_frame(reader: &mut impl BufRead) -> Result<Option<Vec<u8>>, ProtocolErro
         }
     }
 }
-

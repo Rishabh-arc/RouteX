@@ -8,10 +8,10 @@ use routex_domain::policy::{AppPlaces, Policy, PolicyLimit};
 use routex_domain::usage::Zone;
 use routex_store::Store;
 use routex_types::apps::Pins;
-use routex_types::lines::{normalize_lines, Line};
-use routex_types::shares::{shares_from_weights, Share, Shares};
+use routex_types::lines::{Line, normalize_lines};
+use routex_types::shares::{Share, Shares, shares_from_weights};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::error::{ActionError, ControlError};
@@ -40,7 +40,11 @@ pub struct Snapshot {
 
 impl Snapshot {
     pub fn state(&self) -> &str {
-        if self.status.is_empty() { "off" } else { &self.status }
+        if self.status.is_empty() {
+            "off"
+        } else {
+            &self.status
+        }
     }
 }
 
@@ -191,11 +195,21 @@ impl Core {
         })
     }
 
-    pub async fn action(&self, method: &str, path: &str, body: Map<String, Value>) -> Result<Value, ActionError> {
+    pub async fn action(
+        &self,
+        method: &str,
+        path: &str,
+        body: Map<String, Value>,
+    ) -> Result<Value, ActionError> {
         crate::actions::action(self, method, path, body)
     }
 
-    pub fn action_sync(&self, method: &str, path: &str, body: Map<String, Value>) -> Result<Value, ActionError> {
+    pub fn action_sync(
+        &self,
+        method: &str,
+        path: &str,
+        body: Map<String, Value>,
+    ) -> Result<Value, ActionError> {
         crate::actions::action(self, method, path, body)
     }
 
@@ -215,7 +229,11 @@ impl Core {
     }
 
     pub fn snapshot(&self) -> Snapshot {
-        self.inner.lock().expect("control state lock").engine.snapshot()
+        self.inner
+            .lock()
+            .expect("control state lock")
+            .engine
+            .snapshot()
     }
 }
 
@@ -257,9 +275,16 @@ impl Inner {
             if app.path.is_empty() {
                 continue;
             }
-            let places: Vec<Place> = app.places.into_iter().filter(|place| ids.contains(&place.line)).collect();
+            let places: Vec<Place> = app
+                .places
+                .into_iter()
+                .filter(|place| ids.contains(&place.line))
+                .collect();
             if !places.is_empty() {
-                out.push(AppPlaces { path: app.path, places });
+                out.push(AppPlaces {
+                    path: app.path,
+                    places,
+                });
             }
         }
         out
@@ -286,7 +311,10 @@ impl Inner {
     }
 
     pub(crate) fn active_limits(&self) -> Vec<RawLimit> {
-        self.limits().into_iter().filter(|limit| !limit.off && !limit.path.is_empty()).collect()
+        self.limits()
+            .into_iter()
+            .filter(|limit| !limit.off && !limit.path.is_empty())
+            .collect()
     }
 
     pub(crate) fn combine_mode(&self) -> String {
@@ -368,7 +396,12 @@ pub(crate) fn build_policy(inner: &Inner) -> Policy {
     let limits: Vec<PolicyLimit> = inner
         .active_limits()
         .into_iter()
-        .map(|limit| PolicyLimit { path: limit.path, down: limit.down, up: limit.up, off: false })
+        .map(|limit| PolicyLimit {
+            path: limit.path,
+            down: limit.down,
+            up: limit.up,
+            off: false,
+        })
         .collect();
     let combine = inner.values().get("combine").and_then(Value::as_bool) == Some(true);
     let mode = inner.combine_mode();
@@ -385,10 +418,21 @@ pub(crate) fn build_policy(inner: &Inner) -> Policy {
             }
         }
         let computed = shares_from_weights(
-            &sharing.iter().map(|line| (*line).clone()).collect::<Vec<_>>(),
+            &sharing
+                .iter()
+                .map(|line| (*line).clone())
+                .collect::<Vec<_>>(),
             &weights,
         );
-        Shares(computed.into_iter().map(|share| Share { id: share.id, value: share.value }).collect())
+        Shares(
+            computed
+                .into_iter()
+                .map(|share| Share {
+                    id: share.id,
+                    value: share.value,
+                })
+                .collect(),
+        )
     } else {
         Shares::default()
     };
@@ -432,7 +476,10 @@ pub(crate) fn apply_policy_locked(inner: &mut Inner) -> Result<(), ControlError>
     if snapshot.state() == "on"
         && snapshot.applied_revision != 0
         && snapshot.policy == policy
-        && inner.pending_revision.as_ref().is_none_or(|pending| pending.policy == policy)
+        && inner
+            .pending_revision
+            .as_ref()
+            .is_none_or(|pending| pending.policy == policy)
     {
         return Ok(());
     }
@@ -473,7 +520,11 @@ pub(crate) fn app_key(path: &str) -> String {
     routex_types::apppath::app_key(path)
 }
 
-pub(crate) fn clean_line_label(raw: Option<&Value>, fallback: &str, existing: &[Line]) -> Result<String, ActionError> {
+pub(crate) fn clean_line_label(
+    raw: Option<&Value>,
+    fallback: &str,
+    existing: &[Line],
+) -> Result<String, ActionError> {
     let text = match raw {
         Some(Value::String(text)) => text.trim().to_string(),
         None | Some(Value::Null) => String::new(),
@@ -483,13 +534,18 @@ pub(crate) fn clean_line_label(raw: Option<&Value>, fallback: &str, existing: &[
         return Ok(unique_label(fallback, existing));
     }
     if text.encode_utf16().count() > 40 {
-        return Err(ActionError::client("Give the line a name of up to 40 characters."));
+        return Err(ActionError::client(
+            "Give the line a name of up to 40 characters.",
+        ));
     }
     Ok(text)
 }
 
 pub(crate) fn unique_label(base: &str, existing: &[Line]) -> String {
-    let labels: HashSet<String> = existing.iter().map(|line| line.label.to_lowercase()).collect();
+    let labels: HashSet<String> = existing
+        .iter()
+        .map(|line| line.label.to_lowercase())
+        .collect();
     if !labels.contains(&base.to_lowercase()) {
         return base.to_string();
     }
@@ -501,4 +557,3 @@ pub(crate) fn unique_label(base: &str, existing: &[Line]) -> String {
     }
     base.to_string()
 }
-

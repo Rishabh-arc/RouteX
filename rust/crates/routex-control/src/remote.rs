@@ -8,16 +8,14 @@ use routex_domain::limits::{AppLimit, MIN_APP_LIMIT};
 use routex_domain::places::Place;
 use routex_domain::policy::{Config, Policy, PolicyLine, ProxyLine, Revision};
 use routex_protocol::{ProxyCredential, ProxyTestSpec, Reply, Request, RpcClient, Selector};
-use routex_types::apppath::{normalize, Rules};
+use routex_types::apppath::{Rules, normalize};
 use serde_json::Value;
 
 use crate::core::{Engine, EngineRevision, Snapshot};
 use crate::error::ControlError;
 
 pub type Dialer = Arc<
-    dyn Fn() -> Result<(Box<dyn Read + Send>, Box<dyn Write + Send>), ControlError>
-        + Send
-        + Sync,
+    dyn Fn() -> Result<(Box<dyn Read + Send>, Box<dyn Write + Send>), ControlError> + Send + Sync,
 >;
 
 struct RemoteState {
@@ -54,10 +52,7 @@ impl RemoteEngine {
         })
     }
 
-    pub fn from_parts(
-        reader: Box<dyn Read + Send>,
-        writer: Box<dyn Write + Send>,
-    ) -> Arc<Self> {
+    pub fn from_parts(reader: Box<dyn Read + Send>, writer: Box<dyn Write + Send>) -> Arc<Self> {
         let parts = Mutex::new(Some((reader, writer)));
         let dialer: Dialer = Arc::new(move || {
             parts
@@ -83,11 +78,15 @@ impl RemoteEngine {
     }
 
     fn lock_rpc(&self) -> Result<std::sync::MutexGuard<'_, Option<Arc<RpcClient>>>, ControlError> {
-        self.rpc.lock().map_err(|_| ControlError::message("remote engine lock"))
+        self.rpc
+            .lock()
+            .map_err(|_| ControlError::message("remote engine lock"))
     }
 
     fn lock_state(&self) -> Result<std::sync::MutexGuard<'_, RemoteState>, ControlError> {
-        self.state.lock().map_err(|_| ControlError::message("remote engine state lock"))
+        self.state
+            .lock()
+            .map_err(|_| ControlError::message("remote engine state lock"))
     }
 
     /// Connects, performs the hello/version and attach handshake, and stores
@@ -99,19 +98,21 @@ impl RemoteEngine {
         }
         let (reader, writer) = (self.dialer)()?;
         let rpc = RpcClient::new(reader, writer, None);
-        let mut hello = Request::default();
-        hello.method = "hello".to_string();
+        let mut hello = Request {
+            method: "hello".to_string(),
+            ..Default::default()
+        };
         let reply = rpc
             .call_with_timeout(&mut hello, Duration::from_secs(25))
             .map_err(|err| ControlError::Engine(err.to_string()))?;
         let result = &reply.result;
         let version = result.get("version").and_then(Value::as_str).unwrap_or("");
-        if let Some(expected) = &self.expected_version {
-            if version != expected {
-                return Err(ControlError::Engine(format!(
-                    "engine version {version:?} is incompatible with Control {expected:?}"
-                )));
-            }
+        if let Some(expected) = &self.expected_version
+            && version != expected
+        {
+            return Err(ControlError::Engine(format!(
+                "engine version {version:?} is incompatible with Control {expected:?}"
+            )));
         }
         let instance = result
             .get("engineInstanceId")
@@ -119,22 +120,32 @@ impl RemoteEngine {
             .unwrap_or("")
             .to_string();
         if instance.is_empty() {
-            return Err(ControlError::Engine("engine returned no instance id".to_string()));
+            return Err(ControlError::Engine(
+                "engine returned no instance id".to_string(),
+            ));
         }
         let status_value = result.get("status").cloned().unwrap_or(Value::Null);
         let mut snapshot = snapshot_from_status(&status_value, &instance);
         snapshot.instance = instance.clone();
 
-        let mut attach = Request::default();
-        attach.method = "attach".to_string();
-        attach.engine_instance_id = instance.clone();
-        attach.epoch = 0;
+        let mut attach = Request {
+            method: "attach".to_string(),
+            engine_instance_id: instance.clone(),
+            epoch: 0,
+            ..Default::default()
+        };
         let reply = rpc
             .call_with_timeout(&mut attach, Duration::from_secs(25))
             .map_err(|err| ControlError::Engine(err.to_string()))?;
-        let epoch = reply.result.get("epoch").and_then(Value::as_u64).unwrap_or(0);
+        let epoch = reply
+            .result
+            .get("epoch")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
         if epoch == 0 {
-            return Err(ControlError::Engine("engine returned a zero epoch".to_string()));
+            return Err(ControlError::Engine(
+                "engine returned a zero epoch".to_string(),
+            ));
         }
         {
             let mut slot = self.lock_rpc()?;
@@ -150,7 +161,9 @@ impl RemoteEngine {
     fn attached(&self) -> Result<(Arc<RpcClient>, String, u64), ControlError> {
         let rpc = self.lock_rpc()?.clone();
         let Some(rpc) = rpc else {
-            return Err(ControlError::Engine("engine service is not attached".to_string()));
+            return Err(ControlError::Engine(
+                "engine service is not attached".to_string(),
+            ));
         };
         let state = self.lock_state()?;
         Ok((rpc, state.instance.clone(), state.epoch))
@@ -158,10 +171,12 @@ impl RemoteEngine {
 
     fn call(&self, method: &str, fill: impl FnOnce(&mut Request)) -> Result<Value, ControlError> {
         let (rpc, instance, epoch) = self.attached()?;
-        let mut request = Request::default();
-        request.method = method.to_string();
-        request.engine_instance_id = instance;
-        request.epoch = epoch;
+        let mut request = Request {
+            method: method.to_string(),
+            engine_instance_id: instance,
+            epoch,
+            ..Default::default()
+        };
         fill(&mut request);
         let reply: Reply = rpc
             .call_with_timeout(&mut request, Duration::from_secs(25))
@@ -174,18 +189,26 @@ impl RemoteEngine {
         let (rpc, instance, epoch) = self.attached()?;
         let running = self.snapshot().state() == "on";
         let method = if running { "apply" } else { "start" };
-        let mut request = Request::default();
-        request.method = method.to_string();
-        request.engine_instance_id = instance.clone();
-        request.epoch = epoch;
-        request.revision = Some(native.clone());
+        let mut request = Request {
+            method: method.to_string(),
+            engine_instance_id: instance.clone(),
+            epoch,
+            revision: Some(native.clone()),
+            ..Default::default()
+        };
         let reply = rpc
             .call_with_timeout(&mut request, Duration::from_secs(25))
             .map_err(|err| ControlError::Engine(err.to_string()))?;
         let acked_number = reply.result.get("n").and_then(Value::as_u64).unwrap_or(0);
-        let acked_hash = reply.result.get("hash").and_then(Value::as_str).unwrap_or("");
+        let acked_hash = reply
+            .result
+            .get("hash")
+            .and_then(Value::as_str)
+            .unwrap_or("");
         if acked_number != native.number || acked_hash != native.hash {
-            return Err(ControlError::Engine("engine acknowledged a different revision".to_string()));
+            return Err(ControlError::Engine(
+                "engine acknowledged a different revision".to_string(),
+            ));
         }
         let mut state = self.lock_state()?;
         state.snapshot.status = "on".to_string();
@@ -297,7 +320,9 @@ impl RemoteEngine {
 
 impl Engine for RemoteEngine {
     fn snapshot(&self) -> Snapshot {
-        self.lock_state().map(|state| state.snapshot.clone()).unwrap_or_default()
+        self.lock_state()
+            .map(|state| state.snapshot.clone())
+            .unwrap_or_default()
     }
 
     fn attach(&self) -> Result<(), ControlError> {
@@ -328,15 +353,19 @@ impl Engine for RemoteEngine {
             let state = self.lock_state()?;
             (state.instance.clone(), state.epoch)
         };
-        let mut request = Request::default();
-        request.method = "stop".to_string();
-        request.engine_instance_id = instance;
-        request.epoch = epoch;
+        let mut request = Request {
+            method: "stop".to_string(),
+            engine_instance_id: instance,
+            epoch,
+            ..Default::default()
+        };
         let reply = rpc
             .call_with_timeout(&mut request, Duration::from_secs(25))
             .map_err(|err| ControlError::Engine(err.to_string()))?;
         if reply.result.as_bool() != Some(true) {
-            return Err(ControlError::Engine("engine did not acknowledge stop".to_string()));
+            return Err(ControlError::Engine(
+                "engine did not acknowledge stop".to_string(),
+            ));
         }
         let mut state = self.lock_state()?;
         state.snapshot.status = "off".to_string();
@@ -364,8 +393,15 @@ impl Engine for RemoteEngine {
 
 fn snapshot_from_status(status: &Value, fallback_instance: &str) -> Snapshot {
     let mut snapshot = Snapshot::default();
-    let state = status.get("status").and_then(Value::as_str).unwrap_or("off");
-    snapshot.status = if state.is_empty() { "off".to_string() } else { state.to_string() };
+    let state = status
+        .get("status")
+        .and_then(Value::as_str)
+        .unwrap_or("off");
+    snapshot.status = if state.is_empty() {
+        "off".to_string()
+    } else {
+        state.to_string()
+    };
     snapshot.error = status
         .get("lastError")
         .and_then(Value::as_str)
@@ -378,7 +414,10 @@ fn snapshot_from_status(status: &Value, fallback_instance: &str) -> Snapshot {
         .filter(|instance| !instance.is_empty())
         .unwrap_or(fallback_instance)
         .to_string();
-    if let Some(applied) = status.get("appliedRevision").filter(|value| !value.is_null()) {
+    if let Some(applied) = status
+        .get("appliedRevision")
+        .filter(|value| !value.is_null())
+    {
         snapshot.applied_revision = applied.get("n").and_then(Value::as_u64).unwrap_or(0);
         snapshot.applied_hash = applied
             .get("hash")
@@ -390,7 +429,11 @@ fn snapshot_from_status(status: &Value, fallback_instance: &str) -> Snapshot {
 }
 
 fn app_rules() -> Rules {
-    if cfg!(windows) { Rules::Windows } else { Rules::Linux }
+    if cfg!(windows) {
+        Rules::Windows
+    } else {
+        Rules::Linux
+    }
 }
 
 fn identity(path: &str) -> Option<String> {
@@ -398,13 +441,21 @@ fn identity(path: &str) -> Option<String> {
         return None;
     }
     let id = normalize(path, app_rules());
-    if id.is_empty() || id.len() > 512 { None } else { Some(id) }
+    if id.is_empty() || id.len() > 512 {
+        None
+    } else {
+        Some(id)
+    }
 }
 
 fn protocol_revision(revision: &EngineRevision) -> Result<Revision, ControlError> {
     let config = config_from_policy(&revision.policy)?;
     let hash = routex_domain::policy::hash(&config);
-    Ok(Revision { number: revision.number, hash, config })
+    Ok(Revision {
+        number: revision.number,
+        hash,
+        config,
+    })
 }
 
 fn config_from_policy(policy: &Policy) -> Result<Config, ControlError> {
@@ -444,13 +495,17 @@ fn config_from_policy(policy: &Policy) -> Result<Config, ControlError> {
     }
     for line in &policy.lines {
         if line.id.is_empty() {
-            return Err(ControlError::message(format!("line {:?} has no id", line.id)));
+            return Err(ControlError::message(format!(
+                "line {:?} has no id",
+                line.id
+            )));
         }
         if let Some(proxy) = &line.proxy {
             let mut carrier = proxy.carrier.clone();
-            if carrier.is_empty() || carrier == "main" {
-                carrier = main_carrier.clone();
-            } else if carrier != "local" && !non_proxy.contains(&carrier) {
+            if carrier.is_empty()
+                || carrier == "main"
+                || (carrier != "local" && !non_proxy.contains(&carrier))
+            {
                 carrier = main_carrier.clone();
             }
             known.insert(line.id.clone());
@@ -496,7 +551,9 @@ fn config_from_policy(policy: &Policy) -> Result<Config, ControlError> {
     }
     let mut total_places = 0usize;
     for app in &policy.places {
-        let Some(id) = identity(&app.path) else { continue };
+        let Some(id) = identity(&app.path) else {
+            continue;
+        };
         let mut kept: Vec<Place> = Vec::new();
         for place in &app.places {
             if !known.contains(&place.line) {
@@ -522,16 +579,21 @@ fn config_from_policy(policy: &Policy) -> Result<Config, ControlError> {
     }
     let mut cut_seen = HashSet::new();
     for path in &policy.blocked_apps {
-        if let Some(id) = identity(path) {
-            if cut_seen.insert(id.clone()) {
-                config.blocked_apps.push(id);
-            }
+        if let Some(id) = identity(path)
+            && cut_seen.insert(id.clone())
+        {
+            config.blocked_apps.push(id);
         }
     }
     for limit in &policy.limits {
-        let Some(id) = identity(&limit.path) else { continue };
+        let Some(id) = identity(&limit.path) else {
+            continue;
+        };
         let valid = |rate: i64| if rate < MIN_APP_LIMIT { 0 } else { rate };
-        let ack = AppLimit { down: valid(limit.down), up: valid(limit.up) };
+        let ack = AppLimit {
+            down: valid(limit.down),
+            up: valid(limit.up),
+        };
         if ack.down == 0 && ack.up == 0 {
             continue;
         }
@@ -554,7 +616,9 @@ fn config_from_policy(policy: &Policy) -> Result<Config, ControlError> {
             && share.value > 0.0
             && share.value.is_finite()
         {
-            config.shares.insert(share.id.clone(), (share.value * 1_000_000.0).round() as u64);
+            config
+                .shares
+                .insert(share.id.clone(), (share.value * 1_000_000.0).round() as u64);
         }
     }
     for (lane, target) in &policy.lanes {

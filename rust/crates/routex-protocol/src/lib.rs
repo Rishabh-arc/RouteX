@@ -3,6 +3,6 @@ pub mod codec;
 
 pub use client::{EventHandler, RpcClient};
 pub use codec::{
-    decode_reply, decode_request, encode_reply, encode_request, ProtocolError, ProxyCredential,
-    ProxyTestLine, ProxyTestSpec, Reply, Request, Selector, MESSAGE_LIMIT, OUTSTANDING,
+    MESSAGE_LIMIT, OUTSTANDING, ProtocolError, ProxyCredential, ProxyTestLine, ProxyTestSpec,
+    Reply, Request, Selector, decode_reply, decode_request, encode_reply, encode_request,
 };

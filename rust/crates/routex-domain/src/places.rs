@@ -20,17 +20,24 @@ pub struct IpPrefix {
 
 impl IpPrefix {
     pub fn parse(text: &str) -> Result<Self, String> {
-        let (addr_text, bits_text) = text.rsplit_once('/').ok_or_else(|| "missing prefix length".to_string())?;
+        let (addr_text, bits_text) = text
+            .rsplit_once('/')
+            .ok_or_else(|| "missing prefix length".to_string())?;
         let addr = IpAddr::from_str(addr_text).map_err(|_| "invalid prefix address".to_string())?;
         if bits_text.is_empty() || !bits_text.bytes().all(|b| b.is_ascii_digit()) {
             return Err("invalid prefix length".to_string());
         }
-        let bits: u16 = bits_text.parse().map_err(|_| "invalid prefix length".to_string())?;
+        let bits: u16 = bits_text
+            .parse()
+            .map_err(|_| "invalid prefix length".to_string())?;
         let max = if addr.is_ipv4() { 32 } else { 128 };
         if bits > max {
             return Err("prefix length out of range".to_string());
         }
-        Ok(Self { addr, bits: bits as u8 })
+        Ok(Self {
+            addr,
+            bits: bits as u8,
+        })
     }
 
     pub fn max_bits(&self) -> u8 {
@@ -55,22 +62,41 @@ impl IpPrefix {
         let addr = match self.addr {
             IpAddr::V4(v4) => {
                 let n = u32::from(v4);
-                let mask = if self.bits == 0 { 0 } else if self.bits >= 32 { u32::MAX } else { u32::MAX << (32 - self.bits) };
+                let mask = if self.bits == 0 {
+                    0
+                } else if self.bits >= 32 {
+                    u32::MAX
+                } else {
+                    u32::MAX << (32 - self.bits)
+                };
                 IpAddr::V4((n & mask).into())
             }
             IpAddr::V6(v6) => {
                 let n = u128::from(v6);
-                let mask = if self.bits == 0 { 0 } else if self.bits >= 128 { u128::MAX } else { u128::MAX << (128 - self.bits) };
+                let mask = if self.bits == 0 {
+                    0
+                } else if self.bits >= 128 {
+                    u128::MAX
+                } else {
+                    u128::MAX << (128 - self.bits)
+                };
                 IpAddr::V6((n & mask).into())
             }
         };
-        Self { addr, bits: self.bits }
+        Self {
+            addr,
+            bits: self.bits,
+        }
     }
 
     pub fn contains(&self, addr: IpAddr) -> bool {
         match (self.addr, addr) {
-            (IpAddr::V4(net), IpAddr::V4(ip)) => mask_u32(u32::from(net), self.bits) == mask_u32(u32::from(ip), self.bits),
-            (IpAddr::V6(net), IpAddr::V6(ip)) => mask_u128(u128::from(net), self.bits) == mask_u128(u128::from(ip), self.bits),
+            (IpAddr::V4(net), IpAddr::V4(ip)) => {
+                mask_u32(u32::from(net), self.bits) == mask_u32(u32::from(ip), self.bits)
+            }
+            (IpAddr::V6(net), IpAddr::V6(ip)) => {
+                mask_u128(u128::from(net), self.bits) == mask_u128(u128::from(ip), self.bits)
+            }
             _ => false,
         }
     }
@@ -175,24 +201,24 @@ impl Places {
             Some((addr, port)) => (Some(unmap(addr)), port),
             None => (None, 0),
         };
-        if let Some(addr) = addr {
-            if let Some(place) = first_prefix(&self.addresses, addr, port) {
-                return Some(place);
-            }
+        if let Some(addr) = addr
+            && let Some(place) = first_prefix(&self.addresses, addr, port)
+        {
+            return Some(place);
         }
         let mut name = to.name.as_str();
         while !name.is_empty() {
-            if let Some(list) = self.names.get(name) {
-                if let Some(place) = first_port(list, port) {
-                    return Some(place);
-                }
+            if let Some(list) = self.names.get(name)
+                && let Some(place) = first_port(list, port)
+            {
+                return Some(place);
             }
             name = parent_name(name);
         }
-        if let Some(addr) = addr {
-            if let Some(place) = first_prefix(&self.ranges, addr, port) {
-                return Some(place);
-            }
+        if let Some(addr) = addr
+            && let Some(place) = first_prefix(&self.ranges, addr, port)
+        {
+            return Some(place);
         }
         first_port(&self.anywhere, port)
     }
@@ -213,7 +239,8 @@ fn unmap(addr: IpAddr) -> IpAddr {
 }
 
 fn first_prefix(list: &[Place], addr: IpAddr, port: u16) -> Option<&Place> {
-    list.iter().find(|place| place.prefix.is_some_and(|prefix| prefix.contains(addr)) && place.ports(port))
+    list.iter()
+        .find(|place| place.prefix.is_some_and(|prefix| prefix.contains(addr)) && place.ports(port))
 }
 
 fn first_port(list: &[Place], port: u16) -> Option<&Place> {
@@ -229,7 +256,11 @@ fn parent_name(name: &str) -> &str {
 
 fn by_ports(a: &Place, b: &Place) -> Ordering {
     if a.has_ports() != b.has_ports() {
-        return if a.has_ports() { Ordering::Less } else { Ordering::Greater };
+        return if a.has_ports() {
+            Ordering::Less
+        } else {
+            Ordering::Greater
+        };
     }
     a.port_width().cmp(&b.port_width())
 }
@@ -322,7 +353,11 @@ pub fn compile_places(
                 return Err(DomainError::new("duplicate place"));
             }
             if !place.name.is_empty() {
-                compiled.names.entry(place.name.clone()).or_default().push(place.clone());
+                compiled
+                    .names
+                    .entry(place.name.clone())
+                    .or_default()
+                    .push(place.clone());
                 named = true;
             } else if place.prefix.is_some_and(|prefix| prefix.is_single_ip()) {
                 compiled.addresses.push(place.clone());
@@ -340,7 +375,11 @@ pub fn compile_places(
             let a_bits = a.prefix.map(|p| p.bits).unwrap_or(0);
             let b_bits = b.prefix.map(|p| p.bits).unwrap_or(0);
             let width = b_bits.cmp(&a_bits);
-            if width != Ordering::Equal { width } else { by_ports(a, b) }
+            if width != Ordering::Equal {
+                width
+            } else {
+                by_ports(a, b)
+            }
         });
         compiled.anywhere.sort_by(by_ports);
         out.insert(app.clone(), compiled);

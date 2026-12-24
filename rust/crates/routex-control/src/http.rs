@@ -1,12 +1,14 @@
 use std::sync::Arc;
 
-use axum::body::{to_bytes, Body};
+use axum::Router;
+use axum::body::{Body, to_bytes};
 use axum::extract::State;
-use axum::http::header::{CACHE_CONTROL, CONTENT_SECURITY_POLICY, CONTENT_TYPE, ORIGIN, X_CONTENT_TYPE_OPTIONS};
+use axum::http::header::{
+    CACHE_CONTROL, CONTENT_SECURITY_POLICY, CONTENT_TYPE, ORIGIN, X_CONTENT_TYPE_OPTIONS,
+};
 use axum::http::{HeaderMap, HeaderValue, Method, Request, StatusCode};
 use axum::response::Response;
-use axum::Router;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::auth::Auth;
 use crate::core::Core;
@@ -60,7 +62,10 @@ fn json_response(status: StatusCode, value: Value) -> Response {
     let mut response = Response::new(Body::from(body));
     *response.status_mut() = status;
     let headers = response.headers_mut();
-    headers.insert(CONTENT_TYPE, HeaderValue::from_static("application/json; charset=utf-8"));
+    headers.insert(
+        CONTENT_TYPE,
+        HeaderValue::from_static("application/json; charset=utf-8"),
+    );
     headers.insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));
     response
 }
@@ -131,12 +136,17 @@ async fn handle(State(state): State<AppState>, request: Request<Body>) -> Respon
                 return json_response(
                     StatusCode::BAD_REQUEST,
                     json!({ "error": "Enter the six-digit code shown by RouteX." }),
-                )
+                );
             }
         };
         let code = serde_json::from_slice::<Value>(&bytes)
             .ok()
-            .and_then(|value| value.get("code").and_then(Value::as_str).map(str::to_string));
+            .and_then(|value| {
+                value
+                    .get("code")
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            });
         let Some(code) = code else {
             return json_response(
                 StatusCode::BAD_REQUEST,
@@ -149,7 +159,7 @@ async fn handle(State(state): State<AppState>, request: Request<Body>) -> Respon
                 return json_response(
                     StatusCode::UNAUTHORIZED,
                     json!({ "error": "The code is invalid or expired. Open RouteX again for a new code." }),
-                )
+                );
             }
         }
     }
@@ -177,7 +187,7 @@ async fn handle(State(state): State<AppState>, request: Request<Body>) -> Respon
                     return json_response(
                         StatusCode::BAD_REQUEST,
                         json!({ "error": "Request too large." }),
-                    )
+                    );
                 }
             };
             if bytes.len() > BODY_LIMIT {
@@ -193,7 +203,7 @@ async fn handle(State(state): State<AppState>, request: Request<Body>) -> Respon
                         return json_response(
                             StatusCode::BAD_REQUEST,
                             json!({ "error": "The request could not be read." }),
-                        )
+                        );
                     }
                 };
                 if value.is_null() {
@@ -229,7 +239,10 @@ async fn handle(State(state): State<AppState>, request: Request<Body>) -> Respon
     }
     let asset = match path.as_str() {
         "/" => Some(("text/html; charset=utf-8", state.assets.index.as_str())),
-        "/app.js" => Some(("text/javascript; charset=utf-8", state.assets.app_js.as_str())),
+        "/app.js" => Some((
+            "text/javascript; charset=utf-8",
+            state.assets.app_js.as_str(),
+        )),
         "/styles.css" => Some(("text/css; charset=utf-8", state.assets.styles_css.as_str())),
         "/favicon.svg" => Some(("image/svg+xml", state.assets.favicon_svg.as_str())),
         _ => None,
@@ -245,4 +258,3 @@ async fn handle(State(state): State<AppState>, request: Request<Body>) -> Respon
     headers.insert(X_CONTENT_TYPE_OPTIONS, HeaderValue::from_static("nosniff"));
     response
 }
-

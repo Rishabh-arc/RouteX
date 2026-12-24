@@ -129,10 +129,18 @@ pub fn shares_from_weights(lines: &[Line], weights: &Map<String, Value>) -> Vec<
     let mut result: Vec<Share> = lines
         .iter()
         .enumerate()
-        .map(|(i, line)| Share { id: line.id.clone(), value: counts[i] / 20.0 })
+        .map(|(i, line)| Share {
+            id: line.id.clone(),
+            value: counts[i] / 20.0,
+        })
         .collect();
     let ids: Vec<String> = result.iter().map(|share| share.id.clone()).collect();
     let ordered = object_keys(&ids);
-    result.sort_by_key(|share| ordered.iter().position(|id| id == &share.id).unwrap_or(usize::MAX));
+    result.sort_by_key(|share| {
+        ordered
+            .iter()
+            .position(|id| id == &share.id)
+            .unwrap_or(usize::MAX)
+    });
     result
 }

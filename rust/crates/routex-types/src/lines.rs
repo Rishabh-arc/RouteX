@@ -117,7 +117,10 @@ fn bool_pointer(value: Option<&Value>) -> Option<bool> {
 }
 
 fn is_id(value: &str) -> bool {
-    (1..=16).contains(&value.len()) && value.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+    (1..=16).contains(&value.len())
+        && value
+            .bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 fn utf16_slice(text: &str, limit: usize) -> String {
@@ -172,7 +175,11 @@ pub fn valid_server_name(raw: &str) -> Option<String> {
     if trimmed.is_empty() {
         return Some(String::new());
     }
-    if trimmed.len() > 253 || trimmed.chars().any(|r| (r as u32) <= 0x20 || r as u32 == 0x7f) {
+    if trimmed.len() > 253
+        || trimmed
+            .chars()
+            .any(|r| (r as u32) <= 0x20 || r as u32 == 0x7f)
+    {
         return None;
     }
     Some(trimmed.to_string())
@@ -197,12 +204,12 @@ pub fn valid_proxy_spec(value: &Value) -> Option<Proxy> {
         return None;
     }
     let mut credentials_rev = 0u64;
-    if let Some(rev) = map.get("credentialsRev") {
-        if js::finite(rev) {
-            let n = js::number(rev);
-            if n > 0.0 {
-                credentials_rev = n.trunc() as u64;
-            }
+    if let Some(rev) = map.get("credentialsRev")
+        && js::finite(rev)
+    {
+        let n = js::number(rev);
+        if n > 0.0 {
+            credentials_rev = n.trunc() as u64;
         }
     }
     Some(Proxy {
@@ -230,7 +237,11 @@ pub fn valid_cap(value: &Value) -> Option<Cap> {
     } else {
         n
     };
-    let mut cap = Cap { bytes: rounded, period: "day".to_string(), reset_day: 0 };
+    let mut cap = Cap {
+        bytes: rounded,
+        period: "day".to_string(),
+        reset_day: 0,
+    };
     if map.get("period").and_then(Value::as_str) != Some("day") {
         cap.period = "month".to_string();
         cap.reset_day = 1;
@@ -263,15 +274,15 @@ pub fn normalize_lines(value: Option<&Value>) -> Vec<Line> {
             continue;
         }
         let mut proxy = None;
-        if let Some(raw_proxy) = map.get("proxy") {
-            if !raw_proxy.is_null() {
-                proxy = valid_proxy_spec(raw_proxy);
-                if proxy.as_ref().is_none_or(|spec| spec.carrier == id) {
-                    continue;
-                }
-                if alias.is_empty() {
-                    alias = format!("proxy:{id}");
-                }
+        if let Some(raw_proxy) = map.get("proxy")
+            && !raw_proxy.is_null()
+        {
+            proxy = valid_proxy_spec(raw_proxy);
+            if proxy.as_ref().is_none_or(|spec| spec.carrier == id) {
+                continue;
+            }
+            if alias.is_empty() {
+                alias = format!("proxy:{id}");
             }
         }
         if alias.is_empty() {
@@ -280,7 +291,10 @@ pub fn normalize_lines(value: Option<&Value>) -> Vec<Line> {
         let vpn = map.get("vpn").and_then(Value::as_bool) == Some(true) && proxy.is_none();
         let trimmed_label = js::trim(get_text(map, "label"));
         let label = if trimmed_label.is_empty() {
-            proxy.as_ref().map(|p| p.server.clone()).unwrap_or_else(|| alias.clone())
+            proxy
+                .as_ref()
+                .map(|p| p.server.clone())
+                .unwrap_or_else(|| alias.clone())
         } else {
             utf16_slice(trimmed_label, 40)
         };
@@ -293,12 +307,12 @@ pub fn normalize_lines(value: Option<&Value>) -> Vec<Line> {
             None
         };
         let mut weight = 1.0;
-        if let Some(raw_weight) = map.get("weight") {
-            if js::finite(raw_weight) {
-                let n = js::number(raw_weight);
-                if n >= 0.0 {
-                    weight = n;
-                }
+        if let Some(raw_weight) = map.get("weight")
+            && js::finite(raw_weight)
+        {
+            let n = js::number(raw_weight);
+            if n >= 0.0 {
+                weight = n;
             }
         }
         let physical = !vpn && proxy.is_none();
@@ -399,7 +413,11 @@ fn build_migration(
     if !truth("mainAlias") && !truth("secondAlias") {
         return None;
     }
-    let mut migration = Migration { lines: Vec::new(), app_lines: Pins::default(), waiting_apps: Vec::new() };
+    let mut migration = Migration {
+        lines: Vec::new(),
+        app_lines: Pins::default(),
+        waiting_apps: Vec::new(),
+    };
     let mut next_id = |lines: &[MigratedLine]| loop {
         let id = new_id();
         if !lines.iter().any(|line| line.id == id) {
@@ -443,12 +461,13 @@ fn build_migration(
             weight: 1.0,
         });
     }
-    if let Some(paths) = values.get("cableApps").and_then(Value::as_array) {
-        if truth("mainAlias") && !migration.lines.is_empty() {
-            for path in paths {
-                let id = migration.lines[0].id.clone();
-                migration.app_lines.set(js::string(path), id);
-            }
+    if let Some(paths) = values.get("cableApps").and_then(Value::as_array)
+        && truth("mainAlias")
+        && !migration.lines.is_empty()
+    {
+        for path in paths {
+            let id = migration.lines[0].id.clone();
+            migration.app_lines.set(js::string(path), id);
         }
     }
     if let Some(paths) = values.get("secondApps").and_then(Value::as_array) {
@@ -457,7 +476,11 @@ fn build_migration(
                 continue;
             };
             if truth("secondAlias") {
-                let id = migration.lines.last().map(|line| line.id.clone()).unwrap_or_default();
+                let id = migration
+                    .lines
+                    .last()
+                    .map(|line| line.id.clone())
+                    .unwrap_or_default();
                 migration.app_lines.set(path, id);
             } else {
                 migration.waiting_apps.push(path.to_string());
@@ -466,4 +489,3 @@ fn build_migration(
     }
     Some(migration)
 }
-

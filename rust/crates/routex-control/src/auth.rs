@@ -19,7 +19,10 @@ impl Auth {
     }
 
     pub fn token(token: impl Into<String>) -> Self {
-        Self { token: Some(token.into()), pair: None }
+        Self {
+            token: Some(token.into()),
+            pair: None,
+        }
     }
 
     pub fn with_pair(mut self, handler: PairHandler) -> Self {

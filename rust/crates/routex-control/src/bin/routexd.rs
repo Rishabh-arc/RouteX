@@ -2,11 +2,11 @@ use std::sync::{Arc, Mutex};
 
 use routex_control::auth::Auth;
 use routex_control::core::{Engine, EngineRevision, Snapshot};
-use routex_control::http::{router, Assets};
+use routex_control::http::{Assets, router};
 use routex_control::{ControlError, Core, Options};
+use routex_domain::usage::Zone;
 use routex_store::{Options as StoreOptions, Store};
 use routex_types::lines::Line;
-use routex_domain::usage::Zone;
 use serde_json::Map;
 use tokio::sync::Notify;
 
@@ -23,7 +23,10 @@ impl DevEngine {
     fn new() -> Arc<Self> {
         Arc::new(Self {
             state: Mutex::new(DevState {
-                snapshot: Snapshot { status: "off".to_string(), ..Snapshot::default() },
+                snapshot: Snapshot {
+                    status: "off".to_string(),
+                    ..Snapshot::default()
+                },
             }),
         })
     }
@@ -77,7 +80,9 @@ impl Engine for DevEngine {
 
 fn installed_service(args: &[String]) -> bool {
     args.iter().any(|arg| arg == "--service")
-        || std::env::var("ROUTEX_SERVICE").map(|value| value == "1").unwrap_or(false)
+        || std::env::var("ROUTEX_SERVICE")
+            .map(|value| value == "1")
+            .unwrap_or(false)
 }
 
 fn parse_port(args: &[String]) -> u16 {
@@ -109,11 +114,16 @@ fn parse_settings_path(args: &[String]) -> std::path::PathBuf {
         }
         index += 1;
     }
-    std::env::temp_dir().join("routex-dev").join("settings.json")
+    std::env::temp_dir()
+        .join("routex-dev")
+        .join("settings.json")
 }
 
 fn seed_dev_store(store: &mut Store) {
-    if !store.values()["lines"].as_array().is_some_and(|lines| lines.is_empty()) {
+    if !store.values()["lines"]
+        .as_array()
+        .is_some_and(|lines| lines.is_empty())
+    {
         return;
     }
     let line = Line {
@@ -134,7 +144,10 @@ fn seed_dev_store(store: &mut Store) {
         extra: Map::new(),
     };
     let mut changes = Map::new();
-    changes.insert("lines".to_string(), serde_json::to_value(vec![line]).unwrap());
+    changes.insert(
+        "lines".to_string(),
+        serde_json::to_value(vec![line]).unwrap(),
+    );
     let _ = store.update(&changes);
 }
 

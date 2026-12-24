@@ -2,7 +2,7 @@ use std::io::Write;
 use std::path::Path;
 use std::time::Duration;
 
-use crate::{default_id, default_now_ms, default_sleep, Options, StoreError};
+use crate::{Options, StoreError, default_id, default_now_ms, default_sleep};
 
 fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     let mut options = std::fs::OpenOptions::new();
@@ -32,15 +32,19 @@ fn retryable(err: &std::io::Error) -> bool {
 }
 
 pub fn atomic_write(file: &Path, text: &[u8], options: &Options) -> Result<(), StoreError> {
-    let id = options.id.as_ref().map(|source| source()).unwrap_or_else(default_id);
+    let id = options
+        .id
+        .as_ref()
+        .map(|source| source())
+        .unwrap_or_else(default_id);
     let temp = format!("{}.{}.tmp", file.to_string_lossy(), id);
     let temp_path = Path::new(&temp);
     write_private(temp_path, text).map_err(|err| StoreError::new(err.to_string()))?;
-    if let Some(sync_file) = &options.sync_file {
-        if let Err(err) = sync_file(temp_path) {
-            let _ = std::fs::remove_file(temp_path);
-            return Err(StoreError::new(format!("sync {}: {err}", file.display())));
-        }
+    if let Some(sync_file) = &options.sync_file
+        && let Err(err) = sync_file(temp_path)
+    {
+        let _ = std::fs::remove_file(temp_path);
+        return Err(StoreError::new(format!("sync {}: {err}", file.display())));
     }
     {
         let cleanup = |path: &Path| {
@@ -61,9 +65,15 @@ pub fn atomic_write(file: &Path, text: &[u8], options: &Options) -> Result<(), S
         match std::fs::rename(temp_path, file) {
             Ok(()) => {
                 if let Some(sync_parent) = &options.sync_parent {
-                    let parent = file.parent().filter(|parent| !parent.as_os_str().is_empty()).unwrap_or(Path::new("."));
+                    let parent = file
+                        .parent()
+                        .filter(|parent| !parent.as_os_str().is_empty())
+                        .unwrap_or(Path::new("."));
                     if let Err(err) = sync_parent(parent) {
-                        return Err(StoreError::new(format!("sync parent {}: {err}", parent.display())));
+                        return Err(StoreError::new(format!(
+                            "sync parent {}: {err}",
+                            parent.display()
+                        )));
                     }
                 }
                 return Ok(());
@@ -71,12 +81,12 @@ pub fn atomic_write(file: &Path, text: &[u8], options: &Options) -> Result<(), S
             Err(err) => {
                 if attempt >= 10 || !retryable(&err) {
                     let cleanup = std::fs::remove_file(temp_path);
-                    if let Err(cleanup_err) = cleanup {
-                        if cleanup_err.kind() != std::io::ErrorKind::NotFound {
-                            return Err(StoreError::new(format!(
-                                "rename failed: {err}; temporary-file cleanup failed: {cleanup_err}"
-                            )));
-                        }
+                    if let Err(cleanup_err) = cleanup
+                        && cleanup_err.kind() != std::io::ErrorKind::NotFound
+                    {
+                        return Err(StoreError::new(format!(
+                            "rename failed: {err}; temporary-file cleanup failed: {cleanup_err}"
+                        )));
                     }
                     return Err(StoreError::new(err.to_string()));
                 }
@@ -89,12 +99,18 @@ pub fn atomic_write(file: &Path, text: &[u8], options: &Options) -> Result<(), S
         }
     }
     Err(StoreError::new(
-        last_error.map(|err| err.to_string()).unwrap_or_else(|| "rename failed".to_string()),
+        last_error
+            .map(|err| err.to_string())
+            .unwrap_or_else(|| "rename failed".to_string()),
     ))
 }
 
 pub(crate) fn now_ms_or_default(options: &Options) -> i64 {
-    options.now_ms.as_ref().map(|now| now()).unwrap_or_else(default_now_ms)
+    options
+        .now_ms
+        .as_ref()
+        .map(|now| now())
+        .unwrap_or_else(default_now_ms)
 }
 
 pub(crate) fn write_private_file(path: &Path, bytes: &[u8]) -> std::io::Result<()> {

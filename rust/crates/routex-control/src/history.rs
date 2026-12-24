@@ -1,5 +1,5 @@
 use routex_domain::usage::{History, HistoryView, Zone};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 /// Daily traffic history exposed by `GET /api/history`.
 pub struct HistoryState {
@@ -8,7 +8,9 @@ pub struct HistoryState {
 
 impl HistoryState {
     pub fn new(zone: Zone) -> Self {
-        Self { history: History::new(zone) }
+        Self {
+            history: History::new(zone),
+        }
     }
 
     pub fn view_json(&mut self, now_ms: i64) -> Value {

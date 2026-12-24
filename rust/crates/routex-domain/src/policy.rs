@@ -7,9 +7,9 @@ use routex_types::apps::Pins;
 use routex_types::lines::Line as LineModel;
 use routex_types::shares::Shares;
 
-use crate::limits::{validate_app_limit, AppLimit};
-use crate::places::{compile_places, Destination, Place, Places};
 use crate::DomainError;
+use crate::limits::{AppLimit, validate_app_limit};
+use crate::places::{Destination, Place, Places, compile_places};
 
 pub const FIBONACCI: u64 = 0x9E3779B97F4A7C15;
 pub const MIN_APP_LIMIT: i64 = crate::limits::MIN_APP_LIMIT;
@@ -188,6 +188,8 @@ pub struct Owner {
     pub ambiguous: bool,
 }
 
+type Picker<'a> = Option<&'a mut dyn FnMut(&[ShareTarget], u64) -> Option<ShareTarget>>;
+
 pub struct Compiled {
     config: Config,
     revision: u64,
@@ -234,7 +236,11 @@ pub fn compile(revision: &Revision) -> Result<Compiled, DomainError> {
         blocked.insert(id.clone());
     }
     for line in &config.lines {
-        if config.lanes.get(&line.id).is_none_or(|target| target.is_empty()) {
+        if config
+            .lanes
+            .get(&line.id)
+            .is_none_or(|target| target.is_empty())
+        {
             config.lanes.insert(line.id.clone(), line.id.clone());
         }
         let target = config.lanes.get(&line.id).cloned().unwrap_or_default();
@@ -268,7 +274,9 @@ pub fn compile(revision: &Revision) -> Result<Compiled, DomainError> {
         if !ids.contains(id) || (*weight != 0 && blocked.contains(id)) {
             return Err(DomainError::new("invalid sharing line"));
         }
-        total = total.checked_add(*weight).ok_or_else(|| DomainError::new("share total overflows"))?;
+        total = total
+            .checked_add(*weight)
+            .ok_or_else(|| DomainError::new("share total overflows"))?;
     }
     let mut slices = Vec::new();
     let mut cumulative = 0u64;
@@ -323,8 +331,14 @@ impl Compiled {
         }
         self.slices
             .iter()
-            .filter(|slice| !self.blocked.contains(&slice.lane) && !self.blocked.contains(&slice.line))
-            .map(|slice| ShareTarget { lane: slice.lane.clone(), line: slice.line.clone(), weight: slice.weight })
+            .filter(|slice| {
+                !self.blocked.contains(&slice.lane) && !self.blocked.contains(&slice.line)
+            })
+            .map(|slice| ShareTarget {
+                lane: slice.lane.clone(),
+                line: slice.line.clone(),
+                weight: slice.weight,
+            })
             .collect()
     }
 
@@ -335,7 +349,8 @@ impl Compiled {
         ipv6: bool,
         k: u64,
     ) -> Result<Decision, DomainError> {
-        let (decision, _) = self.decide_with(owner, source_port, ipv6, &Destination::default(), k, None)?;
+        let (decision, _) =
+            self.decide_with(owner, source_port, ipv6, &Destination::default(), k, None)?;
         Ok(decision)
     }
 
@@ -346,7 +361,7 @@ impl Compiled {
         ipv6: bool,
         to: &Destination,
         k: u64,
-        mut pick: Option<&mut dyn FnMut(&[ShareTarget], u64) -> Option<ShareTarget>>,
+        pick: Picker<'_>,
     ) -> Result<(Decision, bool), DomainError> {
         if !owner.app_id.is_empty() && self.blocked_apps.contains(&owner.app_id) {
             return Err(DomainError::new(ERR_APP_BLOCKED));
@@ -354,15 +369,19 @@ impl Compiled {
         if ipv6 && !self.config.ipv6 {
             return Err(DomainError::new(ERR_IPV6));
         }
-        let mut lane = self.config.app_lines.get(&owner.app_id).cloned().unwrap_or_default();
+        let mut lane = self
+            .config
+            .app_lines
+            .get(&owner.app_id)
+            .cloned()
+            .unwrap_or_default();
         let mut pinned = !lane.is_empty();
-        if let Some(places) = self.places.get(&owner.app_id) {
-            if !owner.ambiguous {
-                if let Some(place) = places.match_destination(to) {
-                    lane = place.line.clone();
-                    pinned = false;
-                }
-            }
+        if let Some(places) = self.places.get(&owner.app_id)
+            && !owner.ambiguous
+            && let Some(place) = places.match_destination(to)
+        {
+            lane = place.line.clone();
+            pinned = false;
         }
         if !lane.is_empty() && self.blocked.contains(&lane) {
             return Err(DomainError::new(ERR_BLOCKED));
@@ -371,15 +390,15 @@ impl Compiled {
         if lane.is_empty() {
             lane = self.config.lines[0].id.clone();
             if self.config.combine && !owner.ambiguous && source_port >= 1024 && self.total != 0 {
-                if self.config.auto_balance {
-                    if let Some(pick_fn) = pick.as_deref_mut() {
-                        let targets = self.share_targets();
-                        if !targets.is_empty() {
-                            if let Some(chosen) = pick_fn(&targets, k) {
-                                lane = chosen.lane;
-                                combined = true;
-                            }
-                        }
+                if self.config.auto_balance
+                    && let Some(pick_fn) = pick
+                {
+                    let targets = self.share_targets();
+                    if !targets.is_empty()
+                        && let Some(chosen) = pick_fn(&targets, k)
+                    {
+                        lane = chosen.lane;
+                        combined = true;
                     }
                 }
                 if !combined {
@@ -409,14 +428,29 @@ impl Compiled {
         if self.blocked.contains(&line) {
             return Err(DomainError::new(ERR_BLOCKED));
         }
-        Ok((Decision { lane, line, revision: self.revision }, combined))
+        Ok((
+            Decision {
+                lane,
+                line,
+                revision: self.revision,
+            },
+            combined,
+        ))
     }
 
     pub fn predict(&self, app: &str) -> Prediction {
         if !app.is_empty() && self.blocked_apps.contains(app) {
-            return Prediction { blocked: true, ..Prediction::default() };
+            return Prediction {
+                blocked: true,
+                ..Prediction::default()
+            };
         }
-        if let Some(lane) = self.config.app_lines.get(app).filter(|lane| !lane.is_empty()) {
+        if let Some(lane) = self
+            .config
+            .app_lines
+            .get(app)
+            .filter(|lane| !lane.is_empty())
+        {
             return Prediction {
                 line: Some(lane.clone()),
                 blocked: self.blocked.contains(lane),
@@ -426,9 +460,13 @@ impl Compiled {
         if self.config.combine && self.total != 0 {
             let mut distribution: BTreeMap<String, f64> = BTreeMap::new();
             for slice in &self.slices {
-                *distribution.entry(slice.line.clone()).or_insert(0.0) += slice.weight as f64 / self.total as f64;
+                *distribution.entry(slice.line.clone()).or_insert(0.0) +=
+                    slice.weight as f64 / self.total as f64;
             }
-            return Prediction { distribution, ..Prediction::default() };
+            return Prediction {
+                distribution,
+                ..Prediction::default()
+            };
         }
         let main = &self.config.lines[0].id;
         let line = self.config.lanes.get(main).cloned().unwrap_or_default();
@@ -448,7 +486,10 @@ impl Compiled {
     }
 
     pub fn wants_name(&self, owner: &Owner) -> bool {
-        self.places.get(&owner.app_id).is_some_and(|places| places.has_names()) && !owner.ambiguous
+        self.places
+            .get(&owner.app_id)
+            .is_some_and(|places| places.has_names())
+            && !owner.ambiguous
     }
 
     pub fn has_line(&self, id: &str) -> bool {

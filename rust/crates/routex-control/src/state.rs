@@ -1,8 +1,8 @@
 use std::net::SocketAddrV4;
 
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-use crate::core::{build_policy, Core, Inner};
+use crate::core::{Core, Inner, build_policy};
 
 fn probe_targets(inner: &Inner) -> Vec<String> {
     let fallback = vec!["1.1.1.1:443".to_string(), "8.8.8.8:443".to_string()];
@@ -36,7 +36,10 @@ fn base_name(path: &str) -> String {
         }
     }
     let normalized = name.replace('/', "\\");
-    let last = normalized.rsplit('\\').next().unwrap_or(normalized.as_str());
+    let last = normalized
+        .rsplit('\\')
+        .next()
+        .unwrap_or(normalized.as_str());
     let lower = last.to_lowercase();
     if lower.ends_with(".exe") {
         last[..last.len() - 4].to_string()
@@ -55,7 +58,10 @@ pub(crate) fn state_value(core: &Core, inner: &Inner) -> Value {
     let values = inner.values();
     let combine_mode = inner.combine_mode();
     let updates = core.mode != "proxy"
-        && values.get("checkForUpdates").and_then(Value::as_bool).unwrap_or(false);
+        && values
+            .get("checkForUpdates")
+            .and_then(Value::as_bool)
+            .unwrap_or(false);
 
     let mut lines = Vec::with_capacity(items.len());
     for (index, line) in items.iter().enumerate() {
@@ -66,7 +72,11 @@ pub(crate) fn state_value(core: &Core, inner: &Inner) -> Value {
         } else {
             Value::Null
         };
-        let ping = if connected { json!(health.delay_ms) } else { Value::Null };
+        let ping = if connected {
+            json!(health.delay_ms)
+        } else {
+            Value::Null
+        };
         let target = if routing { json!(line.id) } else { Value::Null };
         let carrying = routing && target.as_str() == Some(line.id.as_str());
         let blocked = policy.blocked.iter().any(|id| id == &line.id);
@@ -120,7 +130,10 @@ pub(crate) fn state_value(core: &Core, inner: &Inner) -> Value {
         } else if let Some(proxy) = &line.proxy {
             map.insert("onlyChosen".to_string(), json!(line.is_only_chosen()));
             map.insert("fallback".to_string(), json!(line.allows_fallback()));
-            map.insert("proxy".to_string(), serde_json::to_value(proxy).unwrap_or(Value::Null));
+            map.insert(
+                "proxy".to_string(),
+                serde_json::to_value(proxy).unwrap_or(Value::Null),
+            );
         } else if let Some(fallback) = line.fallback {
             map.insert("fallback".to_string(), json!(fallback));
         }
@@ -133,17 +146,21 @@ pub(crate) fn state_value(core: &Core, inner: &Inner) -> Value {
     let mut settings = serde_json::Map::new();
     settings.insert(
         "autostart".to_string(),
-        if core.autostart_allowed { json!(inner.autostart) } else { Value::Null },
+        if core.autostart_allowed {
+            json!(inner.autostart)
+        } else {
+            Value::Null
+        },
     );
     settings.insert("checkForUpdates".to_string(), json!(updates));
     settings.insert("probeTargets".to_string(), json!(probe_targets(inner)));
     if values.get("startRouting").and_then(Value::as_bool) == Some(false) {
         settings.insert("startRouting".to_string(), json!(false));
     }
-    if let Some(theme) = values.get("theme").and_then(Value::as_str) {
-        if theme == "dark" || theme == "light" {
-            settings.insert("theme".to_string(), json!(theme));
-        }
+    if let Some(theme) = values.get("theme").and_then(Value::as_str)
+        && (theme == "dark" || theme == "light")
+    {
+        settings.insert("theme".to_string(), json!(theme));
     }
 
     let mut state = json!({
@@ -184,13 +201,13 @@ pub(crate) fn state_value(core: &Core, inner: &Inner) -> Value {
             "changed": { "cableDefault": false, "keepBoth": false },
         },
     });
-    if inner.update_offer.is_some() {
-        if let Some(map) = state.as_object_mut() {
-            map.insert(
-                "update".to_string(),
-                inner.update_offer.clone().unwrap_or(Value::Null),
-            );
-        }
+    if inner.update_offer.is_some()
+        && let Some(map) = state.as_object_mut()
+    {
+        map.insert(
+            "update".to_string(),
+            inner.update_offer.clone().unwrap_or(Value::Null),
+        );
     }
     state
 }
@@ -201,7 +218,11 @@ trait ShareCount {
 
 impl ShareCount for routex_domain::policy::Policy {
     fn share_count_with_value(&self) -> usize {
-        self.shares.0.iter().filter(|share| share.value > 0.0).count()
+        self.shares
+            .0
+            .iter()
+            .filter(|share| share.value > 0.0)
+            .count()
     }
 }
 

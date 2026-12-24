@@ -1,12 +1,12 @@
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
-use routex_store::{delete, Options, Recovery, Store, StoreError};
+use routex_store::{Options, Recovery, Store, StoreError, delete};
 use routex_types::fixture::fixture;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
 static NEXT_DIR: AtomicU64 = AtomicU64::new(1);
 
@@ -15,7 +15,8 @@ struct TempDir(PathBuf);
 impl TempDir {
     fn new() -> Self {
         let id = NEXT_DIR.fetch_add(1, Ordering::SeqCst);
-        let path = std::env::temp_dir().join(format!("routex-store-test-{}-{id}", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("routex-store-test-{}-{id}", std::process::id()));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
         Self(path)
@@ -55,7 +56,11 @@ fn settings_fixtures_match_go() {
             fs::write(dir.path().join("settings.json.bak"), backup).unwrap();
         }
         let loaded = Store::open(&path, options()).unwrap();
-        assert_eq!(Value::Object(loaded.values().clone()), doc["expected"]["values"], "values {name}");
+        assert_eq!(
+            Value::Object(loaded.values().clone()),
+            doc["expected"]["values"],
+            "values {name}"
+        );
         let recovery = match &loaded.recovery {
             None => Value::Null,
             Some(recovery) => {
@@ -76,7 +81,11 @@ fn corrupt_copy_keeps_exact_bytes_and_backup_sets_flags() {
     let dir = TempDir::new();
     let path = dir.path().join("settings.json");
     fs::write(&path, "{broken").unwrap();
-    fs::write(dir.path().join("settings.json.bak"), r#"{"combine":true,"extra":42}"#).unwrap();
+    fs::write(
+        dir.path().join("settings.json.bak"),
+        r#"{"combine":true,"extra":42}"#,
+    )
+    .unwrap();
     let loaded = Store::open(&path, options()).unwrap();
     let recovery = loaded.recovery.as_ref().expect("recovery");
     assert!(recovery.used_backup);
@@ -99,7 +108,10 @@ fn invalid_types_reset_in_default_order_and_strip_booster_keys() {
     .unwrap();
     let loaded = Store::open(&path, options()).unwrap();
     let recovery = loaded.recovery.as_ref().expect("recovery");
-    assert_eq!(recovery.reason, "Invalid types reset to defaults: lines, appLines, combine, checkForUpdates.");
+    assert_eq!(
+        recovery.reason,
+        "Invalid types reset to defaults: lines, appLines, combine, checkForUpdates."
+    );
     assert!(!loaded.values().contains_key("boost"));
     assert!(!loaded.values().contains_key("boostTrustSince"));
     assert_eq!(loaded.values()["extra"], json!({"keep": true}));
@@ -179,7 +191,10 @@ fn failed_write_leaves_old_file_backup_and_memory_unchanged() {
     let err: StoreError = loaded.update(&second).unwrap_err();
     assert!(err.to_string().contains("flush failed"));
     assert_eq!(fs::read(&path).unwrap(), old_file);
-    assert_eq!(fs::read(dir.path().join("settings.json.bak")).unwrap(), old_backup);
+    assert_eq!(
+        fs::read(dir.path().join("settings.json.bak")).unwrap(),
+        old_backup
+    );
     assert_eq!(loaded.values()["count"], json!(1));
     assert!(!dir.path().join("settings.json.fixedid.tmp").exists());
     fail_sync.store(false, Ordering::SeqCst);
@@ -192,7 +207,12 @@ fn concurrent_readers_see_old_or_new_complete_json() {
     let dir = TempDir::new();
     let path = dir.path().join("settings.json");
     let options = Options {
-        defaults: Some(json!({"count": 0, "payload": ""}).as_object().unwrap().clone()),
+        defaults: Some(
+            json!({"count": 0, "payload": ""})
+                .as_object()
+                .unwrap()
+                .clone(),
+        ),
         now_ms: Some(Arc::new(|| FIXED_NOW_MS)),
         id: Some(Arc::new(|| "fixedid".to_string())),
         sleep: Some(Arc::new(|_| {})),
@@ -232,7 +252,10 @@ fn concurrent_readers_see_old_or_new_complete_json() {
     let reads = reader.join().unwrap();
     assert!(reads > 0, "reader did not observe any complete file");
     assert_eq!(loaded.values()["count"], json!(30));
-    assert_eq!(fs::read_to_string(&path).unwrap(), fs::read_to_string(dir.path().join("settings.json.bak")).unwrap());
+    assert_eq!(
+        fs::read_to_string(&path).unwrap(),
+        fs::read_to_string(dir.path().join("settings.json.bak")).unwrap()
+    );
     let content: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
     assert_eq!(content["count"], json!(30));
 }
@@ -258,7 +281,12 @@ fn custom_defaults_keep_their_keys_and_recovery_shape() {
     let path = dir.path().join("undo.json");
     fs::write(&path, r#"{"count":"bad","name":null,"enabled":false}"#).unwrap();
     let options = Options {
-        defaults: Some(json!({"count": 0, "name": "none", "enabled": true}).as_object().unwrap().clone()),
+        defaults: Some(
+            json!({"count": 0, "name": "none", "enabled": true})
+                .as_object()
+                .unwrap()
+                .clone(),
+        ),
         now_ms: Some(Arc::new(|| FIXED_NOW_MS)),
         id: Some(Arc::new(|| "fixedid".to_string())),
         ..Options::default()
@@ -267,7 +295,11 @@ fn custom_defaults_keep_their_keys_and_recovery_shape() {
     assert_eq!(loaded.values()["count"], json!(0));
     assert_eq!(loaded.values()["name"], Value::Null);
     assert_eq!(loaded.values()["enabled"], json!(false));
-    let Recovery { reason, saved_as, used_backup } = loaded.recovery.clone().unwrap();
+    let Recovery {
+        reason,
+        saved_as,
+        used_backup,
+    } = loaded.recovery.clone().unwrap();
     assert!(reason.contains("count"));
     assert!(!used_backup);
     assert!(saved_as.is_none());
