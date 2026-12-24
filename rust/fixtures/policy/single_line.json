@@ -1,0 +1,81 @@
+{
+  "operation": "compile_policy",
+  "input": {
+    "flows": [
+      {
+        "appId": "browser",
+        "sourcePort": 443,
+        "k": 0
+      },
+      {
+        "appId": "",
+        "sourcePort": 80,
+        "k": 0
+      }
+    ],
+    "predictApps": [
+      "browser"
+    ],
+    "revision": {
+      "n": 1,
+      "hash": "50e22a65ef3ed1f07233d352eda6b99b186bd0d8392be831daedfa0d6a0b929a",
+      "config": {
+        "lines": [
+          {
+            "id": "a1",
+            "interface": "Ethernet",
+            "addresses": [
+              "192.0.2.10"
+            ]
+          }
+        ],
+        "appLines": {},
+        "combine": false,
+        "shares": {},
+        "lanes": {},
+        "blocked": [],
+        "ipv6": false
+      }
+    }
+  },
+  "expected": {
+    "ok": true,
+    "n": 1,
+    "hash": "50e22a65ef3ed1f07233d352eda6b99b186bd0d8392be831daedfa0d6a0b929a",
+    "autoBalance": false,
+    "ipv6": false,
+    "named": false,
+    "shareTargets": [],
+    "predictions": {
+      "browser": {
+        "line": "a1"
+      }
+    },
+    "decisions": [
+      {
+        "appId": "browser",
+        "sourcePort": 443,
+        "ipv6": false,
+        "k": 0,
+        "decision": {
+          "lane": "a1",
+          "line": "a1",
+          "revision": 1
+        },
+        "combined": false
+      },
+      {
+        "appId": "",
+        "sourcePort": 80,
+        "ipv6": false,
+        "k": 0,
+        "decision": {
+          "lane": "a1",
+          "line": "a1",
+          "revision": 1
+        },
+        "combined": false
+      }
+    ]
+  }
+}

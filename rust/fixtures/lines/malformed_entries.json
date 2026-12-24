@@ -1,0 +1,138 @@
+{
+  "operation": "normalize_lines",
+  "input": [
+    "not an object",
+    {
+      "alias": "Bad id",
+      "id": "zz"
+    },
+    {
+      "alias": "Ethernet",
+      "id": "a1",
+      "kind": "wired",
+      "label": "Cable",
+      "weight": 2.5
+    },
+    {
+      "alias": "Duplicate",
+      "id": "a1"
+    },
+    {
+      "alias": "Phone",
+      "cap": {
+        "bytes": 1000.5,
+        "period": "month",
+        "resetDay": 99
+      },
+      "id": "b2",
+      "kind": "phone",
+      "label": "  Tether  ",
+      "metered": true,
+      "strict": true
+    },
+    {
+      "alias": "Work VPN",
+      "fallback": false,
+      "id": "c3",
+      "onlyChosen": false,
+      "vpn": true
+    },
+    {
+      "id": "d4",
+      "label": "Home proxy",
+      "proxy": {
+        "carrier": "local",
+        "protocol": "socks5",
+        "server": "127.0.0.1:7890",
+        "udp": true
+      }
+    },
+    {
+      "alias": "Bad proxy",
+      "id": "e5",
+      "proxy": {
+        "carrier": "e5",
+        "protocol": "socks5",
+        "server": "127.0.0.1:7890"
+      }
+    },
+    {
+      "alias": "Bad cap",
+      "cap": {
+        "bytes": -1
+      },
+      "id": "f6"
+    }
+  ],
+  "expected": [
+    {
+      "id": "a1",
+      "alias": "Ethernet",
+      "guid": null,
+      "kind": "wired",
+      "metered": false,
+      "strict": false,
+      "cap": null,
+      "weight": 2.5,
+      "label": "Cable"
+    },
+    {
+      "id": "b2",
+      "alias": "Phone",
+      "guid": null,
+      "kind": "phone",
+      "metered": true,
+      "strict": true,
+      "cap": {
+        "bytes": 1001,
+        "period": "month",
+        "resetDay": 1
+      },
+      "weight": 1,
+      "label": "Tether"
+    },
+    {
+      "id": "c3",
+      "alias": "Work VPN",
+      "guid": null,
+      "kind": null,
+      "metered": false,
+      "strict": false,
+      "cap": null,
+      "weight": 1,
+      "vpn": true,
+      "onlyChosen": false,
+      "fallback": false,
+      "label": "Work VPN"
+    },
+    {
+      "id": "d4",
+      "alias": "proxy:d4",
+      "guid": null,
+      "kind": null,
+      "metered": false,
+      "strict": false,
+      "cap": null,
+      "weight": 1,
+      "onlyChosen": true,
+      "proxy": {
+        "protocol": "socks5",
+        "server": "127.0.0.1:7890",
+        "carrier": "local",
+        "udp": true
+      },
+      "label": "Home proxy"
+    },
+    {
+      "id": "f6",
+      "alias": "Bad cap",
+      "guid": null,
+      "kind": null,
+      "metered": false,
+      "strict": false,
+      "cap": null,
+      "weight": 1,
+      "label": "Bad cap"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "operation": "load_settings",
+  "input": {
+    "file": "{\n  \"lines\": [{\"id\": \"a1\", \"alias\": \"Ethernet\", \"label\": \"Cable\"}],\n  \"appLines\": {\"C:\\\\Games\\\\Alpha.exe\": \"a1\"},\n  \"combine\": true,\n  \"combineMode\": \"manual\",\n  \"theme\": \"dark\",\n  \"probeTargets\": [\"9.9.9.9:443\"],\n  \"checkForUpdates\": false\n}"
+  },
+  "expected": {
+    "recovery": null,
+    "values": {
+      "appLines": {
+        "C:\\Games\\Alpha.exe": "a1"
+      },
+      "checkForUpdates": false,
+      "combine": true,
+      "combineMode": "manual",
+      "ipv6": "auto",
+      "lines": [
+        {
+          "alias": "Ethernet",
+          "id": "a1",
+          "label": "Cable"
+        }
+      ],
+      "probeTargets": [
+        "9.9.9.9:443"
+      ],
+      "skippedUpdate": null,
+      "theme": "dark"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "operation": "compile_policy",
+  "input": {
+    "flows": [],
+    "predictApps": [],
+    "revision": {
+      "n": 5,
+      "hash": "3fb995acb16dffe4f4374953f14e786fce2cf5b01b9a5079ab8e3fe5452c4fcc",
+      "config": {
+        "lines": [
+          {
+            "id": "a1",
+            "addresses": [
+              "192.0.2.10"
+            ]
+          }
+        ],
+        "appLines": {},
+        "appLimits": {
+          "steam.exe": {
+            "down": 10239
+          }
+        },
+        "combine": false,
+        "shares": {},
+        "lanes": {},
+        "blocked": [],
+        "ipv6": false
+      }
+    }
+  },
+  "expected": {
+    "ok": false,
+    "error": "invalid app limit",
+    "autoBalance": false,
+    "ipv6": false,
+    "named": false,
+    "shareTargets": [],
+    "predictions": {},
+    "decisions": []
+  }
+}

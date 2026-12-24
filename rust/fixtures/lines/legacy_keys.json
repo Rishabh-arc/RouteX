@@ -1,0 +1,82 @@
+{
+  "operation": "migrate_settings",
+  "input": {
+    "ids": [
+      "a1",
+      "b2"
+    ],
+    "values": {
+      "cableApps": [
+        "C:\\Games\\Alpha.exe",
+        42
+      ],
+      "mainAlias": "Ethernet",
+      "mainGuid": "",
+      "secondAlias": "Phone",
+      "secondApps": [
+        "C:\\Games\\Beta.exe",
+        42
+      ],
+      "secondGuid": 123,
+      "secondKind": "phone",
+      "secondLabel": "Cable"
+    }
+  },
+  "expected": {
+    "lines": [
+      {
+        "id": "a1",
+        "alias": "Ethernet",
+        "guid": null,
+        "kind": "wired",
+        "metered": false,
+        "strict": false,
+        "cap": null,
+        "weight": 1,
+        "label": "Cable"
+      },
+      {
+        "id": "b2",
+        "alias": "Phone",
+        "guid": null,
+        "kind": "phone",
+        "metered": true,
+        "strict": false,
+        "cap": null,
+        "weight": 1,
+        "label": "Cable 2"
+      }
+    ],
+    "migration": {
+      "lines": [
+        {
+          "id": "a1",
+          "alias": "Ethernet",
+          "guid": "",
+          "label": "Cable",
+          "kind": "wired",
+          "metered": false,
+          "strict": false,
+          "cap": null,
+          "weight": 1
+        },
+        {
+          "id": "b2",
+          "alias": "Phone",
+          "guid": 123,
+          "label": "Cable 2",
+          "kind": "phone",
+          "metered": true,
+          "strict": false,
+          "cap": null,
+          "weight": 1
+        }
+      ],
+      "appLines": {
+        "42": "a1",
+        "C:\\Games\\Alpha.exe": "a1",
+        "C:\\Games\\Beta.exe": "b2"
+      }
+    }
+  }
+}

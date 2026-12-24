@@ -1,0 +1,204 @@
+{
+  "operation": "compile_policy",
+  "input": {
+    "flows": [
+      {
+        "appId": "browser",
+        "sourcePort": 80,
+        "k": 0
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "k": 0
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "k": 1
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "k": 2
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "k": 7
+      },
+      {
+        "appId": "pinned",
+        "sourcePort": 40000,
+        "k": 1
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "ipv6": true,
+        "k": 1
+      }
+    ],
+    "predictApps": [
+      "browser",
+      "pinned",
+      ""
+    ],
+    "revision": {
+      "n": 2,
+      "hash": "bf0c26fb009bf805eb561b7852d07d102b2915664567806ff8c6686a84191751",
+      "config": {
+        "lines": [
+          {
+            "id": "a1",
+            "interface": "Ethernet",
+            "addresses": [
+              "192.0.2.10"
+            ]
+          },
+          {
+            "id": "b2",
+            "interface": "Wi-Fi",
+            "addresses": [
+              "198.51.100.20"
+            ]
+          }
+        ],
+        "appLines": {
+          "pinned": "b2"
+        },
+        "combine": true,
+        "autoBalance": true,
+        "shares": {
+          "a1": 12,
+          "b2": 8
+        },
+        "lanes": {
+          "a1": "a1",
+          "b2": "b2"
+        },
+        "blocked": [],
+        "ipv6": false
+      }
+    }
+  },
+  "expected": {
+    "ok": true,
+    "n": 2,
+    "hash": "bf0c26fb009bf805eb561b7852d07d102b2915664567806ff8c6686a84191751",
+    "autoBalance": true,
+    "ipv6": false,
+    "named": false,
+    "shareTargets": [
+      {
+        "lane": "a1",
+        "line": "a1",
+        "weight": 12
+      },
+      {
+        "lane": "b2",
+        "line": "b2",
+        "weight": 8
+      }
+    ],
+    "predictions": {
+      "": {
+        "distribution": {
+          "a1": 0.6,
+          "b2": 0.4
+        }
+      },
+      "browser": {
+        "distribution": {
+          "a1": 0.6,
+          "b2": 0.4
+        }
+      },
+      "pinned": {
+        "line": "b2"
+      }
+    },
+    "decisions": [
+      {
+        "appId": "browser",
+        "sourcePort": 80,
+        "ipv6": false,
+        "k": 0,
+        "decision": {
+          "lane": "a1",
+          "line": "a1",
+          "revision": 2
+        },
+        "combined": false
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "k": 0,
+        "decision": {
+          "lane": "a1",
+          "line": "a1",
+          "revision": 2
+        },
+        "combined": true
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "k": 1,
+        "decision": {
+          "lane": "b2",
+          "line": "b2",
+          "revision": 2
+        },
+        "combined": true
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "k": 2,
+        "decision": {
+          "lane": "a1",
+          "line": "a1",
+          "revision": 2
+        },
+        "combined": true
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "k": 7,
+        "decision": {
+          "lane": "a1",
+          "line": "a1",
+          "revision": 2
+        },
+        "combined": true
+      },
+      {
+        "appId": "pinned",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "k": 1,
+        "decision": {
+          "lane": "b2",
+          "line": "b2",
+          "revision": 2
+        },
+        "combined": false
+      },
+      {
+        "appId": "browser",
+        "sourcePort": 40000,
+        "ipv6": true,
+        "k": 1,
+        "combined": false,
+        "error": "IPv6 is disabled"
+      }
+    ]
+  }
+}

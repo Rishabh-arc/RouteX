@@ -1,0 +1,223 @@
+{
+  "operation": "compile_policy",
+  "input": {
+    "flows": [
+      {
+        "appId": "steam.exe",
+        "sourcePort": 40000,
+        "destination": "198.51.100.10:443",
+        "k": 0
+      },
+      {
+        "appId": "game.exe",
+        "sourcePort": 40000,
+        "destination": "198.51.100.10:443",
+        "name": "example.com",
+        "k": 0
+      },
+      {
+        "appId": "game.exe",
+        "sourcePort": 40000,
+        "destination": "198.51.100.10:443",
+        "name": "cdn.example.com",
+        "k": 0
+      },
+      {
+        "appId": "game.exe",
+        "sourcePort": 40000,
+        "destination": "203.0.113.7:8443",
+        "k": 0
+      },
+      {
+        "appId": "blocked.exe",
+        "sourcePort": 40000,
+        "destination": "198.51.100.10:443",
+        "k": 0
+      },
+      {
+        "appId": "other.exe",
+        "sourcePort": 40000,
+        "destination": "198.51.100.10:443",
+        "k": 0
+      }
+    ],
+    "predictApps": [
+      "steam.exe",
+      "game.exe",
+      "blocked.exe",
+      "other.exe"
+    ],
+    "revision": {
+      "n": 3,
+      "hash": "17f5b97aee4ef34c7b0e6273fa925f1edf4ee20b7f31c166b78c4ec8e336fe24",
+      "config": {
+        "lines": [
+          {
+            "id": "a1",
+            "interface": "Ethernet",
+            "addresses": [
+              "192.0.2.10"
+            ]
+          },
+          {
+            "id": "b2",
+            "interface": "Wi-Fi",
+            "addresses": [
+              "198.51.100.20"
+            ]
+          },
+          {
+            "id": "c3",
+            "interface": "Phone",
+            "addresses": [
+              "203.0.113.30"
+            ]
+          }
+        ],
+        "appLines": {
+          "game.exe": "b2",
+          "steam.exe": "a1"
+        },
+        "places": {
+          "game.exe": [
+            {
+              "name": "example.com",
+              "line": "c3"
+            },
+            {
+              "name": "cdn.example.com",
+              "portFrom": 443,
+              "portTo": 443,
+              "line": "b2"
+            },
+            {
+              "prefix": "203.0.113.0/24",
+              "line": "c3"
+            }
+          ]
+        },
+        "blockedApps": [
+          "blocked.exe"
+        ],
+        "appLimits": {
+          "steam.exe": {
+            "down": 1048576,
+            "up": 524288
+          }
+        },
+        "combine": false,
+        "shares": {},
+        "lanes": {},
+        "blocked": [],
+        "ipv6": false
+      }
+    }
+  },
+  "expected": {
+    "ok": true,
+    "n": 3,
+    "hash": "17f5b97aee4ef34c7b0e6273fa925f1edf4ee20b7f31c166b78c4ec8e336fe24",
+    "autoBalance": false,
+    "ipv6": false,
+    "named": true,
+    "appLimits": {
+      "steam.exe": {
+        "down": 1048576,
+        "up": 524288
+      }
+    },
+    "shareTargets": [],
+    "predictions": {
+      "blocked.exe": {
+        "blocked": true
+      },
+      "game.exe": {
+        "line": "b2"
+      },
+      "other.exe": {
+        "line": "a1"
+      },
+      "steam.exe": {
+        "line": "a1"
+      }
+    },
+    "decisions": [
+      {
+        "appId": "steam.exe",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "destination": "198.51.100.10:443",
+        "k": 0,
+        "decision": {
+          "lane": "a1",
+          "line": "a1",
+          "revision": 3
+        },
+        "combined": false
+      },
+      {
+        "appId": "game.exe",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "destination": "198.51.100.10:443",
+        "name": "example.com",
+        "k": 0,
+        "decision": {
+          "lane": "c3",
+          "line": "c3",
+          "revision": 3
+        },
+        "combined": false
+      },
+      {
+        "appId": "game.exe",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "destination": "198.51.100.10:443",
+        "name": "cdn.example.com",
+        "k": 0,
+        "decision": {
+          "lane": "b2",
+          "line": "b2",
+          "revision": 3
+        },
+        "combined": false
+      },
+      {
+        "appId": "game.exe",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "destination": "203.0.113.7:8443",
+        "k": 0,
+        "decision": {
+          "lane": "c3",
+          "line": "c3",
+          "revision": 3
+        },
+        "combined": false
+      },
+      {
+        "appId": "blocked.exe",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "destination": "198.51.100.10:443",
+        "k": 0,
+        "combined": false,
+        "error": "app is cut off from the internet"
+      },
+      {
+        "appId": "other.exe",
+        "sourcePort": 40000,
+        "ipv6": false,
+        "destination": "198.51.100.10:443",
+        "k": 0,
+        "decision": {
+          "lane": "a1",
+          "line": "a1",
+          "revision": 3
+        },
+        "combined": false
+      }
+    ]
+  }
+}

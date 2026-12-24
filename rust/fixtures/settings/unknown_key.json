@@ -1,0 +1,27 @@
+{
+  "operation": "load_settings",
+  "input": {
+    "file": "{\n  \"combine\": true,\n  \"theme\": \"light\",\n  \"futureSetting\": {\"enabled\": true, \"days\": 7}\n}"
+  },
+  "expected": {
+    "recovery": null,
+    "values": {
+      "appLines": {},
+      "checkForUpdates": true,
+      "combine": true,
+      "combineMode": "auto",
+      "futureSetting": {
+        "days": 7,
+        "enabled": true
+      },
+      "ipv6": "auto",
+      "lines": [],
+      "probeTargets": [
+        "1.1.1.1:443",
+        "8.8.8.8:443"
+      ],
+      "skippedUpdate": null,
+      "theme": "light"
+    }
+  }
+}

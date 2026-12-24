@@ -1,0 +1,29 @@
+{
+  "operation": "load_settings",
+  "input": {
+    "backup": "{\"combine\":true,\"theme\":\"dark\",\"futureSetting\":\"kept from backup\"}",
+    "file": "{\"lines\":[{\"id\":\"a1\""
+  },
+  "expected": {
+    "recovery": {
+      "reason": "Invalid settings: unexpected EOF",
+      "savedAs": "settings.json.corrupt-2026-12-22T12-00-00-000Z-fixedid",
+      "usedBackup": true
+    },
+    "values": {
+      "appLines": {},
+      "checkForUpdates": true,
+      "combine": true,
+      "combineMode": "auto",
+      "futureSetting": "kept from backup",
+      "ipv6": "auto",
+      "lines": [],
+      "probeTargets": [
+        "1.1.1.1:443",
+        "8.8.8.8:443"
+      ],
+      "skippedUpdate": null,
+      "theme": "dark"
+    }
+  }
+}
