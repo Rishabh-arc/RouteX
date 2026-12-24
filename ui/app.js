@@ -454,7 +454,7 @@ function applyTheme() {
   appliedTheme = next;
   document.documentElement.dataset.theme = next;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', next === 'dark' ? '#101317' : '#f5f6f8');
+  if (meta) meta.setAttribute('content', next === 'dark' ? '#111315' : '#f7f6f3');
   try {
     window.chrome?.webview?.postMessage(JSON.stringify({ type: 'routex-theme', theme: next }));
   } catch { /* browser */ }
@@ -1197,8 +1197,8 @@ function niceMaximum(value) {
 function renderChart() {
   const box = els.speedChart;
   if (!box || !state) return;
-  const W = 760;
-  const H = 220;
+  const W = Math.max(280, Math.round(box.clientWidth || 760));
+  const H = Math.max(150, Math.round(box.clientHeight || 188));
   const left = 42;
   const right = 14;
   const top = 14;
@@ -1264,7 +1264,7 @@ function renderChart() {
   }
   const current = speedSamples.at(-1) || { down: 0, up: 0 };
   box.setAttribute('aria-label', `Live speed graph: download ${fmtMbps(current.down)}, upload ${fmtMbps(current.up)} over the last minute.`);
-  box.replaceChildren(s('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' }, ...children));
+  box.replaceChildren(s('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', 'aria-hidden': 'true' }, ...children));
 }
 
 // ------------------------------------------------------------ overview
@@ -3155,6 +3155,15 @@ window.addEventListener('hashchange', () => {
 });
 
 // ------------------------------------------------------------ start
+
+let chartResizeFrame = 0;
+const speedChartObserver = new ResizeObserver(() => {
+  cancelAnimationFrame(chartResizeFrame);
+  chartResizeFrame = requestAnimationFrame(() => {
+    if (state) renderChart();
+  });
+});
+if (els.speedChart) speedChartObserver.observe(els.speedChart);
 
 applyTheme();
 initTabs();

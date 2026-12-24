@@ -83,3 +83,19 @@ test('puts the connection control above navigation', () => {
   assert.ok(side.indexOf('id="routing-box"') >= 0);
   assert.ok(side.indexOf('id="routing-box"') < side.indexOf('class="nav"'));
 });
+
+test('puts the status hero above the overview detail grid', () => {
+  const grid = html.indexOf('class="overview-grid"');
+  const status = html.indexOf('class="card status-card"');
+  const main = html.indexOf('class="overview-main"');
+  assert.ok(grid >= 0 && status > grid && main > status);
+  assert.match(css, /\.status-card\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s);
+});
+
+test('measures the chart and matches browser theme colors', () => {
+  assert.match(app, /box\.clientWidth/);
+  assert.match(app, /box\.clientHeight/);
+  assert.match(app, /new ResizeObserver\(/);
+  assert.match(app, /#111315/);
+  assert.match(app, /#f7f6f3/);
+});
