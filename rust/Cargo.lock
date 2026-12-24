@@ -271,6 +271,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "routex-store"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "routex-types",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "routex-types"
 version = "0.1.0"
 dependencies = [
