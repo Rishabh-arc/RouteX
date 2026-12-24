@@ -32,8 +32,8 @@
       </div>
     </header>
 
-    <div class="shell">
-      <aside class="sidebar">
+    <div class="appbar">
+      <div class="appbar-inner">
         <div id="routing-box" class="routing-box" data-state="off">
           <div class="routing-box-head">
             <span class="state-dot" aria-hidden="true"></span>
@@ -45,7 +45,7 @@
           <button id="toggle" class="btn btn-primary side-toggle" type="button" hidden>Turn on</button>
         </div>
 
-        <nav class="nav" role="tablist" aria-label="RouteX sections" aria-orientation="vertical">
+        <nav class="nav" role="tablist" aria-label="RouteX sections" aria-orientation="horizontal">
           <button class="tab" type="button" role="tab" id="tab-btn-overview" data-tab="overview" aria-controls="tab-overview" aria-selected="true">
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2.5 12.5h2.6l2-6 2.8 8 2-4.5h3.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
             <span>Overview</span>
@@ -73,11 +73,10 @@
           </button>
         </nav>
 
-        <div class="side-foot">
-          <p class="side-note">Traffic history is kept for 31 days on this PC.</p>
-        </div>
-      </aside>
+      </div>
+    </div>
 
+    <div class="shell">
       <main class="main">
         <div id="notice" class="notice" role="alert" hidden></div>
         <div id="loading" class="loading-card">
@@ -112,8 +111,7 @@
               <dl id="overview-stats" class="status-stats"></dl>
             </section>
 
-            <div class="overview-main">
-              <section class="card" aria-labelledby="traffic-title">
+            <section class="card traffic-card" aria-labelledby="traffic-title">
                 <div class="card-head">
                   <div>
                     <h2 id="traffic-title">Live traffic</h2>
@@ -132,9 +130,9 @@
                 </div>
                 <div id="speed-chart" class="speed-chart" role="img" aria-label="Live download and upload speed graph in Mbps for the last minute"></div>
                 <div class="chart-foot"><span>60 seconds ago</span><span>Now</span></div>
-              </section>
+            </section>
 
-              <section class="card" aria-labelledby="lines-title">
+              <section class="card lines-card" aria-labelledby="lines-title">
                 <div class="card-head">
                   <div>
                     <h2 id="lines-title">Lines</h2>
@@ -144,7 +142,6 @@
                 </div>
                 <div id="overview-lines" class="overview-lines"></div>
               </section>
-            </div>
 
             <aside class="overview-side">
               <section class="card" aria-labelledby="events-title">
@@ -180,7 +177,9 @@
             </div>
           </div>
 
-          <section class="card" aria-labelledby="routing-lines-title">
+          <div class="routing-layout">
+            <div class="routing-main">
+          <section class="card routing-lines-card" aria-labelledby="routing-lines-title">
             <div class="card-head">
               <div>
                 <h2 id="routing-lines-title">Lines</h2>
@@ -193,8 +192,10 @@
             </div>
             <div id="lines" class="lines"></div>
           </section>
+            </div>
+            <div class="routing-side">
 
-          <section class="card" aria-labelledby="combine-title">
+          <section class="card combine-card" aria-labelledby="combine-title">
             <div class="card-head">
               <div>
                 <h2 id="combine-title">Combine lines</h2>
@@ -221,6 +222,8 @@
             </div>
             <div id="setup-actions" class="setup-actions"></div>
           </section>
+            </div>
+          </div>
         </section>
 
         <!-- Applications -->

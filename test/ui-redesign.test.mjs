@@ -78,18 +78,27 @@ test('keeps readable text contrast in both themes', () => {
   }
 });
 
-test('puts the connection control above navigation', () => {
-  const side = html.slice(html.indexOf('<aside class="sidebar">'), html.indexOf('</aside>'));
-  assert.ok(side.indexOf('id="routing-box"') >= 0);
-  assert.ok(side.indexOf('id="routing-box"') < side.indexOf('class="nav"'));
+test('uses a top application bar with navigation and the connection control', () => {
+  const bar = html.slice(html.indexOf('<div class="appbar">'), html.indexOf('<div class="shell">'));
+  assert.ok(bar.indexOf('class="nav"') >= 0);
+  assert.ok(bar.indexOf('id="routing-box"') >= 0);
+  assert.ok(bar.indexOf('id="toggle"') >= 0);
+  assert.doesNotMatch(html, /<aside class="sidebar"/);
+  assert.match(css, /\.appbar\s*\{[^}]*position:\s*sticky/s);
+  assert.match(css, /\.nav\s*\{[^}]*order:\s*1/s);
 });
 
-test('puts the status hero above the overview detail grid', () => {
+test('uses a twelve-column overview with peer status and traffic cards', () => {
   const grid = html.indexOf('class="overview-grid"');
   const status = html.indexOf('class="card status-card"');
-  const main = html.indexOf('class="overview-main"');
-  assert.ok(grid >= 0 && status > grid && main > status);
-  assert.match(css, /\.status-card\s*\{[^}]*grid-column:\s*1\s*\/\s*-1/s);
+  const traffic = html.indexOf('class="card traffic-card"');
+  const lines = html.indexOf('class="card lines-card"');
+  assert.ok(grid >= 0 && status > grid && traffic > status && lines > traffic);
+  assert.match(css, /\.overview-grid\s*\{[^}]*grid-template-columns:\s*repeat\(12,\s*minmax\(0,\s*1fr\)\)/s);
+  assert.match(css, /\.status-card\s*\{[^}]*grid-column:\s*span 7/s);
+  assert.match(css, /\.traffic-card\s*\{[^}]*grid-column:\s*span 5/s);
+  assert.match(css, /\.routing-layout\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1\.55fr\)/s);
+  assert.match(css, /\.settings-stack\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/s);
 });
 
 test('measures the chart and matches browser theme colors', () => {
@@ -104,11 +113,25 @@ test('uses flat hairline cards and the shared radius system', () => {
   const light = block(css, ':root');
   assert.equal(token(light, '--shadow'), 'none');
   assert.doesNotMatch(css, /\.card\s*\{[^}]*box-shadow/s);
-  assert.match(css, /\.tab-panel\s*\{[^}]*max-width:\s*1200px/s);
-  assert.match(css, /\.settings-stack\s*\{[^}]*max-width:\s*820px/s);
+  assert.match(css, /\.tab-panel\s*\{[^}]*max-width:\s*1320px/s);
+  assert.match(css, /\.settings-stack\s*\{[^}]*max-width:\s*1120px/s);
 });
 
 test('uses the shared dialog radius and scrim', () => {
   assert.match(css, /\.dialog\s*\{[^}]*border-radius:\s*var\(--radius-lg\)/s);
   assert.match(css, /\.dialog::backdrop\s*\{[^}]*background:\s*var\(--scrim\)/s);
+});
+
+test('covers the real window minimum and display-scaling widths', () => {
+  for (const width of [1060, 980, 860, 700]) {
+    assert.match(css, new RegExp(`@media \\(max-width: ${width}px\\)`));
+  }
+  assert.match(css, /@media \(pointer: coarse\)/);
+  assert.match(css, /scroll-padding-top:/);
+});
+
+test('keeps reduced motion support', () => {
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /animation:\s*none\s*!important/);
+  assert.match(css, /transition:\s*none\s*!important/);
 });

@@ -2829,6 +2829,7 @@ function selectTab(name, remember = true) {
     panel.hidden = panel.id !== `tab-${name}`;
   }
   if (remember) {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     try { localStorage.setItem(TAB_KEY, name); } catch { /* private */ }
   }
   if (!state) return;
