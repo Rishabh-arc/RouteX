@@ -141,7 +141,7 @@ pub struct AppPlaces {
 }
 
 /// The policy sent to the engine, matching internal/control/engine.Policy.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct Policy {
     pub lines: Vec<LineModel>,
